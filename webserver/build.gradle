@@ -3,17 +3,12 @@ import com.android.build.gradle.internal.tasks.LibraryJniLibsTask
 apply plugin: 'com.android.library'
 
 android {
-    compileSdk 33
-    ndkVersion '27.2.12479018'
+    compileSdk 37
+    ndkVersion '30.0.16248370'
     namespace 'org.adaway.webserver'
 
     defaultConfig {
         minSdk 26
-        targetSdk 33
-    }
-
-    buildFeatures {
-        prefab = true
     }
 
     externalNativeBuild {
@@ -25,10 +20,6 @@ android {
     sonarqube {
         skipProject = true
     }
-}
-
-dependencies {
-    implementation libs.openssl
 }
 
 /**
@@ -62,6 +53,23 @@ def renameJniLibAsExecutable = tasks.register('renameJniLibAsExecutable', Copy) 
     }
 }
 
-tasks.withType(LibraryJniLibsTask).configureEach {
+tasks.withType(LibraryJniLibsTask).configureEach { task ->
     dependsOn renameJniLibAsExecutable
+    // AGP 9 packages the stub library instead of the renamed executable:
+    // overwrite the stubs in this task output with the real executables.
+    doLast {
+        def flavor = task.name.toLowerCase().contains("debug") ? "debug" : "release"
+        def objFolder = layout.buildDirectory.dir("intermediates/ndkBuild/${flavor}/obj/local").get().asFile
+        def outFolder = task.outputDirectory.get().asFile
+        objFolder.eachDir { abiDir ->
+            abiDir.eachFileMatch(~/lib.+_exec\.so/) { executable ->
+                def target = new File(outFolder, "${abiDir.name}/${executable.name}")
+                if (target.parentFile.isDirectory()) {
+                    java.nio.file.Files.copy(executable.toPath(), target.toPath(),
+                            java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+                    println "Packaging ${abiDir.name}/${executable.name} (${executable.length()} bytes) in ${task.name}"
+                }
+            }
+        }
+    }
 }

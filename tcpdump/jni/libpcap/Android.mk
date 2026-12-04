@@ -1,24 +1,45 @@
-LOCAL_PATH:= $(call my-dir)
+# libpcap 1.10.7, built with the AOSP external/libpcap configuration
+# (config.h and the bison/flex generated grammar.c/scanner.c from AOSP, updated for 1.10.7).
+LOCAL_PATH := $(call my-dir)
 include $(CLEAR_VARS)
 
-libpcap_PSRC =	pcap-linux.c
-libpcap_FSRC =  fad-gifc.c
-libpcap_CSRC =	pcap.c inet.c gencode.c optimize.c nametoaddr.c etherent.c \
-	savefile.c sf-pcap.c sf-pcap-ng.c pcap-common.c \
-	bpf_image.c bpf_dump.c
-libpcap_GENSRC = scanner.c grammar.c bpf_filter.c version.c
+LOCAL_MODULE := libpcap
 
-libpcap_SRC =	$(libpcap_PSRC) $(libpcap_FSRC) $(libpcap_CSRC) $(libpcap_GENSRC)
+LOCAL_SRC_FILES := \
+	bpf_dump.c \
+	bpf_filter.c \
+	bpf_image.c \
+	etherent.c \
+	fad-getad.c \
+	fmtutils.c \
+	gencode.c \
+	grammar.c \
+	nametoaddr.c \
+	optimize.c \
+	pcap-common.c \
+	pcap-linux.c \
+	pcap-usb-linux.c \
+	pcap-util.c \
+	pcap.c \
+	savefile.c \
+	scanner.c \
+	sf-pcap.c \
+	sf-pcapng.c
 
+LOCAL_CFLAGS := \
+	-D_BSD_SOURCE \
+	-DHAVE_CONFIG_H \
+	-Dlint \
+	-D_U_="__attribute__((__unused__))" \
+	-Wall \
+	-Wno-macro-redefined \
+	-Wno-pointer-arith \
+	-Wno-sign-compare \
+	-Wno-unused-parameter \
+	-Wno-unused-result \
+	-Wno-tautological-compare \
+	-Wno-unused-but-set-variable
 
-LOCAL_SRC_FILES:=\
-	$(libpcap_SRC)
-
-LOCAL_CFLAGS:=-O2 -g
-LOCAL_CFLAGS+=-DHAVE_CONFIG_H -D_U_="__attribute__((unused))" -Dlinux -D__GLIBC__ -D_GNU_SOURCE
-
-LOCAL_EXPORT_C_INCLUDE_DIRS := $(LOCAL_PATH)
-
-LOCAL_MODULE:= libpcap
+LOCAL_C_INCLUDES := $(LOCAL_PATH)
 
 include $(BUILD_STATIC_LIBRARY)

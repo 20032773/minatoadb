@@ -338,6 +338,57 @@ public final class PreferenceHelper {
         );
     }
 
+    /**
+     * Get the upstream DNS mode of the VPN ad blocker.
+     *
+     * @param context The application context.
+     * @return {@code system}, {@code custom} or {@code doh}.
+     */
+    public static String getVpnDnsMode(Context context) {
+        SharedPreferences prefs = context.getSharedPreferences(
+                Constants.PREFS_NAME,
+                Context.MODE_PRIVATE
+        );
+        return prefs.getString(
+                context.getString(R.string.pref_vpn_dns_mode_key),
+                context.getString(R.string.pref_vpn_dns_mode_default)
+        );
+    }
+
+    /**
+     * Get the custom upstream DNS servers of the VPN ad blocker.
+     *
+     * @param context The application context.
+     * @return The DNS server IP addresses, comma separated.
+     */
+    public static String getVpnCustomDnsServers(Context context) {
+        SharedPreferences prefs = context.getSharedPreferences(
+                Constants.PREFS_NAME,
+                Context.MODE_PRIVATE
+        );
+        return prefs.getString(
+                context.getString(R.string.pref_vpn_custom_dns_key),
+                context.getString(R.string.pref_vpn_custom_dns_default)
+        );
+    }
+
+    /**
+     * Get the DNS over HTTPS server URL of the VPN ad blocker.
+     *
+     * @param context The application context.
+     * @return The DNS over HTTPS server URL.
+     */
+    public static String getVpnDohUrl(Context context) {
+        SharedPreferences prefs = context.getSharedPreferences(
+                Constants.PREFS_NAME,
+                Context.MODE_PRIVATE
+        );
+        return prefs.getString(
+                context.getString(R.string.pref_vpn_doh_url_key),
+                context.getString(R.string.pref_vpn_doh_url_default)
+        );
+    }
+
     public static Set<String> getVpnExcludedApps(Context context) {
         SharedPreferences prefs = context.getSharedPreferences(
                 Constants.PREFS_NAME,

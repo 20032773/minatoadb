@@ -17,11 +17,14 @@ package org.adaway.vpn;
 import static android.Manifest.permission.POST_NOTIFICATIONS;
 import static android.app.NotificationManager.IMPORTANCE_LOW;
 import static android.app.PendingIntent.FLAG_IMMUTABLE;
+import static android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE;
 import static android.content.Intent.FLAG_ACTIVITY_CLEAR_TASK;
 import static android.content.Intent.FLAG_ACTIVITY_NEW_TASK;
 import static android.content.pm.PackageManager.PERMISSION_GRANTED;
 import static android.net.NetworkCapabilities.TRANSPORT_CELLULAR;
 import static android.net.NetworkCapabilities.TRANSPORT_WIFI;
+import static android.os.Build.VERSION.SDK_INT;
+import static android.os.Build.VERSION_CODES.UPSIDE_DOWN_CAKE;
 import static org.adaway.broadcast.Command.START;
 import static org.adaway.broadcast.Command.STOP;
 import static org.adaway.broadcast.CommandReceiver.SEND_COMMAND_ACTION;
@@ -53,6 +56,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.app.NotificationCompat;
 import androidx.core.app.NotificationManagerCompat;
+import androidx.core.app.ServiceCompat;
 import androidx.localbroadcastmanager.content.LocalBroadcastManager;
 
 import org.adaway.R;
@@ -82,6 +86,10 @@ import timber.log.Timber;
  * @author Bruce BUJON (bruce.bujon(at)gmail(dot)com)
  */
 public class VpnService extends android.net.VpnService implements Handler.Callback {
+    /**
+     * The intent action to rebuild the running VPN tunnel and apply changed settings.
+     */
+    static final String ACTION_RESTART = "org.adaway.vpn.action.RESTART";
     public static final String VPN_UPDATE_STATUS_INTENT = "org.jak_linux.dns66.VPN_UPDATE_STATUS";
     public static final String VPN_UPDATE_STATUS_EXTRA = "VPN_STATUS";
     /*
@@ -99,6 +107,11 @@ public class VpnService extends android.net.VpnService implements Handler.Callba
     private final NetworkTypeCallback cellularNetworkCallback;
     private final Set<NetworkType> availableNetworkTypes;
     private final VpnWorker vpnWorker;
+    /**
+     * Delay to coalesce network change events before reconnecting (in milliseconds).
+     */
+    private static final long RECONNECT_DEBOUNCE_DELAY_MS = 1500;
+    private final Runnable reconnectTask = this::reconnect;
 
     /**
      * Constructor.
@@ -124,6 +137,16 @@ public class VpnService extends android.net.VpnService implements Handler.Callba
     @Override
     public int onStartCommand(@Nullable Intent intent, int flags, int startId) {
         Timber.d("onStartCommand %s", intent == null ? "null intent" : intent);
+        if (intent != null && ACTION_RESTART.equals(intent.getAction())) {
+            if (PreferenceHelper.getVpnServiceStatus(this).isStarted()) {
+                Timber.i("Restarting VPN to apply new settings.");
+                cancelReconnect();
+                reconnect();
+                return START_STICKY;
+            }
+            stopSelf(startId);
+            return START_NOT_STICKY;
+        }
         // Check null intent that happens when system restart the service
         // https://developer.android.com/reference/android/app/Service#START_STICKY
         Command command = intent == null ?
@@ -143,9 +166,18 @@ public class VpnService extends android.net.VpnService implements Handler.Callba
     }
 
     @Override
+    public void onRevoke() {
+        Timber.i("VPN service revoked by system.");
+        stopVpn();
+        super.onRevoke();
+    }
+
+    @Override
     public void onDestroy() {
         Timber.d("Destroying VPN service…");
+        cancelReconnect();
         unregisterNetworkCallback();
+        this.vpnWorker.stop();
         Timber.d("Destroyed VPN service.");
     }
 
@@ -181,6 +213,7 @@ public class VpnService extends android.net.VpnService implements Handler.Callba
 
     private void stopVpn() {
         Timber.d("Stopping VPN service…");
+        cancelReconnect();
         PreferenceHelper.setVpnServiceStatus(this, STOPPED);
         this.vpnWorker.stop();
         stopForeground(true);
@@ -190,6 +223,7 @@ public class VpnService extends android.net.VpnService implements Handler.Callba
     }
 
     private void waitForNetVpn() {
+        cancelReconnect();
         this.vpnWorker.stop();
         updateVpnStatus(WAITING_FOR_NETWORK);
     }
@@ -199,14 +233,28 @@ public class VpnService extends android.net.VpnService implements Handler.Callba
         this.vpnWorker.start();
     }
 
+    private void scheduleReconnect() {
+        this.handler.removeCallbacks(this.reconnectTask);
+        this.handler.postDelayed(this.reconnectTask, RECONNECT_DEBOUNCE_DELAY_MS);
+    }
+
+    private void cancelReconnect() {
+        this.handler.removeCallbacks(this.reconnectTask);
+    }
+
     private void updateVpnStatus(VpnStatus status) {
         Notification notification = getNotification(status);
         NotificationManagerCompat notificationManager = NotificationManagerCompat.from(this);
         switch (status) {
             case STARTING:
             case RUNNING:
+            // Stay in foreground while transiently disconnected so the system does not kill the service
+            case WAITING_FOR_NETWORK:
+            case RECONNECTING:
+            case RECONNECTING_NETWORK_ERROR:
                 notificationManager.cancel(VPN_RESUME_SERVICE_NOTIFICATION_ID);
-                startForeground(VPN_RUNNING_SERVICE_NOTIFICATION_ID, notification);
+                ServiceCompat.startForeground(this, VPN_RUNNING_SERVICE_NOTIFICATION_ID, notification,
+                        SDK_INT >= UPSIDE_DOWN_CAKE ? FOREGROUND_SERVICE_TYPE_SPECIAL_USE : 0);
                 break;
             default:
                 if (checkSelfPermission(POST_NOTIFICATIONS) == PERMISSION_GRANTED) {
@@ -214,8 +262,7 @@ public class VpnService extends android.net.VpnService implements Handler.Callba
                 }
         }
 
-        // TODO BUG - Nobody is listening to this intent
-        // TODO BUG - VpnModel can lister to it to update the MainActivity according its current state
+        // Listened by VpnModel to keep the ad blocking state up to date
         Intent intent = new Intent(VPN_UPDATE_STATUS_INTENT);
         intent.putExtra(VPN_UPDATE_STATUS_EXTRA, status);
         LocalBroadcastManager.getInstance(this).sendBroadcast(intent);
@@ -300,21 +347,26 @@ public class VpnService extends android.net.VpnService implements Handler.Callba
     }
 
     private void addNetworkType(NetworkType type) {
-        boolean noNetwork = this.availableNetworkTypes.isEmpty();
-        this.availableNetworkTypes.add(type);
-        if (noNetwork) {
+        boolean added = this.availableNetworkTypes.add(type);
+        if (!PreferenceHelper.getVpnServiceStatus(this).isStarted()) {
+            return;
+        }
+        if (added) {
             Timber.d("Reconnecting VPN on network %s.", type);
-            reconnect();
+            scheduleReconnect();
         }
     }
 
     private void removeNetworkType(NetworkType type) {
-        this.availableNetworkTypes.remove(type);
+        boolean removed = this.availableNetworkTypes.remove(type);
+        if (!PreferenceHelper.getVpnServiceStatus(this).isStarted()) {
+            return;
+        }
         if (this.availableNetworkTypes.isEmpty()) {
             Timber.d("Waiting for network…");
             waitForNetVpn();
-        } else {
-            reconnect();
+        } else if (removed) {
+            scheduleReconnect();
         }
     }
 

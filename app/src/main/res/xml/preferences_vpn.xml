@@ -38,5 +38,27 @@
     </PreferenceCategory>
 
     <!-- Custom DNS-->
+    <PreferenceCategory app:title="@string/pref_vpn_dns_category">
+        <ListPreference
+            app:defaultValue="@string/pref_vpn_dns_mode_default"
+            app:entries="@array/pref_vpn_dns_mode_entries"
+            app:entryValues="@array/pref_vpn_dns_mode_values"
+            app:key="@string/pref_vpn_dns_mode_key"
+            app:title="@string/pref_vpn_dns_mode"
+            app:useSimpleSummaryProvider="true" />
+
+        <EditTextPreference
+            app:defaultValue="@string/pref_vpn_custom_dns_default"
+            app:dialogMessage="@string/pref_vpn_custom_dns_description"
+            app:key="@string/pref_vpn_custom_dns_key"
+            app:title="@string/pref_vpn_custom_dns"
+            app:useSimpleSummaryProvider="true" />
+
+        <EditTextPreference
+            app:defaultValue="@string/pref_vpn_doh_url_default"
+            app:key="@string/pref_vpn_doh_url_key"
+            app:title="@string/pref_vpn_doh_url"
+            app:useSimpleSummaryProvider="true" />
+    </PreferenceCategory>
 
 </PreferenceScreen>

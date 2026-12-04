@@ -1,10 +1,19 @@
 package org.adaway.model.vpn;
 
+import androidx.annotation.Nullable;
+import static org.adaway.db.entity.ListType.ALLOWED;
+import static org.adaway.db.entity.ListType.BLOCKED;
 import static org.adaway.model.adblocking.AdBlockMethod.VPN;
 import static org.adaway.model.error.HostError.ENABLE_VPN_FAIL;
 
+import android.content.BroadcastReceiver;
 import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
 import android.util.LruCache;
+
+import androidx.core.content.IntentCompat;
+import androidx.localbroadcastmanager.content.LocalBroadcastManager;
 
 import org.adaway.R;
 import org.adaway.db.AppDatabase;
@@ -13,9 +22,12 @@ import org.adaway.db.entity.HostEntry;
 import org.adaway.model.adblocking.AdBlockMethod;
 import org.adaway.model.adblocking.AdBlockModel;
 import org.adaway.model.error.HostErrorException;
+import org.adaway.vpn.VpnService;
 import org.adaway.vpn.VpnServiceControls;
+import org.adaway.vpn.VpnStatus;
 
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.LinkedHashSet;
 import java.util.List;
 
@@ -27,10 +39,21 @@ import timber.log.Timber;
  * @author Bruce BUJON (bruce.bujon(at)gmail(dot)com)
  */
 public class VpnModel extends AdBlockModel {
+    /**
+     * The maximum number of distinct hosts kept in the DNS request logs.
+     */
+    private static final int MAX_LOG_SIZE = 5000;
     private final HostEntryDao hostEntryDao;
     private final LruCache<String, HostEntry> blockCache;
+    /**
+     * Whether subdomain wildcard entries exist, {@code null} if not checked since the last apply.
+     */
+    private volatile Boolean hasWildcardEntries;
+    /**
+     * The DNS request logs, written by the VPN worker and read by the UI (guarded by itself).
+     */
     private final LinkedHashSet<String> logs;
-    private boolean recordingLogs;
+    private volatile boolean recordingLogs;
     private int requestCount;
 
     /**
@@ -45,13 +68,35 @@ public class VpnModel extends AdBlockModel {
         this.blockCache = new LruCache<String, HostEntry>(4 * 1024) {
             @Override
             protected HostEntry create(String key) {
-                return VpnModel.this.hostEntryDao.getEntry(key);
+                HostEntry entry = VpnModel.this.hostEntryDao.getEntry(key);
+                if (entry == null) {
+                    entry = findWildcardEntry(key);
+                }
+                if (entry == null) {
+                    // Cache allowed hosts too: LruCache does not cache null values and
+                    // most queried hosts are not blocked
+                    entry = new HostEntry();
+                    entry.setHost(key);
+                    entry.setType(ALLOWED);
+                }
+                return entry;
             }
         };
         this.logs = new LinkedHashSet<>();
         this.recordingLogs = false;
         this.requestCount = 0;
         this.applied.postValue(VpnServiceControls.isRunning(context));
+        // Follow the VPN service status, as it can also stop on its own (revoked by another VPN app)
+        LocalBroadcastManager.getInstance(context).registerReceiver(new BroadcastReceiver() {
+            @Override
+            public void onReceive(Context context, Intent intent) {
+                VpnStatus status = IntentCompat.getSerializableExtra(intent,
+                        VpnService.VPN_UPDATE_STATUS_EXTRA, VpnStatus.class);
+                if (status != null) {
+                    VpnModel.this.applied.postValue(status.isStarted());
+                }
+            }
+        }, new IntentFilter(VpnService.VPN_UPDATE_STATUS_INTENT));
     }
 
     @Override
@@ -60,9 +105,15 @@ public class VpnModel extends AdBlockModel {
     }
 
     @Override
+    public boolean isAppliedNow() {
+        return VpnServiceControls.isRunning(this.context);
+    }
+
+    @Override
     public void apply() throws HostErrorException {
         // Clear cache
         this.blockCache.evictAll();
+        this.hasWildcardEntries = null;
         // Start VPN
         boolean started = VpnServiceControls.start(this.context);
         this.applied.postValue(started);
@@ -90,12 +141,54 @@ public class VpnModel extends AdBlockModel {
 
     @Override
     public List<String> getLogs() {
-        return new ArrayList<>(this.logs);
+        synchronized (this.logs) {
+            return new ArrayList<>(this.logs);
+        }
     }
 
     @Override
     public void clearLogs() {
-        this.logs.clear();
+        synchronized (this.logs) {
+            this.logs.clear();
+        }
+    }
+
+    /**
+     * Find a subdomain wildcard entry ({@code *.example.com}, from AdBlock {@code ||example.com^}
+     * rules) blocking a host, unless the host is explicitly allowed.
+     *
+     * @param host The host to check.
+     * @return A blocked entry for the host, {@code null} if no wildcard entry blocks it.
+     */
+    @Nullable
+    private HostEntry findWildcardEntry(String host) {
+        Boolean hasWildcards = this.hasWildcardEntries;
+        if (hasWildcards == null) {
+            hasWildcards = this.hostEntryDao.hasWildcardEntries();
+            this.hasWildcardEntries = hasWildcards;
+        }
+        if (!hasWildcards) {
+            return null;
+        }
+        int dot = host.indexOf('.');
+        while (dot != -1) {
+            String parent = host.substring(dot + 1);
+            if (parent.indexOf('.') == -1) {
+                break; // Never match a whole top level domain
+            }
+            HostEntry wildcard = this.hostEntryDao.getEntry("*." + parent);
+            if (wildcard != null && wildcard.getType() == BLOCKED) {
+                if (this.hostEntryDao.isAllowedHost(host)) {
+                    return null;
+                }
+                HostEntry entry = new HostEntry();
+                entry.setHost(host);
+                entry.setType(BLOCKED);
+                return entry;
+            }
+            dot = host.indexOf('.', dot + 1);
+        }
+        return null;
     }
 
     /**
@@ -110,13 +203,19 @@ public class VpnModel extends AdBlockModel {
         if (this.requestCount >= 1000) {
             int hits = this.blockCache.hitCount();
             int misses = this.blockCache.missCount();
-            double missRate = 100D * (hits + misses) / misses;
-            Timber.d("Host cache miss rate: %s.", missRate);
+            double missRate = 100D * misses / Math.max(1, hits + misses);
+            Timber.d("Host cache miss rate: %.1f%%.", missRate);
             this.requestCount = 0;
         }
         // Add host to logs
         if (this.recordingLogs) {
-            this.logs.add(host);
+            synchronized (this.logs) {
+                if (this.logs.add(host) && this.logs.size() > MAX_LOG_SIZE) {
+                    Iterator<String> iterator = this.logs.iterator();
+                    iterator.next();
+                    iterator.remove();
+                }
+            }
         }
         // Check cache
         return this.blockCache.get(host);

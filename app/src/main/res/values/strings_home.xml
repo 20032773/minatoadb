@@ -43,4 +43,7 @@
     <!-- Error dialog -->
     <string name="error_dialog_help">Please read Help for more information.</string>
 
+    <string name="private_dns_warning_title">Private DNS bypasses ad blocking</string>
+    <string name="private_dns_warning_message">Private DNS is set to \"%1$s\". Android then sends every DNS request directly to that provider, so the VPN based ad blocker cannot block anything.\n\nSet Private DNS to \"Off\" or \"Automatic\" in Network &amp; internet settings.</string>
+    <string name="private_dns_warning_open_settings">Open settings</string>
 </resources>

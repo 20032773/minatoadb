@@ -8,6 +8,7 @@ import android.system.StructPollfd;
 import java.io.IOException;
 import java.net.DatagramPacket;
 import java.net.DatagramSocket;
+import java.util.Arrays;
 import java.util.function.Consumer;
 
 import timber.log.Timber;
@@ -18,10 +19,16 @@ import timber.log.Timber;
  * @author Bruce BUJON
  */
 class DnsQuery implements AutoCloseable {
+    // DNS over UDP can exceed 1024 bytes when the client advertises EDNS support.
+    private static final int MAX_UDP_PACKET_SIZE = 65535;
     /**
      * The socket used to query DNS server.
      */
     private final DatagramSocket socket;
+    /**
+     * The socket file descriptor duplicate used for polling, closed with the query.
+     */
+    private final ParcelFileDescriptor socketPfd;
     /**
      * The callback to call with the query response data.
      */
@@ -46,7 +53,9 @@ class DnsQuery implements AutoCloseable {
         this.callback = callback;
         this.time = System.currentTimeMillis() / 1000;
         this.pollfd = new StructPollfd();
-        this.pollfd.fd = ParcelFileDescriptor.fromDatagramSocket(this.socket).getFileDescriptor();
+        // fromDatagramSocket() duplicates the file descriptor: keep it to close it with the query
+        this.socketPfd = ParcelFileDescriptor.fromDatagramSocket(this.socket);
+        this.pollfd.fd = this.socketPfd.getFileDescriptor();
         this.pollfd.events = (short) POLLIN;
     }
 
@@ -82,10 +91,7 @@ class DnsQuery implements AutoCloseable {
      */
     void handleResponse() {
         try {
-            byte[] responseData = new byte[1024];
-            DatagramPacket responsePacket = new DatagramPacket(responseData, responseData.length);
-            this.socket.receive(responsePacket);
-            this.callback.accept(responseData);
+            this.callback.accept(receiveResponse(this.socket));
         } catch (IOException e) {
             Timber.w(e, "Could not handle DNS response.");
         } finally {
@@ -93,8 +99,23 @@ class DnsQuery implements AutoCloseable {
         }
     }
 
+    /**
+     * Receive the complete DNS datagram without adding unused buffer bytes to the response.
+     */
+    static byte[] receiveResponse(DatagramSocket socket) throws IOException {
+        byte[] responseData = new byte[MAX_UDP_PACKET_SIZE];
+        DatagramPacket responsePacket = new DatagramPacket(responseData, responseData.length);
+        socket.receive(responsePacket);
+        return Arrays.copyOf(responseData, responsePacket.getLength());
+    }
+
     @Override
     public void close() {
+        try {
+            this.socketPfd.close();
+        } catch (IOException e) {
+            Timber.d(e, "Failed to close DNS query socket descriptor.");
+        }
         this.socket.close();
     }
 }

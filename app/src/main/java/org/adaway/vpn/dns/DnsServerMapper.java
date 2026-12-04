@@ -13,6 +13,8 @@ import android.net.Network;
 import android.net.NetworkCapabilities;
 import android.net.VpnService;
 
+import com.google.common.net.InetAddresses;
+
 import org.adaway.helper.PreferenceHelper;
 
 import java.net.Inet4Address;
@@ -23,6 +25,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.stream.Collectors;
 
 import timber.log.Timber;
@@ -61,7 +64,42 @@ public class DnsServerMapper {
      * Constructor.
      */
     public DnsServerMapper() {
-        this.dnsServers = new ArrayList<>();
+        // Read by the DNS over HTTPS client threads to bootstrap its server address
+        this.dnsServers = new CopyOnWriteArrayList<>();
+    }
+
+    /**
+     * Parse a custom DNS server list.
+     *
+     * @param servers The DNS server IP addresses, separated by commas, semicolons or whitespaces
+     *                (full width CJK punctuation included, as typed by CJK input methods).
+     * @return The DNS server addresses.
+     * @throws IllegalArgumentException If an item is not an IP address (the message is the item).
+     */
+    public static List<InetAddress> parseDnsServers(String servers) {
+        List<InetAddress> addresses = new ArrayList<>();
+        if (servers == null) {
+            return addresses;
+        }
+        for (String server : servers.split("[,;\\s\\uFF0C\\u3001\\uFF1B\\u3000]+")) {
+            if (server.isEmpty()) {
+                continue;
+            }
+            if (!InetAddresses.isInetAddress(server)) {
+                throw new IllegalArgumentException(server);
+            }
+            addresses.add(InetAddresses.forString(server));
+        }
+        return addresses;
+    }
+
+    /**
+     * Get the DNS servers used for allowed queries.
+     *
+     * @return A copy of the DNS server addresses.
+     */
+    public List<InetAddress> getUpstreamDnsServers() {
+        return new ArrayList<>(this.dnsServers);
     }
 
     /**
@@ -74,7 +112,10 @@ public class DnsServerMapper {
      */
     public void configureVpn(Context context, VpnService.Builder builder) {
         // Get DNS servers
-        List<InetAddress> dnsServers = getNetworkDnsServers(context);
+        List<InetAddress> dnsServers = getCustomDnsServers(context);
+        if (dnsServers.isEmpty()) {
+            dnsServers = getNetworkDnsServers(context);
+        }
         // Configure tunnel network address
         Subnet ipv4Subnet = addIpv4Address(builder);
         Subnet ipv6Subnet = hasIpV6DnsServers(context, dnsServers) ? addIpv6Address(builder) : null;
@@ -123,6 +164,26 @@ public class DnsServerMapper {
         InetAddress dnsAddress = this.dnsServers.get(index);
         Timber.d("handleDnsRequest: Incoming packet to %s AKA %d AKA %s", fakeDnsAddress.getHostAddress(), index, dnsAddress.getHostAddress());
         return Optional.of(dnsAddress);
+    }
+
+    /**
+     * Get the user defined DNS server addresses, if custom DNS mode is enabled.
+     *
+     * @param context The application context.
+     * @return The custom DNS server addresses, an empty collection if not enabled or invalid.
+     */
+    private List<InetAddress> getCustomDnsServers(Context context) {
+        if (!"custom".equals(PreferenceHelper.getVpnDnsMode(context))) {
+            return emptyList();
+        }
+        try {
+            List<InetAddress> servers = parseDnsServers(PreferenceHelper.getVpnCustomDnsServers(context));
+            Timber.d("Use custom DNS servers %s.", servers);
+            return servers;
+        } catch (IllegalArgumentException e) {
+            Timber.w("Invalid custom DNS server %s, use network DNS servers instead.", e.getMessage());
+            return emptyList();
+        }
     }
 
     /**

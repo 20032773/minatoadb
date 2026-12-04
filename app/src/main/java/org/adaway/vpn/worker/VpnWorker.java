@@ -18,6 +18,7 @@ import static android.system.OsConstants.ENETUNREACH;
 import static android.system.OsConstants.EPERM;
 import static android.system.OsConstants.POLLIN;
 import static android.system.OsConstants.POLLOUT;
+import static java.util.concurrent.TimeUnit.MILLISECONDS;
 import static org.adaway.vpn.VpnStatus.RECONNECTING_NETWORK_ERROR;
 import static org.adaway.vpn.VpnStatus.RUNNING;
 import static org.adaway.vpn.VpnStatus.STARTING;
@@ -37,6 +38,7 @@ import org.adaway.vpn.dns.DnsQueryQueue;
 import org.adaway.vpn.dns.DnsServerMapper;
 import org.pcap4j.packet.IpPacket;
 
+import java.io.FileDescriptor;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
@@ -61,6 +63,10 @@ public class VpnWorker implements DnsPacketProxy.EventLoop {
      * Maximum packet size is constrained by the MTU, which is given as a signed short.
      */
     private static final int MAX_PACKET_SIZE = Short.MAX_VALUE;
+    /**
+     * Maximum time to wait for the previous worker to stop before starting a new one (in milliseconds).
+     */
+    private static final long WORKER_STOP_TIMEOUT_MS = 1000;
 
     /**
      * The VPN service, also used as {@link android.content.Context}.
@@ -94,6 +100,11 @@ public class VpnWorker implements DnsPacketProxy.EventLoop {
      * The VPN network interface, (<code>null</code> if not established).
      */
     private final AtomicReference<ParcelFileDescriptor> vpnNetworkInterface;
+    /**
+     * The write end of the pipe polled by the worker to wake it up on stop, (<code>null</code> if not running).
+     * Closing the tunnel file descriptor does not wake up a thread blocked in poll.
+     */
+    private final AtomicReference<FileDescriptor> wakeUpFd;
 
     /**
      * Constructor.
@@ -111,6 +122,7 @@ public class VpnWorker implements DnsPacketProxy.EventLoop {
         this.vpnWatchDog = new VpnWatchdog();
         this.executor = new AtomicReference<>(null);
         this.vpnNetworkInterface = new AtomicReference<>(null);
+        this.wakeUpFd = new AtomicReference<>(null);
     }
 
     /**
@@ -119,6 +131,7 @@ public class VpnWorker implements DnsPacketProxy.EventLoop {
      */
     public void start() {
         Timber.d("Starting VPN thread…");
+        stopPreviousWorker();
         ExecutorService executor = Executors.newFixedThreadPool(2);
         executor.submit(this::work);
         executor.submit(this.connectionMonitor::monitor);
@@ -132,9 +145,34 @@ public class VpnWorker implements DnsPacketProxy.EventLoop {
     public void stop() {
         Timber.d("Stopping VPN thread.");
         this.connectionMonitor.reset();
-        forceCloseTunnel();
+        // Interrupt the worker before waking it up so it cannot miss both signals
         setExecutor(null);
+        forceCloseTunnel();
+        this.dnsPacketProxy.shutdown();
         Timber.i("VPN thread stopped.");
+    }
+
+    /**
+     * Stop the previous worker, if any, and wait for it to end so it never overlaps with a new one.
+     */
+    private void stopPreviousWorker() {
+        ExecutorService oldExecutor = this.executor.getAndSet(null);
+        if (oldExecutor == null) {
+            return;
+        }
+        Timber.d("Stopping previous VPN worker…");
+        this.connectionMonitor.reset();
+        // Interrupt the worker before waking it up so it cannot miss both signals
+        oldExecutor.shutdownNow();
+        forceCloseTunnel();
+        try {
+            if (!oldExecutor.awaitTermination(WORKER_STOP_TIMEOUT_MS, MILLISECONDS)) {
+                Timber.w("Previous VPN worker did not stop in time.");
+            }
+        } catch (InterruptedException e) {
+            Timber.d(e, "Interrupted while waiting for previous VPN worker to stop.");
+            Thread.currentThread().interrupt();
+        }
     }
 
     /**
@@ -156,13 +194,26 @@ public class VpnWorker implements DnsPacketProxy.EventLoop {
      * Force close the tunnel connection.
      */
     private void forceCloseTunnel() {
+        // Wake up the worker blocked in poll
+        FileDescriptor wakeUp = this.wakeUpFd.getAndSet(null);
+        if (wakeUp != null) {
+            closeQuietly(wakeUp);
+        }
         ParcelFileDescriptor networkInterface = this.vpnNetworkInterface.get();
         if (networkInterface != null) {
             try {
                 networkInterface.close();
             } catch (IOException e) {
-                Timber.tag("Failed to close VPN network interface.").w(e);
+                Timber.w(e, "Failed to close VPN network interface.");
             }
+        }
+    }
+
+    private static void closeQuietly(FileDescriptor fd) {
+        try {
+            Os.close(fd);
+        } catch (ErrnoException e) {
+            Timber.d(e, "Failed to close file descriptor.");
         }
     }
 
@@ -173,31 +224,46 @@ public class VpnWorker implements DnsPacketProxy.EventLoop {
         // Initialize the watchdog
         this.vpnWatchDog.initialize(PreferenceHelper.getVpnWatchdogEnabled(this.vpnService));
         // Try connecting the vpn continuously
-        while (true) {
+        while (!Thread.currentThread().isInterrupted()) {
             try {
                 this.connectionThrottler.throttle();
                 this.vpnService.notifyVpnStatus(STARTING);
                 runVpn();
                 Timber.i("Told to stop");
-                this.vpnService.notifyVpnStatus(STOPPING);
                 break;
             } catch (InterruptedException e) {
                 Timber.d(e, "Failed to wait for connexion throttling.");
                 Thread.currentThread().interrupt();
                 break;
             } catch (VpnNetworkException | IOException e) {
+                if (Thread.currentThread().isInterrupted()) {
+                    Timber.d(e, "VPN worker stopped while running.");
+                    break;
+                }
                 Timber.w(e, "Network exception in vpn thread, reconnecting…");
                 // If an exception was thrown, notify status and try again
                 this.vpnService.notifyVpnStatus(RECONNECTING_NETWORK_ERROR);
             }
         }
-        this.vpnService.notifyVpnStatus(STOPPED);
+        // The VPN service updates its status itself when it stops or restarts the worker
+        if (!Thread.currentThread().isInterrupted()) {
+            this.vpnService.notifyVpnStatus(STOPPING);
+            this.vpnService.notifyVpnStatus(STOPPED);
+        }
         Timber.d("Exiting work.");
     }
 
     private void runVpn() throws IOException, VpnNetworkException {
         // Allocate the buffer for a single packet.
         byte[] packet = new byte[MAX_PACKET_SIZE];
+        // Create the pipe to wake up the worker on stop
+        FileDescriptor[] wakeUpPipe;
+        try {
+            wakeUpPipe = Os.pipe();
+        } catch (ErrnoException e) {
+            throw new IOException("Failed to create wake up pipe.", e);
+        }
+        this.wakeUpFd.set(wakeUpPipe[1]);
 
         // Authenticate and configure the virtual network interface.
         try (ParcelFileDescriptor pfd = establish(this.vpnService, this.dnsServerMapper);
@@ -217,14 +283,19 @@ public class VpnWorker implements DnsPacketProxy.EventLoop {
 
             // We keep forwarding packets till something goes wrong.
             boolean deviceOpened = true;
-            while (deviceOpened) {
-                deviceOpened = doOne(inputStream, outputStream, packet);
+            while (deviceOpened && !Thread.currentThread().isInterrupted()) {
+                deviceOpened = doOne(inputStream, outputStream, packet, wakeUpPipe[0]);
+            }
+        } finally {
+            closeQuietly(wakeUpPipe[0]);
+            if (this.wakeUpFd.compareAndSet(wakeUpPipe[1], null)) {
+                closeQuietly(wakeUpPipe[1]);
             }
         }
     }
 
-    private boolean doOne(FileInputStream inputStream, FileOutputStream fileOutputStream, byte[] packet)
-            throws IOException, VpnNetworkException {
+    private boolean doOne(FileInputStream inputStream, FileOutputStream fileOutputStream, byte[] packet,
+                          FileDescriptor wakeUpReadFd) throws IOException, VpnNetworkException {
         // Create poll FD on tunnel
         StructPollfd deviceFd = new StructPollfd();
         deviceFd.fd = inputStream.getFD();
@@ -233,10 +304,15 @@ public class VpnWorker implements DnsPacketProxy.EventLoop {
             deviceFd.events |= (short) POLLOUT;
         }
         // Create poll FD on each DNS query socket
+        // Create poll FD on wake up pipe
+        StructPollfd wakeUpFd = new StructPollfd();
+        wakeUpFd.fd = wakeUpReadFd;
+        wakeUpFd.events = (short) POLLIN;
         StructPollfd[] queryFds = this.dnsQueryQueue.getQueryFds();
-        StructPollfd[] polls = new StructPollfd[1 + queryFds.length];
+        StructPollfd[] polls = new StructPollfd[2 + queryFds.length];
         polls[0] = deviceFd;
-        System.arraycopy(queryFds, 0, polls, 1, queryFds.length);
+        polls[1] = wakeUpFd;
+        System.arraycopy(queryFds, 0, polls, 2, queryFds.length);
         boolean deviceReadyToWrite;
         boolean deviceReadyToRead;
         try {
@@ -244,6 +320,10 @@ public class VpnWorker implements DnsPacketProxy.EventLoop {
             int numberOfEvents = Os.poll(polls, this.vpnWatchDog.getPollTimeout());
             // TODO BUG - There is a bug where the watchdog keeps doing timeout if there is no network activity
             // TODO BUG - 0 Might be a valid value if no current DNS query and everything was already sent back to device
+            if (wakeUpFd.revents != 0) {
+                Timber.d("VPN worker woken up to stop.");
+                return false;
+            }
             if (numberOfEvents == 0) {
                 this.vpnWatchDog.handleTimeout();
                 return true;
@@ -328,6 +408,11 @@ public class VpnWorker implements DnsPacketProxy.EventLoop {
             }
             Timber.w(e, "handleDnsRequest: Could not send packet to upstream");
         }
+    }
+
+    @Override
+    public void addQuery(DatagramSocket socket, Consumer<byte[]> callback) {
+        this.dnsQueryQueue.addQuery(socket, callback);
     }
 
     @Override

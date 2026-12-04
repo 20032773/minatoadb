@@ -34,6 +34,8 @@ import androidx.lifecycle.ViewModelProvider;
 
 import com.google.android.material.bottomsheet.BottomSheetBehavior;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import android.provider.Settings;
+import org.adaway.util.PrivateDnsUtils;
 
 import org.adaway.R;
 import org.adaway.databinding.HomeActivityBinding;
@@ -68,6 +70,7 @@ public class HomeActivity extends AppCompatActivity {
     private HomeActivityBinding binding;
     private BottomSheetBehavior<View> drawerBehavior;
     private OnBackPressedCallback onBackPressedCallback;
+    private boolean privateDnsWarned;
     private HomeViewModel homeViewModel;
     private ActivityResultLauncher<Intent> prepareVpnLauncher;
 
@@ -114,6 +117,32 @@ public class HomeActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
         checkFirstStep();
+        checkPrivateDns();
+    }
+
+    /**
+     * Warn once per screen when strict Private DNS bypasses the VPN based ad blocker.
+     */
+    private void checkPrivateDns() {
+        if (this.privateDnsWarned || PreferenceHelper.getAdBlockMethod(this) != AdBlockMethod.VPN) {
+            return;
+        }
+        String server = PrivateDnsUtils.getStrictModeServer(this);
+        if (server == null) {
+            return;
+        }
+        this.privateDnsWarned = true;
+        new MaterialAlertDialogBuilder(this)
+                .setIcon(android.R.drawable.ic_dialog_alert)
+                .setTitle(R.string.private_dns_warning_title)
+                .setMessage(getString(R.string.private_dns_warning_message, server))
+                .setPositiveButton(R.string.private_dns_warning_open_settings, (dialog, id) -> {
+                    dialog.dismiss();
+                    startActivity(new Intent(Settings.ACTION_WIRELESS_SETTINGS));
+                })
+                .setNegativeButton(R.string.button_close, (dialog, id) -> dialog.dismiss())
+                .create()
+                .show();
     }
 
     @Override

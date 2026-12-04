@@ -67,4 +67,15 @@
     </string-array>
     <string name="pref_vpn_excluded_user_apps_key" translatable="false">excludeUserAppFromVpn</string>
     <string name="pref_vpn_excluded_user_apps_default" translatable="false" />
+    <string name="pref_vpn_dns_mode_key" translatable="false">vpnDnsMode</string>
+    <string name="pref_vpn_dns_mode_default" translatable="false">system</string>
+    <string-array name="pref_vpn_dns_mode_values">
+        <item>system</item>
+        <item>custom</item>
+        <item>doh</item>
+    </string-array>
+    <string name="pref_vpn_custom_dns_key" translatable="false">vpnCustomDnsServers</string>
+    <string name="pref_vpn_custom_dns_default" translatable="false">1.1.1.1, 1.0.0.1</string>
+    <string name="pref_vpn_doh_url_key" translatable="false">vpnDohUrl</string>
+    <string name="pref_vpn_doh_url_default" translatable="false">https://cloudflare-dns.com/dns-query</string>
 </resources>

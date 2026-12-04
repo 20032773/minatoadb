@@ -35,13 +35,9 @@ public final class VpnServiceControls {
      * @return {@code true} if the VPN service is currently running, {@code false} otherwise.
      */
     public static boolean isRunning(Context context) {
-        boolean networkVpnCapability = checkAnyNetworkVpnCapability(context);
-        VpnStatus status = PreferenceHelper.getVpnServiceStatus(context);
-        if (status.isStarted() && !networkVpnCapability) {
-            status = STOPPED;
-            PreferenceHelper.setVpnServiceStatus(context, status);
-        }
-        return status.isStarted();
+        // Do not reset the stored status if the VPN is down: it records the user wants the VPN,
+        // so it can be restarted after the process was killed (application update, low memory…)
+        return isStarted(context) && checkAnyNetworkVpnCapability(context);
     }
 
     /**
@@ -77,6 +73,20 @@ public final class VpnServiceControls {
     }
 
     /**
+     * Restart the VPN service, if running, to apply changed settings.
+     *
+     * @param context The application context.
+     */
+    public static void restart(Context context) {
+        if (!isRunning(context)) {
+            return;
+        }
+        Intent intent = new Intent(context, VpnService.class);
+        intent.setAction(VpnService.ACTION_RESTART);
+        context.startService(intent);
+    }
+
+    /**
      * Stop the VPN service.
      *
      * @param context The application context.
@@ -84,6 +94,8 @@ public final class VpnServiceControls {
     public static void stop(Context context) {
         // Stop the heartbeat
         VpnServiceHeartbeat.stop(context);
+        // Forget the VPN was wanted, even if the service is not running any more
+        PreferenceHelper.setVpnServiceStatus(context, STOPPED);
         // Stop the service
         Intent intent = new Intent(context, VpnService.class);
         STOP.appendToIntent(intent);

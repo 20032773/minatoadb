@@ -17,6 +17,7 @@ package org.adaway.vpn.dns;
 import android.content.Context;
 
 import org.adaway.AdAwayApplication;
+import org.adaway.helper.PreferenceHelper;
 import org.adaway.db.entity.HostEntry;
 import org.adaway.db.entity.ListType;
 import org.adaway.model.vpn.VpnModel;
@@ -42,6 +43,7 @@ import org.xbill.DNS.TextParseException;
 
 import java.io.IOException;
 import java.net.DatagramPacket;
+import java.net.DatagramSocket;
 import java.net.Inet4Address;
 import java.net.Inet6Address;
 import java.net.InetAddress;
@@ -50,6 +52,7 @@ import java.util.Locale;
 import java.util.Optional;
 import java.util.function.Consumer;
 
+import okhttp3.HttpUrl;
 import timber.log.Timber;
 
 /**
@@ -75,6 +78,10 @@ public class DnsPacketProxy {
     private final EventLoop eventLoop;
     private final DnsServerMapper dnsServerMapper;
     private VpnModel vpnModel;
+    /**
+     * The DNS over HTTPS client, {@code null} if DNS over HTTPS is not enabled.
+     */
+    private volatile DohClient dohClient;
 
     public DnsPacketProxy(EventLoop eventLoop, DnsServerMapper dnsServerMapper) {
         this.eventLoop = eventLoop;
@@ -88,6 +95,43 @@ public class DnsPacketProxy {
      */
     public void initialize(Context context) {
         this.vpnModel = (VpnModel) ((AdAwayApplication) context.getApplicationContext()).getAdBlockModel();
+        initializeDohClient(context);
+    }
+
+    private void initializeDohClient(Context context) {
+        HttpUrl dohUrl = null;
+        if ("doh".equals(PreferenceHelper.getVpnDnsMode(context))) {
+            dohUrl = DohClient.parseUrl(PreferenceHelper.getVpnDohUrl(context));
+            if (dohUrl == null) {
+                Timber.w("Invalid DNS over HTTPS server URL, use network DNS servers instead.");
+            }
+        }
+        if (this.dohClient != null && this.dohClient.getUrl().equals(dohUrl)) {
+            // The network may have changed: drop connections and addresses from the previous one
+            this.dohClient.resetConnections();
+            return;
+        }
+        if (this.dohClient != null) {
+            this.dohClient.shutdown();
+            this.dohClient = null;
+        }
+        if (dohUrl != null) {
+            Timber.i("Use DNS over HTTPS server %s.", dohUrl);
+            android.net.VpnService vpnService = context instanceof android.net.VpnService ?
+                    (android.net.VpnService) context : null;
+            this.dohClient = new DohClient(vpnService, this.dnsServerMapper, dohUrl);
+        }
+    }
+
+    /**
+     * Release the proxy resources.
+     */
+    public void shutdown() {
+        DohClient doh = this.dohClient;
+        this.dohClient = null;
+        if (doh != null) {
+            doh.shutdown();
+        }
     }
 
     /**
@@ -206,6 +250,14 @@ public class DnsPacketProxy {
                 handleDnsResponse(ipPacket, dnsMsg.toWire());
                 break;
             case ALLOWED:
+                DohClient doh = this.dohClient;
+                if (doh != null) {
+                    Timber.i("handleDnsRequest: DNS Name %s allowed, sending to %s.", dnsQueryName, doh.getUrl());
+                    DatagramSocket replySocket = new DatagramSocket(0, InetAddress.getLoopbackAddress());
+                    this.eventLoop.addQuery(replySocket, data -> handleDnsResponse(ipPacket, data));
+                    doh.query(dnsRawData, replySocket);
+                    break;
+                }
                 Timber.i("handleDnsRequest: DNS Name %s allowed, sending to %s.", dnsQueryName, dnsAddress);
                 DatagramPacket outPacket = new DatagramPacket(dnsRawData, 0, dnsRawData.length, dnsAddress, packetPort);
                 this.eventLoop.forwardPacket(outPacket, data -> handleDnsResponse(ipPacket, data));
@@ -267,6 +319,14 @@ public class DnsPacketProxy {
          * @throws IOException If the packet could not be forwarded.
          */
         void forwardPacket(DatagramPacket packet, Consumer<byte[]> callback) throws IOException;
+
+        /**
+         * Wait for a response on a socket, the same way as forwarded packets.
+         *
+         * @param socket   The socket to wait for a response on.
+         * @param callback The callback to call with the response data.
+         */
+        void addQuery(DatagramSocket socket, Consumer<byte[]> callback);
 
         /**
          * Write an IP packet to the local TUN device

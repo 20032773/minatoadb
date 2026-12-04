@@ -41,4 +41,7 @@
     <!-- Error dialog -->
     <string name="error_dialog_help">請閱讀說明以獲得更多訊息。</string>
 
+    <string name="private_dns_warning_title">私人 DNS 會讓廣告阻擋失效</string>
+    <string name="private_dns_warning_message">私人 DNS 目前設為「%1$s」。Android 會把所有 DNS 查詢直接送往這個供應商，VPN 廣告阻擋因此無法攔截任何請求。\n\n請到「網路和網際網路」設定，將私人 DNS 改為「關閉」或「自動」。</string>
+    <string name="private_dns_warning_open_settings">開啟設定</string>
 </resources>

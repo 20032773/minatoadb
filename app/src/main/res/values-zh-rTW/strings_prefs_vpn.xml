@@ -15,6 +15,19 @@
         <item>全部</item>
     </string-array>
     <string name="pref_vpn_exclude_user_apps">排除使用者應用程式</string>
+    <!-- Upstream DNS -->
+    <string name="pref_vpn_dns_category">上游 DNS</string>
+    <string name="pref_vpn_dns_mode">未阻擋的查詢交由哪個 DNS 解析</string>
+    <string-array name="pref_vpn_dns_mode_entries">
+        <item>網路提供的 DNS（預設）</item>
+        <item>自訂 DNS 伺服器</item>
+        <item>DNS over HTTPS（DoH）</item>
+    </string-array>
+    <string name="pref_vpn_custom_dns">自訂 DNS 伺服器</string>
+    <string name="pref_vpn_custom_dns_description">以逗號分隔多個 IP 位址，例如 1.1.1.1, 9.9.9.9</string>
+    <string name="pref_vpn_custom_dns_invalid">無效的 IP 位址：%1$s</string>
+    <string name="pref_vpn_doh_url">DNS over HTTPS 伺服器網址</string>
+    <string name="pref_vpn_doh_url_invalid">網址必須以 https:// 開頭</string>
 
     <!-- Exclude user apps activity -->
     <string name="pref_vpn_exclude_user_apps_activity">已排除的應用程式</string>

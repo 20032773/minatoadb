@@ -1,12 +1,11 @@
 apply plugin: 'com.android.library'
 
 android {
-    compileSdk 33
+    compileSdk 37
     namespace 'io.sentry'
 
     defaultConfig {
         minSdk 26
-        targetSdk 33
     }
 
     compileOptions {

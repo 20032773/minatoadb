@@ -14,13 +14,13 @@ repositories {
 }
 
 android {
-    compileSdk 34
-    ndkVersion '27.2.12479018'
+    compileSdk 37
+    ndkVersion '30.0.16248370'
     namespace 'org.adaway'
 
     defaultConfig {
         minSdk 26
-        targetSdk 33
+        targetSdk 37
         versionCode libs.versions.appCode.get() as int
         versionName libs.versions.appName.get()
 
@@ -94,28 +94,38 @@ android {
     }
 }
 
+// JVM unit tests cannot call android.util.Log through the Android SLF4J binding.
+// Keep that binding for the app and device tests, and replace it only at JVM runtime.
+configurations.configureEach {
+    if (name.endsWith('UnitTestRuntimeClasspath')) {
+        exclude group: 'org.slf4j', module: 'slf4j-android'
+    }
+}
+
 dependencies {
     // Native modules
     implementation project(':tcpdump')
     implementation project(':webserver')
 
     // AndroidX components
-    implementation 'androidx.appcompat:appcompat:1.7.0'
+    implementation 'androidx.appcompat:appcompat:1.8.0'
     implementation 'androidx.cardview:cardview:1.0.0'
-    implementation 'androidx.constraintlayout:constraintlayout:2.1.4'
-    implementation 'androidx.fragment:fragment:1.8.1'
+    implementation 'androidx.constraintlayout:constraintlayout:2.2.2'
+    implementation 'androidx.fragment:fragment:1.9.1'
+    // Was a transitive dependency of older AndroidX releases, now declared explicitly
+    implementation 'androidx.localbroadcastmanager:localbroadcastmanager:1.1.0'
     // "fragment-ktx" is not used but was added to fix the following dependency error:
     // Duplicate class androidx.lifecycle.ViewModelLazy found in modules lifecycle-viewmodel-2.5.0-runtime (androidx.lifecycle:lifecycle-viewmodel:2.5.0) and lifecycle-viewmodel-ktx-2.3.1-runtime
-    implementation 'androidx.fragment:fragment-ktx:1.8.1'
-    implementation 'androidx.paging:paging-runtime:3.3.0'
+    implementation 'androidx.fragment:fragment-ktx:1.9.1'
+    implementation 'androidx.paging:paging-runtime:3.5.3'
     implementation 'androidx.preference:preference:1.2.1'
-    implementation 'androidx.recyclerview:recyclerview:1.3.2'
+    implementation 'androidx.recyclerview:recyclerview:1.4.0'
     implementation 'androidx.room:room-runtime:2.8.5'
     implementation 'androidx.room:room-paging:2.8.5'
     annotationProcessor 'androidx.room:room-compiler:2.8.5'
-    implementation 'androidx.swiperefreshlayout:swiperefreshlayout:1.1.0'
-    implementation 'androidx.work:work-runtime:2.8.1'
-    implementation 'com.google.android.material:material:1.9.0'
+    implementation 'androidx.swiperefreshlayout:swiperefreshlayout:1.2.0'
+    implementation 'androidx.work:work-runtime:2.12.0'
+    implementation 'com.google.android.material:material:1.14.0'
 
     // Collections related
     implementation libs.guava
@@ -123,14 +133,8 @@ dependencies {
     implementation libs.okhttp3.okhttp
     // Logging related
     implementation libs.timber
-    if (keyStoreDefined) {
-        implementation project(':sentrystub')
-    } else {
-        implementation platform('io.sentry:sentry-bom:7.8.0')
-        implementation('io.sentry:sentry-android')
-        implementation('io.sentry:sentry-android-fragment')
-        implementation('io.sentry:sentry-android-timber')
-    }
+    // Personal build: never report crashes to the upstream Sentry project
+    implementation project(':sentrystub')
 
     // Root related
     implementation libs.libsu
@@ -139,11 +143,11 @@ dependencies {
     implementation libs.bundles.pcap4j
     implementation libs.dnsjava
     implementation libs.slf4j.android
-    implementation libs.okhttp.dnsoverhttps
 
     // Test related
     testImplementation libs.junit
     testImplementation libs.json
+    testRuntimeOnly "org.slf4j:slf4j-nop:${libs.versions.slf4j.get()}"
     androidTestImplementation libs.bundles.androidx.test
     androidTestImplementation libs.junit
 }

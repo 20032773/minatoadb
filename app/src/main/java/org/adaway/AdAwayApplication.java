@@ -8,7 +8,10 @@ import org.adaway.model.adblocking.AdBlockMethod;
 import org.adaway.model.adblocking.AdBlockModel;
 import org.adaway.model.source.SourceModel;
 import org.adaway.model.update.UpdateModel;
+import org.adaway.ui.EdgeToEdgeInsets;
 import org.adaway.util.log.ApplicationLog;
+
+import com.topjohnwu.superuser.Shell;
 
 /**
  * This class is a custom {@link Application} for AdAway app.
@@ -16,6 +19,17 @@ import org.adaway.util.log.ApplicationLog;
  * @author Bruce BUJON (bruce.bujon(at)gmail(dot)com)
  */
 public class AdAwayApplication extends Application {
+    static {
+        // Run the root shell in the global mount namespace ("su --mount-master", supported by
+        // Magisk and KernelSU). Otherwise it inherits the app mount namespace where root managers
+        // may unmount systemless hosts modules (e.g. bindhosts with KernelSU kernel umount),
+        // making AdAway remount and write the real system partition instead of the module file
+        // that netd actually reads.
+        Shell.setDefaultBuilder(Shell.Builder.create()
+                .setFlags(Shell.FLAG_MOUNT_MASTER)
+                .setTimeout(30));
+    }
+
     /**
      * The common source model for the whole application.
      */
@@ -37,6 +51,8 @@ public class AdAwayApplication extends Application {
         ApplicationLog.init(this);
         // Create notification channels
         NotificationHelper.createNotificationChannels(this);
+        // Keep content clear of the system bars now that edge-to-edge is enforced
+        EdgeToEdgeInsets.register(this);
         // Create models
         this.sourceModel = new SourceModel(this);
         this.updateModel = new UpdateModel(this);

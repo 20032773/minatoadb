@@ -8,6 +8,8 @@ import static java.util.Objects.requireNonNull;
 import android.app.DownloadManager;
 import android.content.Context;
 import android.content.IntentFilter;
+
+import androidx.core.content.ContextCompat;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.net.Uri;
@@ -162,7 +164,9 @@ public class UpdateModel {
         long downloadId = download(manifest);
         // Register new broadcast receiver
         this.receiver = new ApkDownloadReceiver(downloadId);
-        this.context.registerReceiver(this.receiver, new IntentFilter(ACTION_DOWNLOAD_COMPLETE));
+        // Download complete broadcast is sent by the system download provider, another app
+        ContextCompat.registerReceiver(this.context, this.receiver,
+                new IntentFilter(ACTION_DOWNLOAD_COMPLETE), ContextCompat.RECEIVER_EXPORTED);
         // Return download identifier
         return downloadId;
     }

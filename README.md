@@ -8,6 +8,14 @@
 
 AdAway is an open source ad blocker for Android using the hosts file and local vpn.
 
+> **About this fork (adaway-a17)** — an unofficial personal build of AdAway updated for Android 17
+> (targetSdk 37, 16 KB page aligned, OpenSSL 3.5, tcpdump 4.99) with extra fixes and features.
+> It is not affiliated with the AdAway project. What changed and why:
+> [CHANGES-A17.zh-TW.md](CHANGES-A17.zh-TW.md) (Traditional Chinese).
+>
+> **關於這個分支**：AdAway 的非官方個人修改版，對齊 Android 17 並修正多項問題，與官方專案無關。
+> 修改內容請看 [CHANGES-A17.zh-TW.md](CHANGES-A17.zh-TW.md)。
+
 [<img src="metadata/en-US/phoneScreenshots/screenshot1.png"
     alt="Home screen"
     height="256">](metadata/en-US/phoneScreenshots/screenshot1.png)

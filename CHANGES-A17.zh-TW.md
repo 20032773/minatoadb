@@ -1,0 +1,114 @@
+# AdAway A17 個人修改版：修改說明
+
+這是 [AdAway](https://github.com/AdAway/AdAway) 的個人修改版，基於官方 6.1.4 之後的 master（最後一個官方提交 `928cda71`），
+主要目的是讓它在 **Android 17** 上正常運作，並修正一些官方長期沒修的問題。授權仍為 GPL-3.0，與官方相同。
+
+> 這不是官方版本，也不是官方發布。APK 用的是開發者自己的 debug 簽章，和 Google Play / F-Droid / 官方網站的版本簽章不同，
+> 不能直接覆蓋安裝官方版（要先解除安裝）。
+
+各項修改都可以在提交紀錄中看到對應的程式碼差異（`git log 928cda71..`）。
+
+---
+
+## 1. 建置環境與 Android 17 對齊
+
+| 項目 | 官方 | 本版 |
+|---|---|---|
+| compileSdk / targetSdk | 34 / 33 | **37 / 37**（Android 17） |
+| Android Gradle Plugin | 9.5.1 | 9.5.3 |
+| Gradle Wrapper | 9.8.2 | 9.9.3 |
+| NDK | 27.2 | 30.0.16248370 |
+| SonarQube 外掛 | 7.5 | 7.6.0.18749 |
+
+- **16 KB 記憶體分頁對齊**：所有原生執行檔（網頁伺服器、tcpdump）都是 16 KB 對齊，Android 17 不會再用相容模式執行 App。
+- **AndroidX / Material / WorkManager / Room 等函式庫**全部升到目前最新版；Guava 33.8、OkHttp 5.5.1、dnsjava 3.7.1、org.json 20260814。
+- **前景服務類型**：VPN 服務宣告為 `specialUse`（Android 14 起強制要求，否則無法啟動）。
+- **Edge-to-edge**：Android 15 起強制全螢幕繪製，新增 `EdgeToEdgeInsets` 讓內容不被狀態列、導覽列蓋住。
+- **下載完成廣播**：`UpdateModel` 改用 `ContextCompat.registerReceiver(..., RECEIVER_EXPORTED)`，符合 Android 14+ 規定。
+- **不傳送當機報告**：一律使用 `sentrystub`，不會把任何資料送到官方的 Sentry。
+- **單元測試**：修正 JVM 測試因 slf4j-android 呼叫 `android.util.Log` 而失敗的問題。
+- 移除沒用到的 `okhttp-dnsoverhttps` 依賴，以及已停止維護的 OpenSSL 1.1.1 prefab 套件。
+
+## 2. 原生元件升級
+
+| 元件 | 官方 | 本版 |
+|---|---|---|
+| OpenSSL（網頁伺服器 HTTPS） | 1.1.1q（已終止支援） | **3.5.10 LTS**，自行編譯、靜態連結 |
+| mongoose（網頁伺服器） | 7.19 | **7.24** |
+| tcpdump（root 模式 DNS 記錄） | 4.7.4（2015 年） | **4.99.7** |
+| libpcap | 1.7.4 | **1.10.7** |
+
+- OpenSSL 編譯方式與腳本：`webserver/jni/openssl/README.md`、`webserver/jni/openssl/scripts/`。
+- tcpdump / libpcap 來源與建置方式：`tcpdump/jni/README.md`（官方簽章驗證過的原始碼 + Google AOSP 的設定檔）。
+- **修正 AGP 9 打包錯誤**：在 AGP 9 下，APK 裡的 `libtcpdump_exec.so` / `libwebserver_exec.so` 其實是空殼 stub，
+  網頁伺服器和 tcpdump 根本無法執行。現在由 `tcpdump/build.gradle`、`webserver/build.gradle` 把真正的執行檔放進 APK。
+
+### 網頁伺服器（root 模式）
+- 合併官方 PR #4268：限制最多 256 個連線、閒置 10 秒自動關閉、回應後不保持連線，修正長時間 CPU 異常（issue #4174）。
+- 修正 `webserver.c` 的字串緩衝區溢位風險（`strcpy` → `snprintf`）、憑證讀取失敗檢查、檔案沒有關閉的問題。
+
+## 3. VPN 模式
+
+### 新功能
+- **上游 DNS 設定**（設定 → VPN → 上游 DNS）：沒有被阻擋的查詢要交給誰解析
+  - 網路提供的 DNS（預設，跟官方一樣）
+  - 自訂 DNS 伺服器（例如 `1.1.1.1, 1.0.0.1`，可用全形逗號、頓號分隔）
+  - DNS over HTTPS（DoH，預設 Cloudflare `https://cloudflare-dns.com/dns-query`）
+  - 實作：`vpn/dns/DohClient.java`（新）、`DnsServerMapper.java`。官方留下但沒有用到的 `DohPacketProxy.java` 已刪除。
+- **私人 DNS 警告**：系統「私人 DNS」設成指定伺服器時，VPN 阻擋會完全失效；首頁會跳出警告並可直接開啟網路設定（`PrivateDnsUtils.java`）。
+- 改了上游 DNS 或排除的 App 之後，VPN 會**立即在原地重新連線**套用（官方的「停止再啟動」其實沒有作用）。
+
+### 修正
+- 合併官方 PR #4299 / #4296：DNS 回應超過 1024 位元組會被截斷、每次查詢都外洩一個檔案描述元（fd）。
+- 手動合併官方 PR #4300：網路切換與服務狀態轉換時的 VPN 穩定性。
+- **VPN 重連時舊的工作執行緒永遠卡住**：換網路、改設定時，舊執行緒卡在 `Os.poll` 不會結束（看門狗關閉時逾時為無限），
+  可能與新執行緒同時運作。新增喚醒管道（pipe），停止時立即結束。
+- **重連時錯誤顯示「VPN 已停止」通知**：只有真的停止才會顯示。
+- **被其他 VPN App 取代時首頁仍顯示阻擋中**：`VpnModel` 現在會跟隨 VPN 服務的實際狀態。
+- **更新 App 後 VPN 不會自動恢復**：`VpnServiceControls.isRunning()` 原本會把「使用者要開 VPN」的設定覆寫成已停止，
+  導致 App 被系統殺掉（更新、記憶體不足）後，每 15 分鐘的自動恢復也失效。現在只有使用者關閉或被其他 VPN 取代時才清除；
+  更新後會由 `UpdateReceiver` 立即重新啟動。
+- **DNS 請求記錄可能閃退**：記錄同時被 VPN 執行緒寫入、UI 讀取，沒有同步，且會無限增長。改為執行緒安全，最多 5000 筆。
+- **未阻擋的網域每次都查資料庫**：快取原本不保存「允許」的結果（大部分流量），現在也會快取。快取未命中率的公式原本也寫錯。
+- 切換網路後 DoH 會清掉舊網路的連線與伺服器位址快取。
+- 連線監控在工作執行緒重啟後沒有重新啟用。
+
+## 4. 主機清單：支援 AdBlock 格式
+
+- 支援 AdBlock 風格的 `||example.com^` 規則（會封鎖網域與**所有子網域**），以及 `@@||example.com^` 例外規則（加入允許清單）。
+  很多新的清單（例如 HaGeZi、OISD 的 AdBlock 版本）只提供這種格式。
+- 儲存為 `example.com` + `*.example.com`；VPN 模式在 `VpnModel.findWildcardEntry` 比對子網域（不會比對到整個頂級網域）。
+- 合併官方 PR #4298：允許清單項目後面的註解會一起被當成網域，現在會去掉。
+- 合併官方 PR #4295：hosts 檔一行有多個主機名稱時，原本只匯入第一個，現在全部匯入。
+- 相關測試：`SourceLoaderTest`。
+
+## 5. Root 模式
+
+- **相容 KernelSU / SukiSU + bindhosts 等「無系統」hosts 模組**：root 指令改在全域掛載命名空間執行（`su --mount-master`）。
+  原本在 KernelSU 的 kernel umount 模式下，App 看不到模組的 hosts 掛載，結果把**真正的系統分割區** hosts 檔重新掛載為可寫並寫入，
+  而系統 DNS（netd）實際讀的是模組的檔案，所以阻擋無效。
+- **背景更新來源時不會擅自開啟阻擋**：只有阻擋本來就開著時，自動更新才會套用新的主機清單。
+- **更新 App 後自動換掉舊版的網頁伺服器 / tcpdump**：舊版程式原本會從已刪除的舊 APK 一直執行到重開機。
+  現在更新後會停掉舊的並用新版重新啟動（`ShellUtils.killStaleBundledExecutable`）。
+- tcpdump 加上 `-n` 參數：不再自己做反查，DNS 記錄不會混入 tcpdump 自己產生的 PTR 查詢。
+
+## 6. 翻譯
+
+- 新功能的字串加入英文、繁體中文（`values-zh-rTW`）、簡體中文（`values-zh`）。
+- 繁中用語統一為 App 原本的「阻擋」；修正 Android 字串資源中換行被吃掉的問題（改用 `\n\n`）。
+
+---
+
+## 測試狀況（2026-12）
+
+- 32 個單元測試通過，lint 沒有錯誤（只有官方原本就有的翻譯/資源警告）。
+- Android 17 模擬器（16 KB 分頁）：VPN 阻擋、萬用字元阻擋、自訂 DNS、DoH、私人 DNS 警告、網路切換、更新後自動恢復。
+- Android 17 實機（KernelSU + bindhosts）：root 模式寫入模組 hosts、網頁伺服器 HTTP/HTTPS、tcpdump DNS 記錄、更新後自動換新版程式。
+
+## 自行編譯
+
+```sh
+./gradlew assembleDebug
+```
+
+需要 Android SDK 37 與 NDK 30.0.16248370。產出：`app/build/outputs/apk/debug/app-debug.apk`。

@@ -7,6 +7,7 @@ import android.content.Context;
 import com.topjohnwu.superuser.Shell;
 
 import java.io.File;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -46,6 +47,33 @@ public final class ShellUtils {
 
     public static void killBundledExecutable(String executable) {
         Shell.cmd("killall " + EXECUTABLE_PREFIX + executable + EXECUTABLE_SUFFIX).exec();
+    }
+
+    /**
+     * Kill the instances of a bundled executable started by a previous application version.<br>
+     * After an update, they keep running the binary of the deleted previous application directory.
+     *
+     * @param context    The application context.
+     * @param executable The bundled executable name.
+     * @return {@code true} if a stale instance was killed, {@code false} otherwise.
+     */
+    public static boolean killStaleBundledExecutable(Context context, String executable) {
+        String name = EXECUTABLE_PREFIX + executable + EXECUTABLE_SUFFIX;
+        String currentPath = context.getApplicationInfo().nativeLibraryDir + File.separator + name;
+        // Kill each instance not running the current binary and wait for it to exit (and release its ports)
+        Shell.Result result = Shell.cmd("for pid in $(pidof " + name + "); do " +
+                "if [ \"$(readlink /proc/$pid/exe)\" != " + escapedString(currentPath) + " ]; then " +
+                "kill $pid && echo $pid; " +
+                "for i in $(seq 1 30); do [ -d /proc/$pid ] || break; sleep 0.1; done; " +
+                "fi; " +
+                "done").exec();
+        List<String> killed = new ArrayList<>(result.getOut());
+        killed.removeIf(String::isEmpty);
+        if (killed.isEmpty()) {
+            return false;
+        }
+        Timber.i("Killed %s started by a previous application version: %s.", name, killed);
+        return true;
     }
 
 

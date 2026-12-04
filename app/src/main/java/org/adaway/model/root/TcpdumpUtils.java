@@ -39,6 +39,7 @@ import java.util.stream.Stream;
 import static java.util.Collections.emptyList;
 import static org.adaway.model.root.ShellUtils.isBundledExecutableRunning;
 import static org.adaway.model.root.ShellUtils.killBundledExecutable;
+import static org.adaway.model.root.ShellUtils.killStaleBundledExecutable;
 import static org.adaway.model.root.ShellUtils.mergeAllLines;
 import static org.adaway.model.root.ShellUtils.runBundledExecutable;
 
@@ -89,12 +90,13 @@ class TcpdumpUtils {
 
         // "-i any": listen on any network interface
         // "-p": disable promiscuous mode (doesn't work anyway)
+        // "-n": don't resolve addresses (reverse lookups add their own DNS queries to the log)
         // "-l": Make stdout line buffered. Useful if you want to see the data while
         // capturing it.
         // "-v": verbose
         // "-t": don't print a timestamp
-        // "-s 0": capture first 512 bit of packet to get DNS content
-        String parameters = "-i any -p -l -v -t -s 512 'udp dst port 53' >> " + file + " 2>&1";
+        // "-s 512": capture first 512 bytes of packet to get DNS content
+        String parameters = "-i any -p -n -l -v -t -s 512 'udp dst port 53' >> " + file + " 2>&1";
 
         return runBundledExecutable(context, TCPDUMP_EXECUTABLE, parameters);
     }
@@ -104,6 +106,16 @@ class TcpdumpUtils {
      */
     static void stopTcpdump() {
         killBundledExecutable(TCPDUMP_EXECUTABLE);
+    }
+
+    /**
+     * Stop tcpdump if started by a previous application version.
+     *
+     * @param context The application context.
+     * @return {@code true} if a stale tcpdump was stopped, {@code false} otherwise.
+     */
+    static boolean stopStaleTcpdump(Context context) {
+        return killStaleBundledExecutable(context, TCPDUMP_EXECUTABLE);
     }
 
     /**

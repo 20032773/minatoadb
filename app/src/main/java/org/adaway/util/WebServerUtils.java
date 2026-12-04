@@ -52,6 +52,7 @@ import timber.log.Timber;
 
 import static org.adaway.model.root.ShellUtils.isBundledExecutableRunning;
 import static org.adaway.model.root.ShellUtils.killBundledExecutable;
+import static org.adaway.model.root.ShellUtils.killStaleBundledExecutable;
 import static org.adaway.model.root.ShellUtils.runBundledExecutable;
 
 /**
@@ -87,6 +88,16 @@ public class WebServerUtils {
      */
     public static void stopWebServer() {
         killBundledExecutable(WEB_SERVER_EXECUTABLE);
+    }
+
+    /**
+     * Stop the web server if started by a previous application version.
+     *
+     * @param context The application context.
+     * @return {@code true} if a stale web server was stopped, {@code false} otherwise.
+     */
+    public static boolean stopStaleWebServer(Context context) {
+        return killStaleBundledExecutable(context, WEB_SERVER_EXECUTABLE);
     }
 
     /**

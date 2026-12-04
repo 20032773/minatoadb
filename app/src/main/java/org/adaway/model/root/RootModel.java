@@ -141,19 +141,25 @@ public class RootModel extends AdBlockModel {
     }
 
     private void checkApplied() {
-        boolean applied = false;
+        this.applied.postValue(isAppliedNow());
+    }
 
+    @Override
+    public boolean isAppliedNow() {
         Shell.Result result = Shell.cmd("head -n 1 " + ANDROID_SYSTEM_ETC_HOSTS).exec();
         if (!result.isSuccess()) {
             Timber.e("Failed to read first line of hosts file. Error code: %s", result.getCode());
-        } else {
-            applied = mergeAllLines(result.getOut()).startsWith(HEADER1);
+            return false;
         }
-
-        this.applied.postValue(applied);
+        return mergeAllLines(result.getOut()).startsWith(HEADER1);
     }
 
     private void syncPreferences(Context context) {
+        // Replace the executables still running from a previous application version
+        if (TcpdumpUtils.stopStaleTcpdump(context)) {
+            TcpdumpUtils.startTcpdump(context);
+        }
+        WebServerUtils.stopStaleWebServer(context);
         if (PreferenceHelper.getWebServerEnabled(context) && !WebServerUtils.isWebServerRunning()) {
             WebServerUtils.startWebServer(context);
         }
@@ -225,6 +231,10 @@ public class RootModel extends AdBlockModel {
         // Write each hostname
         for (HostEntry entry : this.hostEntryDao.getAll()) {
             String hostname = entry.getHost();
+            // Hosts files do not support wildcards: subdomain entries only work in VPN mode
+            if (hostname.indexOf('*') != -1) {
+                continue;
+            }
             if (entry.getType() == REDIRECTED) {
                 writer.write(entry.getRedirection() + " " + hostname);
                 writer.newLine();

@@ -75,4 +75,18 @@ public interface HostEntryDao {
     @Nullable
     @Query("SELECT * FROM `host_entries` WHERE `host` == :host LIMIT 1")
     HostEntry getEntry(String host);
+
+    /**
+     * Check whether any subdomain wildcard entry ({@code *.example.com}) exists.
+     * The range condition uses the primary key index: '/' is the character right after '.'.
+     */
+    @Query("SELECT EXISTS(SELECT 1 FROM `host_entries` WHERE `host` >= '*.' AND `host` < '*/')")
+    boolean hasWildcardEntries();
+
+    /**
+     * Check whether a host matches an enabled allowed host, wildcards included.
+     */
+    @Query("SELECT EXISTS(SELECT 1 FROM `hosts_lists` WHERE `type` = 1 AND `enabled` = 1 " +
+            "AND :host LIKE REPLACE(REPLACE(`host`, '*', '%'), '?', '_'))")
+    boolean isAllowedHost(String host);
 }

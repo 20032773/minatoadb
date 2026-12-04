@@ -84,6 +84,16 @@ public abstract class AdBlockModel {
     }
 
     /**
+     * Checks the actual state of the ad blocking, not the cached {@link #isApplied()} value.<br>
+     * Must be called from a background thread.
+     *
+     * @return {@code true} if the ad blocking is currently applied, {@code false} otherwise.
+     */
+    public boolean isAppliedNow() {
+        return Boolean.TRUE.equals(this.applied.getValue());
+    }
+
+    /**
      * Apply hosts list.
      *
      * @throws HostErrorException If the model configuration could not be applied.

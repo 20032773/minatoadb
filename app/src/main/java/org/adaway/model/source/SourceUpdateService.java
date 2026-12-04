@@ -164,9 +164,13 @@ public final class SourceUpdateService {
                 // Retrieve source updates
                 SourceModel sourceModel = application.getSourceModel();
                 sourceModel.retrieveHostsSources();
-                // Apply source updates
+                // Apply source updates, only if ad blocking is enabled: never enable it in background
                 AdBlockModel adBlockModel = application.getAdBlockModel();
-                adBlockModel.apply();
+                if (adBlockModel.isAppliedNow()) {
+                    adBlockModel.apply();
+                } else {
+                    Timber.i("Ad blocking is disabled, skip applying updated sources.");
+                }
             } else {
                 // Display update notification
                 NotificationHelper.showUpdateHostsNotification(application);

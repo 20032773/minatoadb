@@ -72,17 +72,50 @@
 - **未阻擋的網域每次都查資料庫**：快取原本不保存「允許」的結果（大部分流量），現在也會快取。快取未命中率的公式原本也寫錯。
 - 切換網路後 DoH 會清掉舊網路的連線與伺服器位址快取。
 - 連線監控在工作執行緒重啟後沒有重新啟用。
+- **間歇性「沒有網路」**：VPN 可能拿到行動網路中 IMS（通話用、不能上網）網路的 DNS，查詢全部失敗。
+  現在只採用具備網際網路能力的網路的 DNS（參考 antoxa78/adaway-custom 的發現）。
+- 建立 VPN 介面失敗（權限被撤銷、其他永遠開啟的 VPN）時，工作執行緒原本因 NullPointerException 直接死掉；
+  現在當成網路錯誤處理並重試（參考 athanasso/AdAway）。
+- 從背景啟動 VPN 前景服務被系統拒絕時不再閃退。
+- 看門狗（預設關閉）只在有查詢等待回應時才判定逾時，網路閒置不再誤判斷線。
 
 ## 4. 主機清單：支援 AdBlock 格式
 
 - 支援 AdBlock 風格的 `||example.com^` 規則（會封鎖網域與**所有子網域**），以及 `@@||example.com^` 例外規則（加入允許清單）。
   很多新的清單（例如 HaGeZi、OISD 的 AdBlock 版本）只提供這種格式。
 - 儲存為 `example.com` + `*.example.com`；VPN 模式在 `VpnModel.findWildcardEntry` 比對子網域（不會比對到整個頂級網域）。
+- **支援純網域清單**（一行一個網域，沒有 IP），例如 HaGeZi 的 domains 格式。
+  網域後面可接空白加註解；`example.com##.banner` 這類 AdBlock 外觀規則不會被誤當成網域。
 - 合併官方 PR #4298：允許清單項目後面的註解會一起被當成網域，現在會去掉。
 - 合併官方 PR #4295：hosts 檔一行有多個主機名稱時，原本只匯入第一個，現在全部匯入。
 - 相關測試：`SourceLoaderTest`。
 
-## 5. Root 模式
+## 5. 內建清單與清單更新
+
+### 新增 4 個內建清單（預設關閉，自己挑要開的）
+| 清單 | 筆數（2026-12） | 用途 |
+|---|---|---|
+| HaGeZi Multi Normal | 約 39 萬 | 全方位廣告、追蹤、惡意網域，誤擋少（建議） |
+| HaGeZi Multi Pro | 約 51 萬 | 比 Normal 更嚴格（Normal 是 Pro 的子集，擇一即可） |
+| EasyPrivacy | 約 4 萬 | 追蹤器 |
+| EasyList China + EasyList | 約 5 萬 | 中文網站廣告 |
+
+- 都是 hosts 格式，root 模式和 VPN 模式都能用（root 模式的 hosts 檔不支援萬用字元）。
+- 選擇依據：仍有維護（每天更新）、與原本三個清單重複不多（各自 93–98% 是新網域）、
+  不會擋常用的短網址 / 購物連結。HaGeZi 的 hosts 格式已移到 `hagezi/dns-blocklists-legacy`（舊網址已 404）。
+- 沒有加入：HaGeZi OPPO/OnePlus 原生追蹤清單（會擋到 HeyTap 雲端相簿、主題商店）、
+  1Hosts Lite（三個月沒更新）、OISD / AdGuard DNS（只有 AdBlock 格式，root 模式無法使用）。
+- 已安裝的 App 更新後會自動出現在清單中（只加一次，刪掉不會再加回來）；
+  首次設定時只會開啟原本的三個清單。
+- 原本的三個清單維持不變。StevenBlack 已包含幾乎全部 AdAway 官方與 Pete Lowe 的網域，留著也不衝突。
+
+### 修正：AdAway 官方清單從來沒有下載成功（官方 bug）
+- 檢查更新時會先記錄伺服器的最後修改時間，下載時卻用這個時間送出 `If-Modified-Since`，
+  adaway.org 因此回應「沒有修改」，清單一直是 0 筆；之後的真正更新也會被略過。
+- 現在只在確實下載過內容時才送條件請求，並改用上次下載的時間；
+  已經卡住（0 筆、標示為最新）的清單會自動重新下載。
+
+## 6. Root 模式
 
 - **相容 KernelSU / SukiSU + bindhosts 等「無系統」hosts 模組**：root 指令改在全域掛載命名空間執行（`su --mount-master`）。
   原本在 KernelSU 的 kernel umount 模式下，App 看不到模組的 hosts 掛載，結果把**真正的系統分割區** hosts 檔重新掛載為可寫並寫入，
@@ -92,7 +125,7 @@
   現在更新後會停掉舊的並用新版重新啟動（`ShellUtils.killStaleBundledExecutable`）。
 - tcpdump 加上 `-n` 參數：不再自己做反查，DNS 記錄不會混入 tcpdump 自己產生的 PTR 查詢。
 
-## 6. 翻譯
+## 7. 翻譯
 
 - 新功能的字串加入英文、繁體中文（`values-zh-rTW`）、簡體中文（`values-zh`）。
 - 繁中用語統一為 App 原本的「阻擋」；修正 Android 字串資源中換行被吃掉的問題（改用 `\n\n`）。
@@ -101,7 +134,7 @@
 
 ## 測試狀況（2026-12）
 
-- 32 個單元測試通過，lint 沒有錯誤（只有官方原本就有的翻譯/資源警告）。
+- 33 個單元測試通過，lint 沒有錯誤（只有官方原本就有的翻譯/資源警告）。
 - Android 17 模擬器（16 KB 分頁）：VPN 阻擋、萬用字元阻擋、自訂 DNS、DoH、私人 DNS 警告、網路切換、更新後自動恢復。
 - Android 17 實機（KernelSU + bindhosts）：root 模式寫入模組 hosts、網頁伺服器 HTTP/HTTPS、tcpdump DNS 記錄、更新後自動換新版程式。
 

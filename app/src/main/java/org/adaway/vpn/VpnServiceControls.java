@@ -15,6 +15,8 @@ import org.adaway.helper.PreferenceHelper;
 import java.util.Arrays;
 import java.util.Objects;
 
+import timber.log.Timber;
+
 /**
  * This utility class allows controlling (start and stop) the AdAway VPN service.
  *
@@ -64,7 +66,14 @@ public final class VpnServiceControls {
         // Start the VPN service
         Intent intent = new Intent(context, VpnService.class);
         START.appendToIntent(intent);
-        boolean started = context.startForegroundService(intent) != null;
+        boolean started;
+        try {
+            started = context.startForegroundService(intent) != null;
+        } catch (IllegalStateException e) {
+            // Background foreground service start not allowed (ForegroundServiceStartNotAllowedException)
+            Timber.w(e, "Failed to start VPN foreground service.");
+            return false;
+        }
         if (started) {
             // Start the heartbeat
             VpnServiceHeartbeat.start(context);

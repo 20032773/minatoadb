@@ -49,7 +49,8 @@ public final class VpnBuilder {
      * @param dnsServerMapper The DNS server mapper used to configure VPN address and routes.
      * @return The VPN interface.
      */
-    public static ParcelFileDescriptor establish(VpnService service, DnsServerMapper dnsServerMapper) {
+    public static ParcelFileDescriptor establish(VpnService service, DnsServerMapper dnsServerMapper)
+            throws VpnNetworkException {
         Timber.d("Establishing VPN…");
         VpnService.Builder builder = service.new Builder();
         // Configure VPN address and DNS servers
@@ -77,6 +78,10 @@ public final class VpnBuilder {
                         FLAG_CANCEL_CURRENT | FLAG_IMMUTABLE
                 ))
                 .establish();
+        if (pfd == null) {
+            // The VPN permission was revoked or another always-on VPN is active
+            throw new VpnNetworkException("Failed to establish VPN interface: application not prepared.");
+        }
         Timber.i("VPN established.");
         return pfd;
     }

@@ -325,7 +325,10 @@ public class VpnWorker implements DnsPacketProxy.EventLoop {
                 return false;
             }
             if (numberOfEvents == 0) {
-                this.vpnWatchDog.handleTimeout();
+                // An idle network is not a dead connection: only check it while waiting for something
+                if (queryFds.length > 0 || !this.deviceWrites.isEmpty()) {
+                    this.vpnWatchDog.handleTimeout();
+                }
                 return true;
             }
             deviceReadyToWrite = (deviceFd.revents & POLLOUT) != 0;

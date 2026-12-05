@@ -159,7 +159,7 @@ class SourceLoader {
         private void parseHostListItems(String line) {
             Matcher matcher = HOSTS_PARSER_PATTERN.matcher(line);
             if (!matcher.matches()) {
-                Timber.d("Does not match: %s.", line);
+                parsePlainDomain(line);
                 return;
             }
             String ip = matcher.group(1);
@@ -192,6 +192,31 @@ class SourceLoader {
                 item.setSourceId(this.source.getId());
                 enqueueValidItem(item);
             }
+        }
+
+        /**
+         * Parse a domain list line: one hostname per line, without IP address (blocked).
+         *
+         * @param line The line to parse.
+         */
+        private void parsePlainDomain(String line) {
+            // The hostname must be alone on the line, or followed by a comment after a whitespace
+            // (never AdBlock cosmetic rules like "example.com##.banner")
+            String trimmed = line.trim();
+            String[] parts = trimmed.split("\\s+", 2);
+            String hostname = parts[0];
+            boolean onlyComment = parts.length == 1 || parts[1].charAt(0) == '#';
+            if (!onlyComment || hostname.indexOf('#') != -1
+                    || LOCALHOST_HOSTNAME.equals(hostname) || RegexUtils.isValidIP(hostname)) {
+                Timber.d("Does not match: %s.", line);
+                return;
+            }
+            HostListItem item = new HostListItem();
+            item.setType(BLOCKED);
+            item.setHost(hostname.toLowerCase(Locale.ROOT));
+            item.setEnabled(true);
+            item.setSourceId(this.source.getId());
+            enqueueValidItem(item);
         }
 
         /**

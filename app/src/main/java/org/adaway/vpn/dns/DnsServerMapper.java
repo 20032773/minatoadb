@@ -1,6 +1,7 @@
 package org.adaway.vpn.dns;
 
 import static android.content.Context.CONNECTIVITY_SERVICE;
+import static android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET;
 import static android.net.NetworkCapabilities.TRANSPORT_CELLULAR;
 import static android.net.NetworkCapabilities.TRANSPORT_VPN;
 import static android.net.NetworkCapabilities.TRANSPORT_WIFI;
@@ -282,7 +283,10 @@ public class DnsServerMapper {
             if (networkCapabilities == null) {
                 continue;
             }
-            if (networkCapabilities.hasTransport(activeNetworkTransport) && !networkCapabilities.hasTransport(TRANSPORT_VPN)) {
+            // Never use a network without internet access (e.g. the IMS-only cellular network for calls)
+            if (networkCapabilities.hasTransport(activeNetworkTransport)
+                    && !networkCapabilities.hasTransport(TRANSPORT_VPN)
+                    && networkCapabilities.hasCapability(NET_CAPABILITY_INTERNET)) {
                 List<InetAddress> dns = getNetworkDnsServers(connectivityManager, network);
                 if (!dns.isEmpty()) {
                     Timber.d("Get DNS servers from non VPN matching type network %s", network);
@@ -309,18 +313,22 @@ public class DnsServerMapper {
     }
 
     /**
-     * Check a network does not have VPN transport.
+     * Check a network does not have VPN transport and provides internet access.<br>
+     * Networks without internet access, like the IMS-only cellular network used for calls, have
+     * DNS servers that are not reachable for regular queries.
      *
      * @param connectivityManager The connectivity manager.
      * @param network             The network to check.
-     * @return <code>true</code> if a network is not a VPN, <code>false</code> otherwise.
+     * @return <code>true</code> if a network is not a VPN and has internet, <code>false</code> otherwise.
      */
     private boolean isNotVpnNetwork(ConnectivityManager connectivityManager, Network network) {
         if (network == null) {
             return false;
         }
         NetworkCapabilities networkCapabilities = connectivityManager.getNetworkCapabilities(network);
-        return networkCapabilities != null && !networkCapabilities.hasTransport(TRANSPORT_VPN);
+        return networkCapabilities != null
+                && !networkCapabilities.hasTransport(TRANSPORT_VPN)
+                && networkCapabilities.hasCapability(NET_CAPABILITY_INTERNET);
     }
 
     /**

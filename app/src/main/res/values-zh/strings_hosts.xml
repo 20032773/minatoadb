@@ -6,6 +6,10 @@
     <string name="hosts_adaway_source">AdAway 官方 hosts</string>
     <string name="hosts_stevenblack_source">StevenBlack Unified hosts</string>
     <string name="hosts_peterlowe_source">Pete Lowe blocklist hosts</string>
+    <string name="hosts_hagezi_normal_source">HaGeZi Multi Normal（全方位）</string>
+    <string name="hosts_hagezi_pro_source">HaGeZi Multi Pro（较严格）</string>
+    <string name="hosts_easyprivacy_source">EasyPrivacy（跟踪器）</string>
+    <string name="hosts_easylist_china_source">EasyList China + EasyList（中文网站广告）</string>
     <!-- List -->
     <string name="hosts_not_available">无法使用</string>
     <string name="hosts_count">%s hosts</string>

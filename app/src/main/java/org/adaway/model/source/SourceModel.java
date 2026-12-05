@@ -32,6 +32,7 @@ import org.adaway.db.dao.HostsSourceDao;
 import org.adaway.db.entity.HostEntry;
 import org.adaway.db.entity.HostListItem;
 import org.adaway.db.entity.HostsSource;
+import org.adaway.db.entity.SourceType;
 import org.adaway.model.error.HostErrorException;
 import org.adaway.model.git.GitHostsSource;
 
@@ -41,6 +42,7 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.Reader;
 import java.net.MalformedURLException;
+import java.time.ZoneOffset;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
@@ -177,6 +179,9 @@ public class SourceModel {
                 if (lastModifiedLocal == null || lastModifiedOnline.isAfter(lastModifiedLocal)) {
                     updateAvailable = true;
                 }
+            }
+            if (isMissingContent(source)) {
+                updateAvailable = true;
             }
         }
         // Update statuses
@@ -329,7 +334,8 @@ public class SourceModel {
             }
             // Check if update available
             ZonedDateTime localModificationDate = source.getLocalModificationDate();
-            if (localModificationDate != null && localModificationDate.isAfter(onlineModificationDate)) {
+            if (localModificationDate != null && localModificationDate.isAfter(onlineModificationDate)
+                    && !isMissingContent(source)) {
                 Timber.i("Skip source %s: no update.", source.getLabel());
                 continue;
             }
@@ -398,16 +404,32 @@ public class SourceModel {
      * @param source The hosts source to get request builder.
      * @return The hosts source request builder.
      */
+    /**
+     * Check whether an online source was marked as up-to-date without its content.<br>
+     * Previous versions sent "If-Modified-Since" with the date just read from the server, so
+     * servers honoring it (like adaway.org) answered "not modified" to the first download.
+     *
+     * @param source The source to check.
+     * @return {@code true} if the source content must be downloaded again, {@code false} otherwise.
+     */
+    private static boolean isMissingContent(HostsSource source) {
+        return source.getType() == SourceType.URL && source.getSize() == 0 && source.getEntityTag() == null;
+    }
+
     private Request.Builder getRequestFor(HostsSource source) {
         Request.Builder request = new Request.Builder().url(source.getUrl());
+        // Only make the request conditional if the source content was already downloaded
+        ZonedDateTime localModificationDate = source.getLocalModificationDate();
+        if (localModificationDate == null || isMissingContent(source)) {
+            return request;
+        }
         if (source.getEntityTag() != null) {
             request = request.header(IF_NONE_MATCH_HEADER, source.getEntityTag());
         }
-        if (source.getOnlineModificationDate() != null) {
-            String lastModified = source.getOnlineModificationDate().format(RFC_1123_DATE_TIME);
-            request = request.header(IF_MODIFIED_SINCE_HEADER, lastModified);
-        }
-        return request;
+        // Compare to the time of the last download: the online modification date is refreshed by
+        // update checks, so servers would answer "not modified" to an update not downloaded yet
+        String lastDownload = localModificationDate.withZoneSameInstant(ZoneOffset.UTC).format(RFC_1123_DATE_TIME);
+        return request.header(IF_MODIFIED_SINCE_HEADER, lastDownload);
     }
 
     /**
@@ -485,14 +507,14 @@ public class SourceModel {
     }
 
     /**
-     * Enable all hosts sources.
+     * Enable all hosts sources, except the optional built-in ones the user has to pick.
      *
      * @return {@code true} if at least one source was updated, {@code false} otherwise.
      */
     public boolean enableAllSources() {
         boolean updated = false;
         for (HostsSource source : this.hostsSourceDao.getAll()) {
-            if (!source.isEnabled()) {
+            if (!source.isEnabled() && !AppDatabase.isOptionalBuiltinSource(source.getUrl())) {
                 this.hostsSourceDao.toggleEnabled(source);
                 updated = true;
             }

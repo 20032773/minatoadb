@@ -114,6 +114,24 @@ public class SourceLoaderTest {
     }
 
     @Test(timeout = 5000)
+    public void importsPlainDomainLists() {
+        RecordingDao recording = parse(source(false, false),
+                "# Title: domain list\n"
+                        + "Ads.Example.com\n"
+                        + "tracker.example.org # trailing comment\n"
+                        + "  spaced.example.net  \n"
+                        + "localhost\n"
+                        + "0.0.0.0\n"
+                        + "example.com##.banner\n"
+                        + "two.example.com three.example.com\n"
+                        + "/ads/banner.js\n"
+                        + "*.wild.example.com\n");
+
+        assertHosts(recording, "ads.example.com", "tracker.example.org", "spaced.example.net");
+        assertItems(recording, ListType.BLOCKED, null);
+    }
+
+    @Test(timeout = 5000)
     public void importsEveryAliasForSupportedBlockAddresses() {
         RecordingDao recording = parse(source(false, false),
                 "127.0.0.1 first.example second.example\n"
@@ -194,14 +212,14 @@ public class SourceLoaderTest {
     }
 
     @Test(timeout = 5000)
-    public void ordinaryHostsAndDomainOnlyLinesKeepExistingBehavior() {
+    public void ordinaryHostsAndDomainOnlyLinesAreImported() {
         RecordingDao recording = parse(source(false, false),
                 "127.0.0.1 MixedCase.example\n"
                         + "domain-only.example\n"
                         + "127.0.0.2 unsupported.example\n"
                         + "# comment.example\n");
 
-        assertHosts(recording, "MixedCase.example");
+        assertHosts(recording, "MixedCase.example", "domain-only.example");
         assertItems(recording, ListType.BLOCKED, null);
     }
 

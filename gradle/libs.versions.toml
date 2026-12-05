@@ -1,7 +1,7 @@
 [versions]
 # Build
-appName = "6.1.4-a17.4"
-appCode = "6010404" # Read x.yy.zz.bb: version 6.1.4, A17 build 04 (matches release tag v6.1.4-a17.4)
+appName = "6.1.4-a17.5"
+appCode = "6010405" # Read x.yy.zz.bb: version 6.1.4, A17 build 05 (matches release tag v6.1.4-a17.5)
 gradle = "9.5.3"
 # Common
 guava = "33.8.0-android"

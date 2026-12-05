@@ -251,6 +251,8 @@
     <string name="vpn_notification_stopped">stopped</string>
     <string name="vpn_notification_title">Ad-blocker VPN %1$s</string>
     <string name="vpn_notification_action_pause">Pause</string>
+    <string name="vpn_notification_action_pause_briefly">Pause 5 min</string>
+    <string name="tile_paused">Paused</string>
     <string name="vpn_notification_action_resume">Resume</string>
 
     <!-- Permission -->

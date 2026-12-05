@@ -117,6 +117,17 @@ public class RootModel extends AdBlockModel {
     }
 
     @Override
+    protected void onPause() throws HostErrorException {
+        // The hosts file has no bypass: restore the default one during the pause
+        revert();
+    }
+
+    @Override
+    protected void onResume() throws HostErrorException {
+        apply();
+    }
+
+    @Override
     public boolean isRecordingLogs() {
         return TcpdumpUtils.isTcpdumpRunning();
     }

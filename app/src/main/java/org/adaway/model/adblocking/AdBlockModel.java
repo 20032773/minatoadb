@@ -1,6 +1,7 @@
 package org.adaway.model.adblocking;
 
 import android.content.Context;
+import android.content.SharedPreferences;
 
 import androidx.annotation.StringRes;
 import androidx.lifecycle.LiveData;
@@ -9,6 +10,7 @@ import androidx.lifecycle.MutableLiveData;
 import org.adaway.model.error.HostErrorException;
 import org.adaway.model.root.RootModel;
 import org.adaway.model.vpn.VpnModel;
+import org.adaway.util.Constants;
 
 import java.util.List;
 
@@ -37,6 +39,16 @@ public abstract class AdBlockModel {
      * The model state.
      */
     private final MutableLiveData<String> state;
+    /**
+     * The duration of a pause of the ad blocking (in milliseconds).
+     */
+    public static final long PAUSE_DURATION_MS = 5 * 60 * 1000;
+    private static final String PAUSED_UNTIL_KEY = "pausedUntil";
+    /**
+     * The end of the current pause (timestamp in milliseconds), {@code 0} if not paused.
+     */
+    private final MutableLiveData<Long> pausedUntilData;
+    private volatile long pausedUntil;
 
     /**
      * Constructor.
@@ -47,6 +59,84 @@ public abstract class AdBlockModel {
         this.context = context;
         this.state = new MutableLiveData<>();
         this.applied = new MutableLiveData<>();
+        long storedPause = getPreferences().getLong(PAUSED_UNTIL_KEY, 0);
+        this.pausedUntil = storedPause > System.currentTimeMillis() ? storedPause : 0;
+        this.pausedUntilData = new MutableLiveData<>(this.pausedUntil);
+    }
+
+    /**
+     * Get the end of the current pause.
+     *
+     * @return The end of the pause (timestamp in milliseconds), {@code 0} if not paused.
+     */
+    public LiveData<Long> getPausedUntil() {
+        return this.pausedUntilData;
+    }
+
+    /**
+     * Check whether the ad blocking is paused.
+     *
+     * @return {@code true} if the ad blocking is paused, {@code false} otherwise.
+     */
+    public boolean isPaused() {
+        return this.pausedUntil > System.currentTimeMillis();
+    }
+
+    /**
+     * Pause the ad blocking for {@link #PAUSE_DURATION_MS}. It is resumed automatically.
+     *
+     * @throws HostErrorException If the ad blocking could not be paused.
+     */
+    public void pause() throws HostErrorException {
+        long until = System.currentTimeMillis() + PAUSE_DURATION_MS;
+        boolean alreadyPaused = isPaused();
+        setPausedUntil(until);
+        PauseResumeWorker.schedule(this.context, PAUSE_DURATION_MS);
+        if (!alreadyPaused) {
+            onPause();
+        }
+    }
+
+    /**
+     * Resume the ad blocking if paused.
+     *
+     * @throws HostErrorException If the ad blocking could not be resumed.
+     */
+    public void resume() throws HostErrorException {
+        if (this.pausedUntil == 0) {
+            return;
+        }
+        setPausedUntil(0);
+        PauseResumeWorker.cancel(this.context);
+        onResume();
+    }
+
+    /**
+     * Stop blocking for the pause. Nothing to do by default: blocking checks {@link #isPaused()}.
+     *
+     * @throws HostErrorException If the ad blocking could not be paused.
+     */
+    protected void onPause() throws HostErrorException {
+        // Nothing to do by default
+    }
+
+    /**
+     * Restore the blocking at the end of a pause.
+     *
+     * @throws HostErrorException If the ad blocking could not be resumed.
+     */
+    protected void onResume() throws HostErrorException {
+        // Nothing to do by default
+    }
+
+    private void setPausedUntil(long until) {
+        this.pausedUntil = until;
+        this.pausedUntilData.postValue(until);
+        getPreferences().edit().putLong(PAUSED_UNTIL_KEY, until).apply();
+    }
+
+    private SharedPreferences getPreferences() {
+        return this.context.getSharedPreferences(Constants.PREFS_NAME, Context.MODE_PRIVATE);
     }
 
     /**

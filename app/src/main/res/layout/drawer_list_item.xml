@@ -8,4 +8,4 @@
     android:minHeight="?android:attr/listPreferredItemHeightSmall"
     android:paddingLeft="16dp"
     android:paddingRight="16dp"
-    android:textAppearance="@style/TextAppearance.MaterialComponents.Body1" />
+    android:textAppearance="@style/TextAppearance.Material3.BodyLarge" />

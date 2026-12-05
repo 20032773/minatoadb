@@ -42,6 +42,9 @@ public class CommandReceiver extends BroadcastReceiver {
                 case STOP:
                     adBlockModel.revert();
                     break;
+                case PAUSE:
+                    adBlockModel.pause();
+                    break;
                 case UNKNOWN:
                     Timber.i("Failed to run an unsupported command.");
                     break;

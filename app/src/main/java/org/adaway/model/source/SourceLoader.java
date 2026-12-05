@@ -37,7 +37,11 @@ import timber.log.Timber;
 class SourceLoader {
     private static final String TAG = "SourceLoader";
     private static final String END_OF_QUEUE_MARKER = "#EndOfQueueMarker";
-    private static final int INSERT_BATCH_SIZE = 100;
+    /**
+     * The number of items inserted per transaction. Each transaction makes Room refresh the observed
+     * host counters (COUNT DISTINCT over the whole table), so small batches made large sources slow.
+     */
+    static final int INSERT_BATCH_SIZE = 20_000;
     private static final String HOSTS_PARSER = "^\\s*([^#\\s]+)\\s+([^#\\s]+).*$";
     static final Pattern HOSTS_PARSER_PATTERN = Pattern.compile(HOSTS_PARSER);
 

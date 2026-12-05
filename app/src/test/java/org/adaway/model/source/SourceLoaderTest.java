@@ -198,7 +198,8 @@ public class SourceLoaderTest {
     public void insertsAliasesAcrossBatchBoundary() {
         StringBuilder line = new StringBuilder("0.0.0.0");
         Set<String> expected = new HashSet<>();
-        for (int i = 0; i < 205; i++) {
+        int count = 2 * SourceLoader.INSERT_BATCH_SIZE + 5;
+        for (int i = 0; i < count; i++) {
             String hostname = "alias" + i + ".example";
             line.append(' ').append(hostname);
             expected.add(hostname);
@@ -206,8 +207,9 @@ public class SourceLoaderTest {
         RecordingDao recording = parse(source(false, false), line.toString());
 
         assertEquals(expected, hosts(recording));
-        assertEquals(205, recording.items.size());
-        assertEquals(Arrays.asList(100, 100, 5), recording.batchSizes);
+        assertEquals(count, recording.items.size());
+        assertEquals(Arrays.asList(SourceLoader.INSERT_BATCH_SIZE, SourceLoader.INSERT_BATCH_SIZE, 5),
+                recording.batchSizes);
         assertItems(recording, ListType.BLOCKED, null);
     }
 

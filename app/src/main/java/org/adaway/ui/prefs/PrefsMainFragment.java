@@ -5,6 +5,8 @@ import android.os.Bundle;
 
 import androidx.annotation.NonNull;
 import androidx.preference.Preference;
+
+import com.google.android.material.color.DynamicColors;
 import androidx.preference.PreferenceFragmentCompat;
 
 import org.adaway.R;
@@ -52,6 +54,13 @@ public class PrefsMainFragment extends PreferenceFragmentCompat {
         darkThemePref.setOnPreferenceChangeListener((preference, newValue) -> {
             requireActivity().recreate();
             // Allow preference change
+            return true;
+        });
+        Preference dynamicColorsPref = findPreference(getString(R.string.pref_dynamic_colors_key));
+        assert dynamicColorsPref != null : PREFERENCE_NOT_FOUND;
+        dynamicColorsPref.setVisible(DynamicColors.isDynamicColorAvailable());
+        dynamicColorsPref.setOnPreferenceChangeListener((preference, newValue) -> {
+            requireActivity().recreate();
             return true;
         });
     }

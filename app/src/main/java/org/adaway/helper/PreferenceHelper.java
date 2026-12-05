@@ -38,6 +38,23 @@ public final class PreferenceHelper {
 
     }
 
+    /**
+     * Check whether the theme uses the wallpaper colors (Material You).
+     *
+     * @param context The application context.
+     * @return {@code true} to use the dynamic colors, {@code false} to use the AdAway red scheme.
+     */
+    public static boolean getDynamicColors(Context context) {
+        SharedPreferences prefs = context.getSharedPreferences(
+                Constants.PREFS_NAME,
+                Context.MODE_PRIVATE
+        );
+        return prefs.getBoolean(
+                context.getString(R.string.pref_dynamic_colors_key),
+                context.getResources().getBoolean(R.bool.pref_dynamic_colors_def)
+        );
+    }
+
     public static int getDarkThemeMode(Context context) {
         SharedPreferences prefs = context.getSharedPreferences(
                 Constants.PREFS_NAME,

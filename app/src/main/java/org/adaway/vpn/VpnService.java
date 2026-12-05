@@ -97,6 +97,7 @@ public class VpnService extends android.net.VpnService implements Handler.Callba
      */
     private static final int REQUEST_CODE_START = 43;
     private static final int REQUEST_CODE_PAUSE = 42;
+    private static final int REQUEST_CODE_PAUSE_BRIEFLY = 44;
     /*
      * Handler related.
      */
@@ -293,6 +294,15 @@ public class VpnService extends android.net.VpnService implements Handler.Callba
                         getString(R.string.vpn_notification_action_pause),
                         stopActionIntent
                 ).setOngoing(true);
+                Intent pauseIntent = new Intent(this, CommandReceiver.class)
+                        .setAction(SEND_COMMAND_ACTION);
+                org.adaway.broadcast.Command.PAUSE.appendToIntent(pauseIntent);
+                PendingIntent pauseActionIntent = PendingIntent.getBroadcast(this, REQUEST_CODE_PAUSE_BRIEFLY, pauseIntent, FLAG_IMMUTABLE);
+                builder.addAction(
+                        R.drawable.ic_pause_24dp,
+                        getString(R.string.vpn_notification_action_pause_briefly),
+                        pauseActionIntent
+                );
                 break;
             case STOPPED:
                 Intent startIntent = new Intent(this, CommandReceiver.class)

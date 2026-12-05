@@ -16,7 +16,7 @@
             android:layout_height="wrap_content"
             android:layout_margin="@dimen/card_inner_padding"
             android:text="@string/adware_header"
-            android:textAppearance="@style/TextAppearance.MaterialComponents.Subtitle1" />
+            android:textAppearance="@style/TextAppearance.Material3.TitleMedium" />
 
         <View
             android:layout_width="match_parent"
@@ -32,7 +32,7 @@
             android:justificationMode="inter_word"
             android:padding="@dimen/card_inner_padding"
             android:text="@string/adware_description"
-            android:textAppearance="@style/TextAppearance.MaterialComponents.Body1" />
+            android:textAppearance="@style/TextAppearance.Material3.BodyLarge" />
 
         <View
             android:layout_width="match_parent"
@@ -47,7 +47,7 @@
             android:layout_height="wrap_content"
             android:padding="16dp"
             android:text="@string/adware_scanning"
-            android:textAppearance="@style/TextAppearance.MaterialComponents.Body2" />
+            android:textAppearance="@style/TextAppearance.Material3.BodyMedium" />
 
         <ListView
             android:id="@+id/adware_list"

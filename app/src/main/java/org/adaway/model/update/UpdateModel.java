@@ -1,9 +1,7 @@
 package org.adaway.model.update;
 
 import static android.app.DownloadManager.ACTION_DOWNLOAD_COMPLETE;
-import static android.os.Build.VERSION.SDK_INT;
 import static org.adaway.model.update.UpdateStore.getApkStore;
-import static java.util.Objects.requireNonNull;
 
 import android.app.DownloadManager;
 import android.content.Context;
@@ -23,7 +21,6 @@ import org.json.JSONException;
 
 import java.io.IOException;
 
-import okhttp3.HttpUrl;
 import okhttp3.OkHttpClient;
 import okhttp3.Request;
 import okhttp3.Response;
@@ -36,8 +33,10 @@ import timber.log.Timber;
  * @author Bruce BUJON (bruce.bujon(at)gmail(dot)com)
  */
 public class UpdateModel {
-    private static final String MANIFEST_URL = "https://app.adaway.org/manifest.json";
-    private static final String DOWNLOAD_URL = "https://app.adaway.org/adaway.apk?versionCode=";
+    /**
+     * The releases of this fork (the official update server would offer APKs signed with another key).
+     */
+    private static final String RELEASES_URL = "https://api.github.com/repos/20032773/adaway-a17/releases?per_page=20";
     private final Context context;
     private final VersionInfo versionInfo;
     private final OkHttpClient client;
@@ -121,20 +120,15 @@ public class UpdateModel {
         if (!this.versionInfo.isValid()) {
             return null;
         }
-        HttpUrl httpUrl = requireNonNull(HttpUrl.parse(MANIFEST_URL), "Failed to parse manifest URL")
-                .newBuilder()
-                .addQueryParameter("versionCode", Integer.toString(this.versionInfo.code))
-                .addQueryParameter("sdkCode", Integer.toString(SDK_INT))
-                .addQueryParameter("channel", getChannel())
-                .addQueryParameter("store", getStore().getName())
-                .build();
         Request request = new Request.Builder()
-                .url(httpUrl)
+                .url(RELEASES_URL)
+                .header("Accept", "application/vnd.github+json")
                 .build();
         try (Response execute = this.client.newCall(request).execute();
              ResponseBody body = execute.body()) {
             if (execute.isSuccessful() && body != null) {
-                return new Manifest(body.string(), this.versionInfo.code);
+                boolean includePrereleases = PreferenceHelper.getIncludeBetaReleases(this.context);
+                return Manifest.fromGitHubReleases(body.string(), this.versionInfo.code, includePrereleases);
             } else {
                 return null;
             }
@@ -173,7 +167,7 @@ public class UpdateModel {
 
     private long download(Manifest manifest) {
         Timber.i("Downloading " + manifest.version + ".");
-        Uri uri = Uri.parse(DOWNLOAD_URL + manifest.versionCode);
+        Uri uri = Uri.parse(manifest.downloadUrl);
         DownloadManager.Request request = new DownloadManager.Request(uri)
                 .setTitle("AdAway " + manifest.version)
                 .setDescription(this.context.getString(R.string.update_notification_description));

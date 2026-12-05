@@ -46,4 +46,16 @@
     <string name="private_dns_warning_title">Private DNS bypasses ad blocking</string>
     <string name="private_dns_warning_message">Private DNS is set to \"%1$s\". Android then sends every DNS request directly to that provider, so the VPN based ad blocker cannot block anything.\n\nSet Private DNS to \"Off\" or \"Automatic\" in Network &amp; internet settings.</string>
     <string name="private_dns_warning_open_settings">Open settings</string>
+    <string name="home_status_on">Ad blocking is on</string>
+    <string name="home_status_off">Ad blocking is off</string>
+    <string name="home_status_paused">Paused until %1$s</string>
+    <string name="home_method_vpn">VPN mode</string>
+    <string name="home_method_root">Root mode</string>
+    <string name="home_method_none">No ad blocking method</string>
+    <string name="home_button_pause">Pause 5 min</string>
+    <string name="home_button_resume">Resume now</string>
+    <string name="home_button_disable">Turn off</string>
+    <string name="home_button_enable">Turn on</string>
+    <string name="pref_dynamic_colors">Dynamic color (Material You)</string>
+    <string name="pref_dynamic_colors_summary">Use the wallpaper colors. When off, colors are based on the AdAway red.</string>
 </resources>

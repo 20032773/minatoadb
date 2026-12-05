@@ -19,6 +19,10 @@ public enum Command {
      */
     STOP,
     /**
+     * Pause the ad-blocking for a few minutes.
+     */
+    PAUSE,
+    /**
      * Unknown command.
      */
     UNKNOWN;

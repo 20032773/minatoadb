@@ -35,6 +35,11 @@ public class LogViewModel extends AndroidViewModel {
     private final HostListItemDao hostListItemDao;
     private final HostEntryDao hostEntryDao;
     private final MutableLiveData<List<LogEntry>> logEntries;
+    /**
+     * All the log entries, before applying the search query.
+     */
+    private volatile List<LogEntry> allEntries;
+    private volatile String query;
     private final MutableLiveData<Boolean> recording;
     private LogEntrySort sort;
 
@@ -44,6 +49,8 @@ public class LogViewModel extends AndroidViewModel {
         this.hostListItemDao = AppDatabase.getInstance(application).hostsListItemDao();
         this.hostEntryDao = AppDatabase.getInstance(application).hostEntryDao();
         this.logEntries = new MutableLiveData<>();
+        this.allEntries = Collections.emptyList();
+        this.query = "";
         this.recording = new MutableLiveData<>(this.adBlockModel.isRecordingLogs());
         this.sort = LogEntrySort.TOP_LEVEL_DOMAIN;
     }
@@ -58,7 +65,50 @@ public class LogViewModel extends AndroidViewModel {
 
     public void clearLogs() {
         this.adBlockModel.clearLogs();
-        this.logEntries.postValue(Collections.emptyList());
+        publish(Collections.emptyList());
+    }
+
+    /**
+     * Filter the log entries by hostname.
+     *
+     * @param query The text the hostnames must contain, an empty string to show all entries.
+     */
+    public void setQuery(@NonNull String query) {
+        this.query = query.trim().toLowerCase(java.util.Locale.ROOT);
+        publish(this.allEntries);
+    }
+
+    /**
+     * Get the log entries matching the search query, as shareable text.
+     *
+     * @return One "hostname&lt;tab&gt;state" line per entry.
+     */
+    public String exportLogs() {
+        List<LogEntry> entries = this.logEntries.getValue();
+        if (entries == null) {
+            return "";
+        }
+        StringBuilder builder = new StringBuilder();
+        for (LogEntry entry : entries) {
+            builder.append(entry.getHost());
+            if (entry.getType() != null) {
+                builder.append('\t').append(entry.getType().name().toLowerCase(java.util.Locale.ROOT));
+            }
+            builder.append('\n');
+        }
+        return builder.toString();
+    }
+
+    private void publish(List<LogEntry> entries) {
+        this.allEntries = entries;
+        String currentQuery = this.query;
+        if (currentQuery.isEmpty()) {
+            this.logEntries.postValue(entries);
+        } else {
+            this.logEntries.postValue(entries.stream()
+                    .filter(entry -> entry.getHost().contains(currentQuery))
+                    .collect(Collectors.toList()));
+        }
     }
 
     public void updateLogs() {
@@ -74,7 +124,7 @@ public class LogViewModel extends AndroidViewModel {
                             .sorted(this.sort.comparator())
                             .collect(Collectors.toList());
                     // Post result
-                    this.logEntries.postValue(logItems);
+                    publish(logItems);
                 }
         );
     }
@@ -118,29 +168,21 @@ public class LogViewModel extends AndroidViewModel {
     }
 
     private void updateLogEntryType(@NonNull String host, ListType type) {
-        // Get current values
-        List<LogEntry> entries = this.logEntries.getValue();
-        if (entries == null) {
-            return;
-        }
         // Update entry type
-        List<LogEntry> updatedEntries = entries.stream()
+        List<LogEntry> updatedEntries = this.allEntries.stream()
                 .map(entry -> entry.getHost().equals(host) ? new LogEntry(host, type) : entry)
                 .collect(Collectors.toList());
         // Post new values
-        this.logEntries.postValue(updatedEntries);
+        publish(updatedEntries);
     }
 
     private void sortDnsRequests(LogEntrySort sort) {
         // Save current sort
         this.sort = sort;
         // Apply sort to values
-        List<LogEntry> entries = this.logEntries.getValue();
-        if (entries != null) {
-            List<LogEntry> sortedEntries = new ArrayList<>(entries);
-            sortedEntries.sort(this.sort.comparator());
-            this.logEntries.postValue(sortedEntries);
-        }
+        List<LogEntry> sortedEntries = new ArrayList<>(this.allEntries);
+        sortedEntries.sort(this.sort.comparator());
+        publish(sortedEntries);
         // Notify user
         Toast.makeText(
                 getApplication(),

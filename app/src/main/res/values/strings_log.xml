@@ -8,4 +8,9 @@
     <string name="log_sort_top_level_domain">Top level domain sort</string>
     <!-- Redirect dialog  -->
     <string name="log_redirect_dialog_title">Redirect domain</string>
+    <string name="log_menu_search">Search</string>
+    <string name="log_search_hint">Search domains</string>
+    <string name="log_menu_share">Share</string>
+    <string name="log_share_title">Share DNS request log</string>
+    <string name="log_share_empty">The log is empty</string>
 </resources>

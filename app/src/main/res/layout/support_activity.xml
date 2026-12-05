@@ -28,7 +28,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
         android:text="@string/welcome_support_header"
-        android:textAppearance="@style/TextAppearance.AppCompat.Display3"
+        android:textAppearance="@style/TextAppearance.Material3.DisplayMedium"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/headerImageView" />
@@ -41,12 +41,12 @@
         android:justificationMode="inter_word"
         android:text="@string/welcome_support_summary"
         android:textAlignment="center"
-        android:textAppearance="@style/TextAppearance.AppCompat.Large"
+        android:textAppearance="@style/TextAppearance.Material3.TitleLarge"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/headerTextView" />
 
-    <androidx.cardview.widget.CardView
+    <com.google.android.material.card.MaterialCardView
         android:id="@+id/paypalCardView"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
@@ -66,12 +66,12 @@
             android:layout_height="wrap_content"
             android:drawablePadding="8dp"
             android:text="@string/welcome_support_button"
-            android:textAppearance="@style/TextAppearance.AppCompat.Large"
+            android:textAppearance="@style/TextAppearance.Material3.TitleLarge"
             app:drawableStartCompat="@drawable/paypal" />
 
-    </androidx.cardview.widget.CardView>
+    </com.google.android.material.card.MaterialCardView>
 
-    <androidx.cardview.widget.CardView
+    <com.google.android.material.card.MaterialCardView
         android:id="@+id/sponsorshipCardView"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
@@ -91,9 +91,9 @@
             android:layout_height="wrap_content"
             android:drawablePadding="8dp"
             android:text="@string/support_sponsorship_button"
-            android:textAppearance="@style/TextAppearance.AppCompat.Large"
+            android:textAppearance="@style/TextAppearance.Material3.TitleLarge"
             app:drawableStartCompat="@drawable/ic_github_32dp" />
 
-    </androidx.cardview.widget.CardView>
+    </com.google.android.material.card.MaterialCardView>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

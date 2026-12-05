@@ -8,4 +8,9 @@
     <string name="log_sort_top_level_domain">按頂級網域排序</string>
     <!-- Redirect dialog  -->
     <string name="log_redirect_dialog_title">重新導向網域</string>
+    <string name="log_menu_search">搜尋</string>
+    <string name="log_search_hint">搜尋網域</string>
+    <string name="log_menu_share">分享</string>
+    <string name="log_share_title">分享 DNS 請求記錄</string>
+    <string name="log_share_empty">記錄是空的</string>
 </resources>

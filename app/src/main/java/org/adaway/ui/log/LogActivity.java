@@ -147,6 +147,27 @@ public class LogActivity extends AppCompatActivity implements LogViewCallback {
     public boolean onCreateOptionsMenu(Menu menu) {
         MenuInflater menuInflater = getMenuInflater();
         menuInflater.inflate(R.menu.log_menu, menu);
+        // Filter the log while typing in the search field
+        MenuItem searchItem = menu.findItem(R.id.search);
+        androidx.appcompat.widget.SearchView searchView =
+                (androidx.appcompat.widget.SearchView) searchItem.getActionView();
+        if (searchView != null) {
+            searchView.setQueryHint(getString(R.string.log_search_hint));
+            searchView.setOnQueryTextListener(new androidx.appcompat.widget.SearchView.OnQueryTextListener() {
+                @Override
+                public boolean onQueryTextSubmit(String query) {
+                    LogActivity.this.mViewModel.setQuery(query);
+                    searchView.clearFocus();
+                    return true;
+                }
+
+                @Override
+                public boolean onQueryTextChange(String newText) {
+                    LogActivity.this.mViewModel.setQuery(newText);
+                    return true;
+                }
+            });
+        }
         return true;
     }
 
@@ -157,6 +178,9 @@ public class LogActivity extends AppCompatActivity implements LogViewCallback {
             return true;
         } else if (item.getItemId() == R.id.delete) {
             this.mViewModel.clearLogs();
+            return true;
+        } else if (item.getItemId() == R.id.share) {
+            shareLogs();
             return true;
         }
         return super.onOptionsItemSelected(item);
@@ -226,6 +250,19 @@ public class LogActivity extends AppCompatActivity implements LogViewCallback {
         Intent intent = new Intent(Intent.ACTION_VIEW);
         intent.setData(Uri.parse("http://" + hostName));
         startActivity(intent);
+    }
+
+    private void shareLogs() {
+        String logs = this.mViewModel.exportLogs();
+        if (logs.isEmpty()) {
+            android.widget.Toast.makeText(this, R.string.log_share_empty, android.widget.Toast.LENGTH_SHORT).show();
+            return;
+        }
+        Intent intent = new Intent(Intent.ACTION_SEND)
+                .setType("text/plain")
+                .putExtra(Intent.EXTRA_SUBJECT, getString(R.string.log_share_title))
+                .putExtra(Intent.EXTRA_TEXT, logs);
+        startActivity(Intent.createChooser(intent, getString(R.string.log_share_title)));
     }
 
     @Override

@@ -123,13 +123,43 @@ public class HomeViewModel extends AndroidViewModel {
         EXECUTORS.diskIO().execute(() -> {
             try {
                 this.pending.postValue(true);
-                if (isTrue(this.adBlockModel.isApplied())) {
+                if (this.adBlockModel.isPaused()) {
+                    this.adBlockModel.resume();
+                } else if (isTrue(this.adBlockModel.isApplied())) {
                     this.adBlockModel.revert();
                 } else {
                     this.adBlockModel.apply();
                 }
             } catch (HostErrorException exception) {
                 Timber.w(exception, "Failed to toggle ad blocking.");
+                this.error.postValue(exception.getError());
+            } finally {
+                this.pending.postValue(false);
+            }
+        });
+    }
+
+    public LiveData<Long> getPausedUntil() {
+        return this.adBlockModel.getPausedUntil();
+    }
+
+    /**
+     * Pause the ad blocking for a few minutes, or resume it if already paused.
+     */
+    public void togglePause() {
+        if (isTrue(this.pending)) {
+            return;
+        }
+        EXECUTORS.diskIO().execute(() -> {
+            try {
+                this.pending.postValue(true);
+                if (this.adBlockModel.isPaused()) {
+                    this.adBlockModel.resume();
+                } else {
+                    this.adBlockModel.pause();
+                }
+            } catch (HostErrorException exception) {
+                Timber.w(exception, "Failed to pause ad blocking.");
                 this.error.postValue(exception.getError());
             } finally {
                 this.pending.postValue(false);

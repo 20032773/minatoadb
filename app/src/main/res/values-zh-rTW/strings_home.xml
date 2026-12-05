@@ -44,4 +44,16 @@
     <string name="private_dns_warning_title">私人 DNS 會讓廣告阻擋失效</string>
     <string name="private_dns_warning_message">私人 DNS 目前設為「%1$s」。Android 會把所有 DNS 查詢直接送往這個供應商，VPN 廣告阻擋因此無法攔截任何請求。\n\n請到「網路和網際網路」設定，將私人 DNS 改為「關閉」或「自動」。</string>
     <string name="private_dns_warning_open_settings">開啟設定</string>
+    <string name="home_status_on">廣告阻擋已開啟</string>
+    <string name="home_status_off">廣告阻擋已關閉</string>
+    <string name="home_status_paused">已暫停，%1$s 恢復</string>
+    <string name="home_method_vpn">VPN 模式</string>
+    <string name="home_method_root">Root 模式</string>
+    <string name="home_method_none">尚未選擇阻擋方式</string>
+    <string name="home_button_pause">暫停 5 分鐘</string>
+    <string name="home_button_resume">立即恢復</string>
+    <string name="home_button_disable">關閉</string>
+    <string name="home_button_enable">開啟</string>
+    <string name="pref_dynamic_colors">動態色彩（Material You）</string>
+    <string name="pref_dynamic_colors_summary">使用桌布的顏色；關閉時改用 AdAway 紅色系。</string>
 </resources>

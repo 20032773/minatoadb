@@ -11,6 +11,8 @@ import org.adaway.model.update.UpdateModel;
 import org.adaway.ui.EdgeToEdgeInsets;
 import org.adaway.util.log.ApplicationLog;
 
+import com.google.android.material.color.DynamicColors;
+import com.google.android.material.color.DynamicColorsOptions;
 import com.topjohnwu.superuser.Shell;
 
 /**
@@ -19,6 +21,10 @@ import com.topjohnwu.superuser.Shell;
  * @author Bruce BUJON (bruce.bujon(at)gmail(dot)com)
  */
 public class AdAwayApplication extends Application {
+    /**
+     * The AdAway red, seed of the color scheme when dynamic colors are disabled.
+     */
+    private static final int ADAWAY_SEED_COLOR = 0xFFB71C1C;
     static {
         // Run the root shell in the global mount namespace ("su --mount-master", supported by
         // Magisk and KernelSU). Otherwise it inherits the app mount namespace where root managers
@@ -53,6 +59,14 @@ public class AdAwayApplication extends Application {
         NotificationHelper.createNotificationChannels(this);
         // Keep content clear of the system bars now that edge-to-edge is enforced
         EdgeToEdgeInsets.register(this);
+        // Material You: wallpaper colors, or a full tonal scheme generated from the AdAway red
+        DynamicColors.applyToActivitiesIfAvailable(this, new DynamicColorsOptions.Builder()
+                .setPrecondition((activity, theme) -> PreferenceHelper.getDynamicColors(activity))
+                .build());
+        DynamicColors.applyToActivitiesIfAvailable(this, new DynamicColorsOptions.Builder()
+                .setContentBasedSource(ADAWAY_SEED_COLOR)
+                .setPrecondition((activity, theme) -> !PreferenceHelper.getDynamicColors(activity))
+                .build());
         // Create models
         this.sourceModel = new SourceModel(this);
         this.updateModel = new UpdateModel(this);

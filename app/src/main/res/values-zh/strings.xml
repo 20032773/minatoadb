@@ -248,6 +248,8 @@
     <string name="vpn_notification_stopped">已停止</string>
     <string name="vpn_notification_title">VPN 广告拦截器 %1$s</string>
     <string name="vpn_notification_action_pause">暂停</string>
+    <string name="vpn_notification_action_pause_briefly">暂停 5 分钟</string>
+    <string name="tile_paused">已暂停</string>
     <string name="vpn_notification_action_resume">恢复</string>
 
     <!-- Permission -->

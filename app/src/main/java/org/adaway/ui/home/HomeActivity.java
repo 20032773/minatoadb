@@ -13,7 +13,9 @@ import static org.adaway.ui.lists.ListsActivity.TAB;
 
 import android.content.Intent;
 import android.content.res.Resources;
-import android.graphics.Color;
+import android.os.Handler;
+import android.os.Looper;
+import android.text.format.DateFormat;
 import android.graphics.Typeface;
 import android.net.Uri;
 import android.net.VpnService;
@@ -33,12 +35,15 @@ import androidx.lifecycle.Transformations;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.google.android.material.bottomsheet.BottomSheetBehavior;
+import com.google.android.material.color.MaterialColors;
+import com.google.android.material.shape.MaterialShapes;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import android.provider.Settings;
 import org.adaway.util.PrivateDnsUtils;
 
 import org.adaway.R;
 import org.adaway.databinding.HomeActivityBinding;
+import org.adaway.databinding.HomeContentBinding;
 import org.adaway.helper.NotificationHelper;
 import org.adaway.helper.PreferenceHelper;
 import org.adaway.helper.ThemeHelper;
@@ -53,6 +58,9 @@ import org.adaway.ui.support.SupportActivity;
 import org.adaway.ui.update.UpdateActivity;
 import org.adaway.ui.welcome.WelcomeActivity;
 
+import java.util.Date;
+
+import androidx.graphics.shapes.RoundedPolygon;
 import kotlin.jvm.functions.Function1;
 import timber.log.Timber;
 
@@ -65,12 +73,15 @@ public class HomeActivity extends AppCompatActivity {
     /**
      * The project link.
      */
-    private static final String PROJECT_LINK = "https://github.com/AdAway/AdAway";
+    private static final String PROJECT_LINK = "https://github.com/20032773/adaway-a17";
 
     private HomeActivityBinding binding;
     private BottomSheetBehavior<View> drawerBehavior;
     private OnBackPressedCallback onBackPressedCallback;
     private boolean privateDnsWarned;
+    private final Handler statusHandler = new Handler(Looper.getMainLooper());
+    private MorphShapeDrawable statusShape;
+    private boolean dynamicColors;
     private HomeViewModel homeViewModel;
     private ActivityResultLauncher<Intent> prepareVpnLauncher;
 
@@ -80,11 +91,13 @@ public class HomeActivity extends AppCompatActivity {
         ThemeHelper.applyTheme(this);
         NotificationHelper.clearUpdateNotifications(this);
         Timber.i("Starting main activity");
+        this.dynamicColors = PreferenceHelper.getDynamicColors(this);
         this.binding = HomeActivityBinding.inflate(getLayoutInflater());
         setContentView(this.binding.getRoot());
 
         this.homeViewModel = new ViewModelProvider(this).get(HomeViewModel.class);
-        this.homeViewModel.isAdBlocked().observe(this, this::notifyAdBlocked);
+        this.homeViewModel.isAdBlocked().observe(this, adBlocked -> updateStatus());
+        this.homeViewModel.getPausedUntil().observe(this, pausedUntil -> updateStatus());
         this.homeViewModel.getError().observe(this, this::notifyError);
 
         applyActionBar();
@@ -116,6 +129,11 @@ public class HomeActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        // Apply a color scheme change made in the preferences
+        if (this.dynamicColors != PreferenceHelper.getDynamicColors(this)) {
+            recreate();
+            return;
+        }
         checkFirstStep();
         checkPrivateDns();
     }
@@ -175,7 +193,17 @@ public class HomeActivity extends AppCompatActivity {
     }
 
     private void applyActionBar() {
-        setSupportActionBar(this.binding.bar);
+        // The toolbar handles its own menu (update hosts, show DNS log)
+        this.binding.bar.setOnMenuItemClickListener(item -> {
+            if (item.getItemId() == R.id.action_update) {
+                this.homeViewModel.sync();
+                return true;
+            } else if (item.getItemId() == R.id.action_show_log) {
+                startDnsLogActivity(this.binding.bar);
+                return true;
+            }
+            return false;
+        });
     }
 
     private void bindAppVersion() {
@@ -283,7 +311,8 @@ public class HomeActivity extends AppCompatActivity {
     }
 
     private void bindFab() {
-        this.binding.fab.setOnClickListener(v -> this.homeViewModel.toggleAdBlocking());
+        this.binding.content.toggleButton.setOnClickListener(v -> this.homeViewModel.toggleAdBlocking());
+        this.binding.content.pauseButton.setOnClickListener(v -> this.homeViewModel.togglePause());
     }
 
     private boolean showFragment(@IdRes int actionId) {
@@ -362,10 +391,82 @@ public class HomeActivity extends AppCompatActivity {
         startActivity(new Intent(this, LogActivity.class));
     }
 
-    private void notifyAdBlocked(boolean adBlocked) {
-        int color = adBlocked ? getResources().getColor(R.color.primary, null) : Color.GRAY;
-        this.binding.content.headerFrameLayout.setBackgroundColor(color);
-        this.binding.fab.setImageResource(adBlocked ? R.drawable.ic_pause_24dp : R.drawable.logo);
+    /**
+     * Update the hero status card from the ad blocking and pause states.
+     */
+    private void updateStatus() {
+        boolean adBlocked = Boolean.TRUE.equals(this.homeViewModel.isAdBlocked().getValue());
+        Long pausedUntilValue = this.homeViewModel.getPausedUntil().getValue();
+        long pausedUntil = pausedUntilValue == null ? 0 : pausedUntilValue;
+        boolean paused = pausedUntil > System.currentTimeMillis();
+        HomeContentBinding content = this.binding.content;
+        // Pick the tones and the expressive shape of the state
+        int containerAttr;
+        int onContainerAttr;
+        RoundedPolygon shape;
+        String title;
+        if (paused) {
+            containerAttr = com.google.android.material.R.attr.colorTertiaryContainer;
+            onContainerAttr = com.google.android.material.R.attr.colorOnTertiaryContainer;
+            shape = MaterialShapes.SOFT_BURST;
+            title = getString(R.string.home_status_paused, DateFormat.getTimeFormat(this).format(new Date(pausedUntil)));
+            // Refresh when the pause ends, even if the resume job is delayed by the system
+            this.statusHandler.removeCallbacksAndMessages(null);
+            this.statusHandler.postDelayed(this::updateStatus, pausedUntil - System.currentTimeMillis() + 500);
+        } else if (adBlocked) {
+            containerAttr = com.google.android.material.R.attr.colorPrimaryContainer;
+            onContainerAttr = com.google.android.material.R.attr.colorOnPrimaryContainer;
+            shape = MaterialShapes.COOKIE_9;
+            title = getString(R.string.home_status_on);
+        } else {
+            containerAttr = com.google.android.material.R.attr.colorSurfaceContainerHighest;
+            onContainerAttr = com.google.android.material.R.attr.colorOnSurface;
+            shape = MaterialShapes.CIRCLE;
+            title = getString(R.string.home_status_off);
+        }
+        int containerColor = MaterialColors.getColor(content.statusCardView, containerAttr);
+        int onContainerColor = MaterialColors.getColor(content.statusCardView, onContainerAttr);
+        int shapeColor = MaterialColors.getColor(content.statusCardView, paused ?
+                com.google.android.material.R.attr.colorTertiary :
+                adBlocked ? androidx.appcompat.R.attr.colorPrimary : com.google.android.material.R.attr.colorOutline);
+        content.statusCardView.setCardBackgroundColor(containerColor);
+        content.statusTitleTextView.setText(title);
+        content.statusTitleTextView.setTextColor(onContainerColor);
+        content.statusSubtitleTextView.setTextColor(onContainerColor);
+        content.statusSubtitleTextView.setText(getMethodLabel());
+        // Morph the badge into the shape of the new state, with a small spring-like spin
+        if (this.statusShape == null) {
+            this.statusShape = new MorphShapeDrawable(shape, shapeColor);
+            content.statusShapeView.setImageDrawable(this.statusShape);
+        } else {
+            this.statusShape.morphTo(shape, shapeColor);
+            content.statusShapeView.animate().cancel();
+            content.statusShapeView.setRotation(-45);
+            content.statusShapeView.animate()
+                    .rotation(0)
+                    .setDuration(600)
+                    .setInterpolator(new android.view.animation.OvershootInterpolator(1.5f))
+                    .start();
+        }
+        content.logoImageView.setColorFilter(MaterialColors.getColor(content.statusCardView,
+                paused ? com.google.android.material.R.attr.colorOnTertiary :
+                        adBlocked ? com.google.android.material.R.attr.colorOnPrimary :
+                                com.google.android.material.R.attr.colorSurface));
+        // Buttons
+        content.toggleButton.setText(adBlocked || paused ? R.string.home_button_disable : R.string.home_button_enable);
+        content.toggleButton.setIconResource(R.drawable.ic_power_24dp);
+        content.pauseButton.setText(paused ? R.string.home_button_resume : R.string.home_button_pause);
+        content.pauseButton.setEnabled(adBlocked || paused);
+    }
+
+    private String getMethodLabel() {
+        AdBlockMethod method = PreferenceHelper.getAdBlockMethod(this);
+        if (method == VPN) {
+            return getString(R.string.home_method_vpn);
+        } else if (method == AdBlockMethod.ROOT) {
+            return getString(R.string.home_method_root);
+        }
+        return getString(R.string.home_method_none);
     }
 
     private void notifyError(HostError error) {

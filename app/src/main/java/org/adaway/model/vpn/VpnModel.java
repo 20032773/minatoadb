@@ -217,6 +217,10 @@ public class VpnModel extends AdBlockModel {
                 }
             }
         }
+        // Do not block anything while paused
+        if (isPaused()) {
+            return null;
+        }
         // Check cache
         return this.blockCache.get(host);
     }

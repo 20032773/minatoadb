@@ -21,7 +21,7 @@
 
     <TextView
         android:id="@+id/checkbox_list_text"
-        style="@style/TextAppearance.MaterialComponents.Subtitle1"
+        style="@style/TextAppearance.Material3.TitleMedium"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginStart="72dp"
@@ -37,7 +37,7 @@
 
     <TextView
         android:id="@+id/checkbox_list_subtext"
-        style="@android:style/TextAppearance.Material.Caption"
+        style="@style/TextAppearance.Material3.BodySmall"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginStart="72dp"

@@ -11,6 +11,12 @@
             app:icon="@drawable/ic_brightness_medium_24dp"
             app:key="@string/pref_dark_theme_mode_key"
             app:title="@string/pref_dark_theme" />
+        <SwitchPreferenceCompat
+            app:defaultValue="@bool/pref_dynamic_colors_def"
+            app:icon="@drawable/ic_palette_24dp"
+            app:key="@string/pref_dynamic_colors_key"
+            app:summary="@string/pref_dynamic_colors_summary"
+            app:title="@string/pref_dynamic_colors" />
         <Preference
             app:fragment="org.adaway.ui.prefs.PrefsUpdateFragment"
             app:icon="@drawable/ic_sync_24dp"

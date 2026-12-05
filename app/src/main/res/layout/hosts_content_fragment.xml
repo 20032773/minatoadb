@@ -24,7 +24,7 @@
                     android:layout_height="wrap_content"
                     android:layout_margin="@dimen/card_inner_padding"
                     android:text="@string/hosts_header"
-                    android:textAppearance="@style/TextAppearance.MaterialComponents.Subtitle1" />
+                    android:textAppearance="@style/TextAppearance.Material3.TitleMedium" />
 
                 <View
                     android:id="@+id/separator_header"
@@ -41,7 +41,7 @@
                     android:justificationMode="inter_word"
                     android:padding="@dimen/card_inner_padding"
                     android:text="@string/hosts_description"
-                    android:textAppearance="@style/TextAppearance.MaterialComponents.Body1" />
+                    android:textAppearance="@style/TextAppearance.Material3.BodyLarge" />
 
                 <TextView
                     android:id="@+id/hosts_content_text"
@@ -52,7 +52,7 @@
                     android:paddingRight="16dp"
                     android:paddingBottom="16dp"
                     android:text="@string/hosts_content"
-                    android:textAppearance="@style/TextAppearance.MaterialComponents.Body2" />
+                    android:textAppearance="@style/TextAppearance.Material3.BodyMedium" />
 
                 <LinearLayout
                     style="?android:attr/buttonBarStyle"

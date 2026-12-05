@@ -3,10 +3,6 @@ package org.adaway.ui.prefs;
 import static android.os.Build.VERSION.SDK_INT;
 import static android.provider.Settings.ACTION_SECURITY_SETTINGS;
 import static android.widget.Toast.LENGTH_SHORT;
-import static org.adaway.model.root.MountType.READ_ONLY;
-import static org.adaway.model.root.MountType.READ_WRITE;
-import static org.adaway.model.root.ShellUtils.isWritable;
-import static org.adaway.model.root.ShellUtils.remountPartition;
 import static org.adaway.ui.prefs.PrefsActivity.PREFERENCE_NOT_FOUND;
 import static org.adaway.util.Constants.ANDROID_SYSTEM_ETC_HOSTS;
 import static org.adaway.util.Constants.PREFS_NAME;
@@ -18,7 +14,6 @@ import static org.adaway.util.WebServerUtils.isWebServerRunning;
 import static org.adaway.util.WebServerUtils.startWebServer;
 import static org.adaway.util.WebServerUtils.stopWebServer;
 
-import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -29,7 +24,6 @@ import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
-import androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult;
 import androidx.annotation.NonNull;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
@@ -37,13 +31,12 @@ import androidx.preference.SwitchPreferenceCompat;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.common.net.InetAddresses;
+import com.topjohnwu.superuser.Shell;
 
 import org.adaway.R;
 import org.adaway.helper.PreferenceHelper;
-import org.adaway.ui.dialog.MissingAppDialog;
 import org.adaway.util.AppExecutors;
 
-import java.io.File;
 import java.io.IOException;
 import java.net.Inet4Address;
 import java.net.Inet6Address;
@@ -58,13 +51,16 @@ import timber.log.Timber;
  */
 public class PrefsRootFragment extends M3PreferenceFragment implements SharedPreferences.OnSharedPreferenceChangeListener {
     /**
+     * The number of lines shown by the hosts file viewer.
+     */
+    private static final int HOSTS_PREVIEW_LINES = 500;
+    /**
      * The webserver certificate mime type.
      */
     private static final String CERTIFICATE_MIME_TYPE = "application/x-x509-ca-cert";
     /**
      * The launcher to start open hosts file activity.
      */
-    private ActivityResultLauncher<Intent> openHostsFileLauncher;
     /**
      * The launcher to prepare web service certificate activity.
      */
@@ -76,7 +72,6 @@ public class PrefsRootFragment extends M3PreferenceFragment implements SharedPre
         getPreferenceManager().setSharedPreferencesName(PREFS_NAME);
         addPreferencesFromResource(R.xml.preferences_root);
         // Register for activities
-        registerForOpenHostActivity();
         registerForPrepareCertificateActivity();
         // Bind pref actions
         bindOpenHostsFile();
@@ -114,22 +109,20 @@ public class PrefsRootFragment extends M3PreferenceFragment implements SharedPre
     public void onSharedPreferenceChanged(SharedPreferences sharedPreferences, String key) {
         Context context = requireContext();
         // Restart web server on icon change
-        if (context.getString(R.string.pref_webserver_icon_key).equals(key) && isWebServerRunning()) {
-            stopWebServer();
-            startWebServer(context);
-            updateWebServerState();
+        if (context.getString(R.string.pref_webserver_icon_key).equals(key)) {
+            AppExecutors executors = AppExecutors.getInstance();
+            executors.diskIO().execute(() -> {
+                if (isWebServerRunning()) {
+                    stopWebServer();
+                    startWebServer(context);
+                }
+                executors.mainThread().execute(() -> {
+                    if (isAdded()) {
+                        updateWebServerState();
+                    }
+                });
+            });
         }
-    }
-
-    private void registerForOpenHostActivity() {
-        this.openHostsFileLauncher = registerForActivityResult(new StartActivityForResult(), result -> {
-            try {
-                File hostFile = new File(ANDROID_SYSTEM_ETC_HOSTS).getCanonicalFile();
-                remountPartition(hostFile, READ_ONLY);
-            } catch (IOException e) {
-                Timber.e(e, "Failed to get hosts canonical file.");
-            }
-        });
     }
 
     private void registerForPrepareCertificateActivity() {
@@ -145,26 +138,40 @@ public class PrefsRootFragment extends M3PreferenceFragment implements SharedPre
         openHostsFilePreference.setOnPreferenceClickListener(this::openHostsFile);
     }
 
+    /**
+     * Show the hosts file used by the system, read with the root shell from the global mount
+     * namespace (where systemless hosts modules are mounted). Nothing is remounted.
+     */
     private boolean openHostsFile(Preference preference) {
-        try {
-            File hostFile = new File(ANDROID_SYSTEM_ETC_HOSTS).getCanonicalFile();
-            boolean remount = !isWritable(hostFile) && remountPartition(hostFile, READ_WRITE);
-            Intent intent = new Intent()
-                    .setAction(Intent.ACTION_VIEW)
-                    .setDataAndType(Uri.parse("file://" + hostFile.getAbsolutePath()), "text/plain");
-            if (remount) {
-                this.openHostsFileLauncher.launch(intent);
-            } else {
-                startActivity(intent);
-            }
-            return true;
-        } catch (IOException e) {
-            Timber.e(e, "Failed to get hosts canonical file.");
-        } catch (ActivityNotFoundException e) {
-            MissingAppDialog.showTextEditorMissingDialog(getContext());
-            return false;
-        }
-        return false;
+        Context context = requireContext();
+        AppExecutors executors = AppExecutors.getInstance();
+        executors.diskIO().execute(() -> {
+            Shell.Result lines = Shell.cmd("wc -l < " + ANDROID_SYSTEM_ETC_HOSTS).exec();
+            Shell.Result head = Shell.cmd("head -n " + HOSTS_PREVIEW_LINES + " " + ANDROID_SYSTEM_ETC_HOSTS).exec();
+            String count = lines.isSuccess() && !lines.getOut().isEmpty() ? lines.getOut().get(0).trim() : "?";
+            String content = String.join("\n", head.getOut());
+            executors.mainThread().execute(() -> {
+                if (!isAdded()) {
+                    return;
+                }
+                android.widget.TextView textView = new android.widget.TextView(context);
+                textView.setText(content);
+                textView.setTypeface(android.graphics.Typeface.MONOSPACE);
+                textView.setTextIsSelectable(true);
+                textView.setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_BodySmall);
+                int padding = (int) (24 * getResources().getDisplayMetrics().density);
+                textView.setPadding(padding, padding / 3, padding, 0);
+                android.widget.ScrollView scrollView = new android.widget.ScrollView(context);
+                scrollView.addView(textView);
+                new MaterialAlertDialogBuilder(context)
+                        .setTitle(ANDROID_SYSTEM_ETC_HOSTS)
+                        .setMessage(getString(R.string.pref_root_hosts_lines, count))
+                        .setView(scrollView)
+                        .setPositiveButton(R.string.button_close, null)
+                        .show();
+            });
+        });
+        return true;
     }
 
     private void bindRedirection() {
@@ -203,17 +210,27 @@ public class PrefsRootFragment extends M3PreferenceFragment implements SharedPre
         SwitchPreferenceCompat webServerEnabledPref = findPreference(getString(R.string.pref_webserver_enabled_key));
         assert webServerEnabledPref != null : PREFERENCE_NOT_FOUND;
         webServerEnabledPref.setOnPreferenceChangeListener((preference, newValue) -> {
-            if (newValue.equals(true)) {
-                // Start web server
-                startWebServer(context);
-                updateWebServerState();
-                return isWebServerRunning();
-            } else {
-                // Stop web server
-                stopWebServer();
-                updateWebServerState();
-                return !isWebServerRunning();
-            }
+            boolean enable = Boolean.TRUE.equals(newValue);
+            // Root shell commands must not block the main thread
+            AppExecutors executors = AppExecutors.getInstance();
+            executors.diskIO().execute(() -> {
+                if (enable) {
+                    startWebServer(context);
+                } else {
+                    stopWebServer();
+                }
+                boolean running = isWebServerRunning();
+                executors.mainThread().execute(() -> {
+                    if (running != enable) {
+                        // Revert the switch when the server could not be started or stopped
+                        webServerEnabledPref.setChecked(running);
+                    }
+                    if (isAdded()) {
+                        updateWebServerState();
+                    }
+                });
+            });
+            return true;
         });
     }
 

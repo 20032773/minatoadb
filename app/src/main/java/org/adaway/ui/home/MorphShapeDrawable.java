@@ -100,6 +100,7 @@ public class MorphShapeDrawable extends Drawable {
     }
 
     @Override
+    @SuppressWarnings("deprecation") // Still abstract in Drawable
     public int getOpacity() {
         return PixelFormat.TRANSLUCENT;
     }

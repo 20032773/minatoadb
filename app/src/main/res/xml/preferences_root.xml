@@ -21,13 +21,11 @@
         <EditTextPreference
             app:icon="@drawable/baseline_compare_arrows_24"
             app:defaultValue="@string/pref_redirection_ipv4_def"
-            app:dialogLayout="@layout/pref_edittext_dialog"
             app:key="@string/pref_redirection_ipv4_key"
             app:title="@string/pref_redirection_ipv4" />
         <EditTextPreference
             app:icon="@drawable/baseline_compare_arrows_24"
             app:defaultValue="@string/pref_redirection_ipv6_def"
-            app:dialogLayout="@layout/pref_edittext_dialog"
             app:enabled="false"
             app:key="@string/pref_redirection_ipv6_key"
             app:title="@string/pref_redirection_ipv6" />

@@ -44,7 +44,7 @@ public class VpnServiceHeartbeat extends Worker {
     @Override
     public Result doWork() {
         Context context = getApplicationContext();
-        if (VpnServiceControls.isStarted(context) && !isVpnServiceRunning()) {
+        if (VpnServiceControls.isStarted(context) && !VpnServiceControls.isRunning(context)) {
             Timber.i("VPN service is not running. Starting VPN service…");
             VpnServiceControls.start(context);
             Timber.i("VPN service started.");
@@ -52,24 +52,6 @@ public class VpnServiceHeartbeat extends Worker {
         return success();
     }
 
-    // TODO Use VpnServiceControls.isVpnServiceRunning instead?
-    private boolean isVpnServiceRunning() {
-        String serviceName = VpnService.class.getName();
-        ActivityManager manager = (ActivityManager) getApplicationContext().getSystemService(ACTIVITY_SERVICE);
-        // Deprecated as it only return application service. It is fine for this use case.
-        for (ActivityManager.RunningServiceInfo service : manager.getRunningServices(MAX_VALUE)) {
-            if (serviceName.equals(service.service.getClassName())) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    /**
-     * Start the VPN service monitor.
-     *
-     * @param context The application context.
-     */
     public static void start(Context context) {
         PeriodicWorkRequest workRequest = new PeriodicWorkRequest.Builder(VpnServiceHeartbeat.class, 15, MINUTES)
                 .addTag("VPN-heartbeat")

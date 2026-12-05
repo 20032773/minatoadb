@@ -6,7 +6,6 @@ import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
 
-import static android.content.Intent.ACTION_INSTALL_PACKAGE;
 
 import timber.log.Timber;
 
@@ -39,10 +38,11 @@ public class ApkDownloadReceiver extends BroadcastReceiver {
     }
 
     private void installApk(Context context, Uri apkUri) {
-        Intent install = new Intent(ACTION_INSTALL_PACKAGE);
-        install.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-        install.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-        install.setData(apkUri);
+        // ACTION_INSTALL_PACKAGE is deprecated: open the APK with the package installer
+        Intent install = new Intent(Intent.ACTION_VIEW)
+                .setDataAndType(apkUri, "application/vnd.android.package-archive")
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         context.startActivity(install);
     }
 }

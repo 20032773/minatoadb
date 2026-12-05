@@ -14,7 +14,6 @@ import android.content.ContentResolver;
 import android.content.Context;
 import android.database.Cursor;
 import android.net.ConnectivityManager;
-import android.net.NetworkInfo;
 import android.net.Uri;
 
 import androidx.annotation.NonNull;
@@ -220,8 +219,10 @@ public class SourceModel {
         if (connectivityManager == null) {
             return false;
         }
-        NetworkInfo netInfo = connectivityManager.getActiveNetworkInfo();
-        return netInfo == null || !netInfo.isConnectedOrConnecting();
+        android.net.NetworkCapabilities capabilities =
+                connectivityManager.getNetworkCapabilities(connectivityManager.getActiveNetwork());
+        return capabilities == null
+                || !capabilities.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET);
     }
 
     /**

@@ -6,14 +6,9 @@ import static org.adaway.db.entity.ListType.BLOCKED;
 import static org.adaway.model.adblocking.AdBlockMethod.VPN;
 import static org.adaway.model.error.HostError.ENABLE_VPN_FAIL;
 
-import android.content.BroadcastReceiver;
 import android.content.Context;
-import android.content.Intent;
-import android.content.IntentFilter;
 import android.util.LruCache;
 
-import androidx.core.content.IntentCompat;
-import androidx.localbroadcastmanager.content.LocalBroadcastManager;
 
 import org.adaway.R;
 import org.adaway.db.AppDatabase;
@@ -24,7 +19,7 @@ import org.adaway.model.adblocking.AdBlockModel;
 import org.adaway.model.error.HostErrorException;
 import org.adaway.vpn.VpnService;
 import org.adaway.vpn.VpnServiceControls;
-import org.adaway.vpn.VpnStatus;
+import org.adaway.util.AppExecutors;
 
 import java.util.ArrayList;
 import java.util.Iterator;
@@ -87,16 +82,8 @@ public class VpnModel extends AdBlockModel {
         this.requestCount = 0;
         this.applied.postValue(VpnServiceControls.isRunning(context));
         // Follow the VPN service status, as it can also stop on its own (revoked by another VPN app)
-        LocalBroadcastManager.getInstance(context).registerReceiver(new BroadcastReceiver() {
-            @Override
-            public void onReceive(Context context, Intent intent) {
-                VpnStatus status = IntentCompat.getSerializableExtra(intent,
-                        VpnService.VPN_UPDATE_STATUS_EXTRA, VpnStatus.class);
-                if (status != null) {
-                    VpnModel.this.applied.postValue(status.isStarted());
-                }
-            }
-        }, new IntentFilter(VpnService.VPN_UPDATE_STATUS_INTENT));
+        AppExecutors.getInstance().mainThread().execute(() -> VpnService.getStatus().observeForever(
+                status -> this.applied.postValue(status.isStarted())));
     }
 
     @Override

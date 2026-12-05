@@ -57,7 +57,6 @@ import androidx.annotation.Nullable;
 import androidx.core.app.NotificationCompat;
 import androidx.core.app.NotificationManagerCompat;
 import androidx.core.app.ServiceCompat;
-import androidx.localbroadcastmanager.content.LocalBroadcastManager;
 
 import org.adaway.R;
 import org.adaway.broadcast.Command;
@@ -89,13 +88,24 @@ public class VpnService extends android.net.VpnService implements Handler.Callba
     /**
      * The intent action to rebuild the running VPN tunnel and apply changed settings.
      */
+    /**
+     * Get the VPN service status.
+     *
+     * @return The VPN service status, updated on the main thread.
+     */
+    public static androidx.lifecycle.LiveData<VpnStatus> getStatus() {
+        return STATUS;
+    }
+
     static final String ACTION_RESTART = "org.adaway.vpn.action.RESTART";
     /**
      * The intent action to refresh the notification (e.g. when the ad blocking is paused).
      */
     static final String ACTION_REFRESH_NOTIFICATION = "org.adaway.vpn.action.REFRESH_NOTIFICATION";
-    public static final String VPN_UPDATE_STATUS_INTENT = "org.jak_linux.dns66.VPN_UPDATE_STATUS";
-    public static final String VPN_UPDATE_STATUS_EXTRA = "VPN_STATUS";
+    /**
+     * The VPN service status, observed in the application process (replaces a local broadcast).
+     */
+    private static final androidx.lifecycle.MutableLiveData<VpnStatus> STATUS = new androidx.lifecycle.MutableLiveData<>();
     /*
      * Notification intent related.
      */
@@ -233,7 +243,7 @@ public class VpnService extends android.net.VpnService implements Handler.Callba
         cancelReconnect();
         PreferenceHelper.setVpnServiceStatus(this, STOPPED);
         this.vpnWorker.stop();
-        stopForeground(true);
+        ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE);
         stopSelf();
         updateVpnStatus(STOPPED);
         Timber.i("VPN service stopped.");
@@ -280,10 +290,8 @@ public class VpnService extends android.net.VpnService implements Handler.Callba
                 }
         }
 
-        // Listened by VpnModel to keep the ad blocking state up to date
-        Intent intent = new Intent(VPN_UPDATE_STATUS_INTENT);
-        intent.putExtra(VPN_UPDATE_STATUS_EXTRA, status);
-        LocalBroadcastManager.getInstance(this).sendBroadcast(intent);
+        // Observed by VpnModel to keep the ad blocking state up to date
+        STATUS.setValue(status);
     }
 
     private Notification getNotification(VpnStatus status) {

@@ -5,7 +5,6 @@ import android.app.Application;
 import android.graphics.Color;
 import android.os.Build;
 import android.os.Bundle;
-import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
@@ -52,8 +51,11 @@ public class EdgeToEdgeInsets implements Application.ActivityLifecycleCallbacks 
         boolean hasAppCompatActionBar =
                 activity.findViewById(androidx.appcompat.R.id.action_bar_container) != null;
 
-        int statusBarColor = resolveColor(activity, android.R.attr.statusBarColor);
-        int navigationBarColor = resolveColor(activity, android.R.attr.navigationBarColor);
+        // System bar colors are deprecated since Android 15: use the Material 3 surface tones
+        int statusBarColor = com.google.android.material.color.MaterialColors.getColor(activity,
+                com.google.android.material.R.attr.colorSurface, android.graphics.Color.BLACK);
+        int navigationBarColor = com.google.android.material.color.MaterialColors.getColor(activity,
+                com.google.android.material.R.attr.colorSurfaceContainer, android.graphics.Color.BLACK);
 
         View statusBarScrim = hasAppCompatActionBar ? null : addScrim(decorView, statusBarColor, Gravity.TOP);
         View navigationBarScrim = addScrim(decorView, navigationBarColor, Gravity.BOTTOM);
@@ -90,17 +92,6 @@ public class EdgeToEdgeInsets implements Application.ActivityLifecycleCallbacks 
             return WindowInsetsCompat.CONSUMED;
         });
         ViewCompat.requestApplyInsets(content);
-    }
-
-    private static int resolveColor(Activity activity, int attr) {
-        TypedValue value = new TypedValue();
-        if (!activity.getTheme().resolveAttribute(attr, value, true)) {
-            return Color.BLACK;
-        }
-        if (value.type >= TypedValue.TYPE_FIRST_COLOR_INT && value.type <= TypedValue.TYPE_LAST_COLOR_INT) {
-            return value.data;
-        }
-        return value.resourceId != 0 ? activity.getColor(value.resourceId) : Color.BLACK;
     }
 
     private static View addScrim(ViewGroup decorView, int color, int gravity) {

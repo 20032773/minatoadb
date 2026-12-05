@@ -179,6 +179,21 @@
 - 其他語言原本的說明內容已過時（Android 4.4、Chrome 精簡模式、手動改 hosts 路徑等），已移除並改顯示新的英文說明。
 - 修正說明頁的分頁重複使用同一個 Fragment 實例，畫面重建時可能閃退的問題。
 
+### 第七輪：設定對話框與程式整理
+- **設定裡的選單與輸入框改為 Material 3 對話框**：阻擋方式、深色主題、上游 DNS、排除系統 App 等選單，
+  以及自訂 DNS、DoH 網址、重新導向 IP 等輸入框，原本是 AndroidX Preference 內建的舊式 AppCompat 對話框；
+  清單類設定也會在標題下顯示目前的選擇。
+- **修正「開啟 hosts 檔案」在新版 Android 會閃退**（以 file:// 開啟檔案，Android 7+ 不允許），
+  而且原本會把系統分割區重新掛載為可寫入只為了檢視；改為 App 內檢視器，透過 root 讀取系統實際使用的 hosts 檔，不再重新掛載。
+- **root 指令不再在主執行緒執行**：開關網頁伺服器、歡迎畫面的 root 檢查改到背景，避免畫面卡住。
+- **移除所有已淘汰（deprecated）API 的使用**（編譯警告由 20 個降到 0）：
+  NetworkInfo → NetworkCapabilities、PackageInfo.versionCode → PackageInfoCompat、ACTION_INSTALL_PACKAGE、
+  stopForeground(boolean)、overridePendingTransition、setTargetFragment、ActivityManager.getRunningServices
+  （VPN 心跳改用 VPN 網路狀態判斷，完成官方留下的 TODO）、系統列顏色屬性。
+  無直接替代的 getAllNetworks() 保留並註明原因。
+- **移除已淘汰的 LocalBroadcastManager**：VPN 狀態改用程序內的 LiveData 傳遞，並移除該函式庫。
+- 編譯時預設顯示淘汰 API 警告；debug 版開啟 StrictMode 記錄主執行緒的磁碟 / 網路存取與資源洩漏。
+
 ## 8. 授權
 
 - 本分支與官方相同，以 GPL-3.0 授權；修改內容依 GPL-3.0 第 5(a) 條標示於本文件與提交紀錄。

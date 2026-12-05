@@ -1,21 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Text preference dialog content: a Material 3 outlined text field -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:padding="@dimen/dialog_inner_padding">
+    android:layout_height="wrap_content"
+    android:paddingStart="24dp"
+    android:paddingTop="8dp"
+    android:paddingEnd="24dp">
 
     <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/preferenceInputLayout"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:hint="@string/pref_edit_text_value">
+        android:layout_height="wrap_content">
 
         <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/preferenceEditText"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:id="@android:id/edit"
             android:importantForAutofill="no"
-            android:inputType="textPersonName"
+            android:inputType="textNoSuggestions|textUri"
             android:singleLine="true" />
     </com.google.android.material.textfield.TextInputLayout>
 </FrameLayout>

@@ -17,6 +17,8 @@ import java.util.List;
 import androidx.annotation.AttrRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.preference.EditTextPreference;
+import androidx.preference.ListPreference;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceCategory;
 import androidx.preference.PreferenceFragmentCompat;
@@ -24,6 +26,11 @@ import androidx.preference.PreferenceGroup;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.color.MaterialColors;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.textfield.TextInputEditText;
+import com.google.android.material.textfield.TextInputLayout;
+
+import org.adaway.R;
 
 /**
  * This class is a preference screen with a Material 3 Expressive look: each category is a group of
@@ -48,6 +55,75 @@ public abstract class M3PreferenceFragment extends PreferenceFragmentCompat {
         listView.setClipToPadding(false);
         listView.setPadding(0, 0, 0, dp(requireContext(), 24));
         decorateIcons(getPreferenceScreen(), -1);
+    }
+
+    /**
+     * Show the list and text preferences in Material 3 dialogs instead of the AndroidX
+     * Preference library dialogs (AppCompat style).
+     */
+    @Override
+    public void onDisplayPreferenceDialog(@NonNull Preference preference) {
+        if (preference instanceof ListPreference) {
+            showListDialog((ListPreference) preference);
+        } else if (preference instanceof EditTextPreference) {
+            showEditTextDialog((EditTextPreference) preference);
+        } else {
+            super.onDisplayPreferenceDialog(preference);
+        }
+    }
+
+    private void showListDialog(ListPreference preference) {
+        CharSequence[] entries = preference.getEntries();
+        CharSequence[] values = preference.getEntryValues();
+        if (entries == null || values == null) {
+            return;
+        }
+        new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(getDialogTitle(preference))
+                .setSingleChoiceItems(entries, preference.findIndexOfValue(preference.getValue()), (dialog, which) -> {
+                    dialog.dismiss();
+                    String value = values[which].toString();
+                    if (preference.callChangeListener(value)) {
+                        preference.setValue(value);
+                    }
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    private void showEditTextDialog(EditTextPreference preference) {
+        View content = getLayoutInflater().inflate(R.layout.preference_edit_text_m3, null);
+        TextInputLayout inputLayout = content.findViewById(R.id.preferenceInputLayout);
+        TextInputEditText editText = content.findViewById(R.id.preferenceEditText);
+        CharSequence message = preference.getDialogMessage();
+        if (message != null) {
+            inputLayout.setHelperText(message);
+        }
+        String text = preference.getText();
+        editText.setText(text);
+        editText.setSelection(text == null ? 0 : text.length());
+        androidx.appcompat.app.AlertDialog dialog = new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(getDialogTitle(preference))
+                .setView(content)
+                .setPositiveButton(android.R.string.ok, (d, which) -> {
+                    String value = editText.getText() == null ? "" : editText.getText().toString();
+                    if (preference.callChangeListener(value)) {
+                        preference.setText(value);
+                    }
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .create();
+        // Show the keyboard with the dialog
+        dialog.setOnShowListener(d -> {
+            editText.requestFocus();
+            androidx.core.view.WindowCompat.getInsetsController(dialog.getWindow(), editText)
+                    .show(androidx.core.view.WindowInsetsCompat.Type.ime());
+        });
+        dialog.show();
+    }
+
+    private static CharSequence getDialogTitle(androidx.preference.DialogPreference preference) {
+        return preference.getDialogTitle() != null ? preference.getDialogTitle() : preference.getTitle();
     }
 
     /**
@@ -90,6 +166,11 @@ public abstract class M3PreferenceFragment extends PreferenceFragmentCompat {
                 category++;
                 decorateIcons((PreferenceGroup) preference, category);
             } else {
+                // Show the current choice of list preferences
+                if (preference instanceof ListPreference && preference.getSummaryProvider() == null
+                        && preference.getSummary() == null) {
+                    preference.setSummaryProvider(ListPreference.SimpleSummaryProvider.getInstance());
+                }
                 Drawable icon = preference.getIcon();
                 if (icon != null) {
                     preference.setIcon(iconBadge(icon, ICON_TONES[Math.max(category, 0) % ICON_TONES.length]));

@@ -70,12 +70,22 @@ public class WelcomeMethodFragment extends WelcomeFragment {
 
     private void checkRoot(@Nullable View view) {
         notifyVpnDisabled();
-        Shell.getShell();
-        if (TRUE.equals(Shell.isAppGrantedRoot())) {
-            notifyRootEnabled();
-        } else {
-            notifyRootDisabled(true);
-        }
+        // Getting the root shell can take a while (root manager prompt): do not block the UI
+        org.adaway.util.AppExecutors executors = org.adaway.util.AppExecutors.getInstance();
+        executors.diskIO().execute(() -> {
+            Shell.getShell();
+            boolean rooted = TRUE.equals(Shell.isAppGrantedRoot());
+            executors.mainThread().execute(() -> {
+                if (!isAdded()) {
+                    return;
+                }
+                if (rooted) {
+                    notifyRootEnabled();
+                } else {
+                    notifyRootDisabled(true);
+                }
+            });
+        });
     }
 
     private void enableVpnService(@Nullable View view) {

@@ -136,8 +136,7 @@ public class HomeActivity extends AppCompatActivity {
         // The ad blocking method changed: restart with a new view model bound to the new model
         if (this.adBlockMethod != UNDEFINED && this.adBlockMethod != PreferenceHelper.getAdBlockMethod(this)) {
             finish();
-            startActivity(new Intent(this, HomeActivity.class));
-            overridePendingTransition(0, 0);
+            startActivity(new Intent(this, HomeActivity.class).addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION));
             return;
         }
         checkFirstStep();

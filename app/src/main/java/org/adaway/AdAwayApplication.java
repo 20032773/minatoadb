@@ -53,6 +53,20 @@ public class AdAwayApplication extends Application {
     public void onCreate() {
         // Delegate application creation
         super.onCreate();
+        // Debug builds: log main thread disk / network access and leaked resources
+        if ((getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0) {
+            android.os.StrictMode.setThreadPolicy(new android.os.StrictMode.ThreadPolicy.Builder()
+                    .detectDiskWrites()
+                    .detectNetwork()
+                    .penaltyLog()
+                    .build());
+            android.os.StrictMode.setVmPolicy(new android.os.StrictMode.VmPolicy.Builder()
+                    .detectLeakedClosableObjects()
+                    .detectLeakedRegistrationObjects()
+                    .detectFileUriExposure()
+                    .penaltyLog()
+                    .build());
+        }
         // Initialize logging
         ApplicationLog.init(this);
         // Create notification channels

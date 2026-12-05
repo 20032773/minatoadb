@@ -98,6 +98,11 @@ android {
     }
 }
 
+// Report deprecated API uses at compile time
+tasks.withType(JavaCompile).configureEach {
+    options.compilerArgs += ['-Xlint:deprecation']
+}
+
 // JVM unit tests cannot call android.util.Log through the Android SLF4J binding.
 // Keep that binding for the app and device tests, and replace it only at JVM runtime.
 configurations.configureEach {
@@ -123,8 +128,6 @@ dependencies {
     implementation 'androidx.lifecycle:lifecycle-viewmodel:2.11.1'
     implementation 'androidx.constraintlayout:constraintlayout:2.2.2'
     implementation 'androidx.fragment:fragment:1.9.1'
-    // Was a transitive dependency of older AndroidX releases, now declared explicitly
-    implementation 'androidx.localbroadcastmanager:localbroadcastmanager:1.1.0'
     // "fragment-ktx" is not used but was added to fix the following dependency error:
     // Duplicate class androidx.lifecycle.ViewModelLazy found in modules lifecycle-viewmodel-2.5.0-runtime (androidx.lifecycle:lifecycle-viewmodel:2.5.0) and lifecycle-viewmodel-ktx-2.3.1-runtime
     implementation 'androidx.fragment:fragment-ktx:1.9.1'

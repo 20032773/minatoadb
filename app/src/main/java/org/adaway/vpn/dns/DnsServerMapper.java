@@ -212,6 +212,9 @@ public class DnsServerMapper {
      *
      * @param connectivityManager The connectivity manager.
      */
+    // getAllNetworks() is deprecated without a direct replacement (it would need a network callback
+    // tracking every network): it still works and lists the networks to get DNS servers from
+    @SuppressWarnings("deprecation")
     private void dumpNetworkInfo(ConnectivityManager connectivityManager) {
         Network activeNetwork = connectivityManager.getActiveNetwork();
         Timber.d("Dumping network and dns configuration:");
@@ -242,6 +245,9 @@ public class DnsServerMapper {
      * @param connectivityManager The connectivity manager.
      * @return The DNS server addresses, an empty collection if no applicable DNS server found.
      */
+    // getAllNetworks() is deprecated without a direct replacement (it would need a network callback
+    // tracking every network): it still works and lists the networks to get DNS servers from
+    @SuppressWarnings("deprecation")
     private List<InetAddress> getAnyNonVpnNetworkDns(ConnectivityManager connectivityManager) {
         for (Network network : connectivityManager.getAllNetworks()) {
             if (isNotVpnNetwork(connectivityManager, network)) {
@@ -262,6 +268,9 @@ public class DnsServerMapper {
      * @param activeNetwork       The active network to filter similar transport type.
      * @return The DNS server addresses, an empty collection if no applicable DNS server found.
      */
+    // getAllNetworks() is deprecated without a direct replacement (it would need a network callback
+    // tracking every network): it still works and lists the networks to get DNS servers from
+    @SuppressWarnings("deprecation")
     private List<InetAddress> getDnsFromNonVpnNetworkWithMatchingTransportType(
             ConnectivityManager connectivityManager,
             Network activeNetwork

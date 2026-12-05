@@ -34,4 +34,5 @@
     <string name="pref_webserver_state_running_not_installed">正在執行，但未安裝憑證</string>
     <string name="pref_webserver_state_running_and_installed">正在執行且已安裝憑證</string>
     <string name="pref_webserver_icon">將空白的廣告區域替換為應用程式圖示</string>
+    <string name="pref_root_hosts_lines">共 %1$s 行（顯示前 500 行）</string>
 </resources>

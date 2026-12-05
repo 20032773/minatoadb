@@ -34,4 +34,5 @@
     <string name="pref_webserver_state_running_not_installed">Running but certificate not installed</string>
     <string name="pref_webserver_state_running_and_installed">Running and certificate installed</string>
     <string name="pref_webserver_icon">Replace blank ad space by app icon</string>
+    <string name="pref_root_hosts_lines">%1$s lines (first 500 shown)</string>
 </resources>

@@ -34,4 +34,5 @@
     <string name="pref_webserver_state_running_not_installed">正在运行，但未安装证书</string>
     <string name="pref_webserver_state_running_and_installed">运行并安装证书</string>
     <string name="pref_webserver_icon">用应用程序图标替换空白广告空间</string>
+    <string name="pref_root_hosts_lines">共 %1$s 行（显示前 500 行）</string>
 </resources>

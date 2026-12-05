@@ -54,6 +54,7 @@ public enum UpdateStore {
      * @return The application store, {@link #UNKNOWN} if store can't be defined.
      */
     @SuppressLint("PackageManagerGetSignatures")
+    @SuppressWarnings("deprecation") // GET_SIGNATURES is only used before Android 9
     public static UpdateStore getApkStore(Context context) {
         PackageManager packageManager = context.getPackageManager();
         String packageName = context.getPackageName();

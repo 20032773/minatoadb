@@ -188,7 +188,8 @@ public class UpdateModel {
             try {
                 PackageInfo packageInfo = context.getPackageManager()
                         .getPackageInfo(context.getPackageName(), 0);
-                return new VersionInfo(packageInfo.versionCode, packageInfo.versionName);
+                return new VersionInfo((int) androidx.core.content.pm.PackageInfoCompat.getLongVersionCode(packageInfo),
+                        packageInfo.versionName);
             } catch (PackageManager.NameNotFoundException e) {
                 return new VersionInfo(0, "development");
             }

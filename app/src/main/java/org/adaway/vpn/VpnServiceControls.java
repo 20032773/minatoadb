@@ -129,6 +129,9 @@ public final class VpnServiceControls {
         context.startService(intent);
     }
 
+    // getAllNetworks() is deprecated without a direct replacement (it would need a network callback
+    // tracking every network): it still works and lists the networks to get DNS servers from
+    @SuppressWarnings("deprecation")
     private static boolean checkAnyNetworkVpnCapability(Context context) {
         ConnectivityManager connectivityManager = (ConnectivityManager) context.getSystemService(CONNECTIVITY_SERVICE);
         return Arrays.stream(connectivityManager.getAllNetworks())

@@ -194,6 +194,11 @@
 - **移除已淘汰的 LocalBroadcastManager**：VPN 狀態改用程序內的 LiveData 傳遞，並移除該函式庫。
 - 編譯時預設顯示淘汰 API 警告；debug 版開啟 StrictMode 記錄主執行緒的磁碟 / 網路存取與資源洩漏。
 
+### 實機測試修正（Android 17、KernelSU + bindhosts）
+- hosts 檔案檢視器：內容很長時「關閉」按鈕被擠出畫面，改為限制內容高度。
+- 暫停 5 分鐘在 Root 模式實際要約 7 分鐘才恢復（系統排程會延後背景工作），
+  改為 App 內精準計時、背景工作作為備援，實測 5 分鐘準時恢復；恢復工作也不再取消自己。
+
 ## 8. 授權
 
 - 本分支與官方相同，以 GPL-3.0 授權；修改內容依 GPL-3.0 第 5(a) 條標示於本文件與提交紀錄。
@@ -227,8 +232,10 @@
   - 內建清單（新安裝與舊安裝）、AdAway 官方清單修復、HaGeZi 大清單匯入。
   - 暫停 5 分鐘與立即恢復、DNS 記錄搜尋與分享、快速設定圖塊、App 內更新讀取 GitHub Release。
   - 新介面：淺色 / 深色、Material You 開與關、導覽抽屜、設定頁、支持頁、更新頁、首次設定流程。
-- Android 17 實機（KernelSU + bindhosts）：root 模式寫入模組 hosts、網頁伺服器 HTTP/HTTPS、tcpdump DNS 記錄、
-  更新後自動換新版程式（第一版 a17-2026.12.05 時測試；之後的版本尚未在實機測試）。
+- Android 17 實機（OnePlus、KernelSU / SukiSU + bindhosts）：
+  - 第一版：root 模式寫入模組 hosts、網頁伺服器 HTTP/HTTPS、tcpdump DNS 記錄。
+  - a17.5：更新後自動換新版網頁伺服器、45 萬行 hosts（HaGeZi Normal）阻擋正常、hosts 檔案檢視器、
+    Root 模式暫停（立即還原預設 hosts）、立即恢復（約 1 秒）與 5 分鐘自動恢復、Material You 首頁。
 
 ## 自行編譯
 

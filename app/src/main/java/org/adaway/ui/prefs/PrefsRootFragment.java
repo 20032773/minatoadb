@@ -161,12 +161,18 @@ public class PrefsRootFragment extends M3PreferenceFragment implements SharedPre
                 textView.setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_BodySmall);
                 int padding = (int) (24 * getResources().getDisplayMetrics().density);
                 textView.setPadding(padding, padding / 3, padding, 0);
+                // Limit the content height so the dialog buttons stay visible
                 android.widget.ScrollView scrollView = new android.widget.ScrollView(context);
                 scrollView.addView(textView);
+                scrollView.setLayoutParams(new android.view.ViewGroup.LayoutParams(
+                        android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                        (int) (getResources().getDisplayMetrics().heightPixels * 0.5F)));
+                android.widget.FrameLayout container = new android.widget.FrameLayout(context);
+                container.addView(scrollView);
                 new MaterialAlertDialogBuilder(context)
                         .setTitle(ANDROID_SYSTEM_ETC_HOSTS)
                         .setMessage(getString(R.string.pref_root_hosts_lines, count))
-                        .setView(scrollView)
+                        .setView(container)
                         .setPositiveButton(R.string.button_close, null)
                         .show();
             });

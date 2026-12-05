@@ -49,6 +49,17 @@ public abstract class AdBlockModel {
      */
     private final MutableLiveData<Long> pausedUntilData;
     private volatile long pausedUntil;
+    /**
+     * Resumes on time while the process is alive (the scheduled job may run minutes late).
+     */
+    private final android.os.Handler resumeHandler = new android.os.Handler(android.os.Looper.getMainLooper());
+    private final Runnable resumeTask = () -> org.adaway.util.AppExecutors.getInstance().diskIO().execute(() -> {
+        try {
+            resume();
+        } catch (HostErrorException e) {
+            Timber.w(e, "Failed to resume ad blocking.");
+        }
+    });
 
     /**
      * Constructor.
@@ -96,10 +107,13 @@ public abstract class AdBlockModel {
      *
      * @throws HostErrorException If the ad blocking could not be paused.
      */
-    public void pause() throws HostErrorException {
+    public synchronized void pause() throws HostErrorException {
         long until = System.currentTimeMillis() + PAUSE_DURATION_MS;
         boolean alreadyPaused = isPaused();
         setPausedUntil(until);
+        // Precise in-process timer, with a background job as fallback if the process is killed
+        this.resumeHandler.removeCallbacks(this.resumeTask);
+        this.resumeHandler.postDelayed(this.resumeTask, PAUSE_DURATION_MS);
         PauseResumeWorker.schedule(this.context, PAUSE_DURATION_MS);
         if (!alreadyPaused) {
             onPause();
@@ -111,12 +125,28 @@ public abstract class AdBlockModel {
      *
      * @throws HostErrorException If the ad blocking could not be resumed.
      */
-    public void resume() throws HostErrorException {
+    public synchronized void resume() throws HostErrorException {
+        resume(true);
+    }
+
+    /**
+     * Resume the ad blocking from the scheduled job, without cancelling the running job itself.
+     *
+     * @throws HostErrorException If the ad blocking could not be resumed.
+     */
+    synchronized void resumeFromJob() throws HostErrorException {
+        resume(false);
+    }
+
+    private void resume(boolean cancelJob) throws HostErrorException {
         if (this.pausedUntil == 0) {
             return;
         }
         setPausedUntil(0);
-        PauseResumeWorker.cancel(this.context);
+        this.resumeHandler.removeCallbacks(this.resumeTask);
+        if (cancelJob) {
+            PauseResumeWorker.cancel(this.context);
+        }
         onResume();
     }
 

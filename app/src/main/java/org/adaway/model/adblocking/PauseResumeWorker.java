@@ -53,7 +53,7 @@ public class PauseResumeWorker extends Worker {
     public Result doWork() {
         AdBlockModel model = ((AdAwayApplication) getApplicationContext()).getAdBlockModel();
         try {
-            model.resume();
+            model.resumeFromJob();
             return Result.success();
         } catch (HostErrorException e) {
             Timber.w(e, "Failed to resume ad blocking.");

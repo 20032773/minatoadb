@@ -65,21 +65,73 @@ public class HelpFragmentHtml extends Fragment {
 
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
-        Spanned spanned = new SpannableString("");
+        View view = inflater.inflate(R.layout.help_fragment, container, false);
+        String html = "";
         if (getArguments() != null) {
-            int htmlFile = getArguments().getInt(ARG_HTML_FILE);
             try {
-                spanned = Html.fromHtml(readHtmlRawFile(htmlFile), FROM_HTML_MODE_LEGACY);
+                html = readHtmlRawFile(getArguments().getInt(ARG_HTML_FILE));
             } catch (IOException e) {
                 Timber.w("Failed to read help file.");
             }
         }
-
-        View view = inflater.inflate(R.layout.help_fragment, container, false);
-        TextView helpTextView = view.findViewById(R.id.helpTextView);
-        helpTextView.setText(spanned);
-        helpTextView.setMovementMethod(LinkMovementMethod.getInstance());
+        // The page is an introduction followed by <h2> topics, each shown in its own card
+        String[] parts = html.split("<h2>");
+        TextView introTextView = view.findViewById(R.id.helpTextView);
+        introTextView.setText(toSpanned(parts[0]));
+        introTextView.setMovementMethod(LinkMovementMethod.getInstance());
+        android.widget.LinearLayout sections = view.findViewById(R.id.helpSections);
+        for (int i = 1; i < parts.length; i++) {
+            int titleEnd = parts[i].indexOf("</h2>");
+            if (titleEnd == -1) {
+                continue;
+            }
+            String title = Html.fromHtml(parts[i].substring(0, titleEnd), FROM_HTML_MODE_LEGACY).toString();
+            String body = parts[i].substring(titleEnd + "</h2>".length());
+            View section = inflater.inflate(R.layout.help_section, sections, false);
+            TextView titleTextView = section.findViewById(R.id.sectionTitle);
+            TextView bodyTextView = section.findViewById(R.id.sectionBody);
+            View chevron = section.findViewById(R.id.sectionChevron);
+            titleTextView.setText(title);
+            bodyTextView.setText(toSpanned(body));
+            bodyTextView.setMovementMethod(LinkMovementMethod.getInstance());
+            section.findViewById(R.id.sectionHeader).setOnClickListener(v -> {
+                boolean expand = bodyTextView.getVisibility() != View.VISIBLE;
+                bodyTextView.setVisibility(expand ? View.VISIBLE : View.GONE);
+                chevron.animate().rotation(expand ? 180F : 0F).setDuration(200).start();
+            });
+            sections.addView(section);
+        }
         return view;
+    }
+
+    /**
+     * Convert help HTML to styled text, numbering the ordered list items (not supported by
+     * {@link Html}) and removing the trailing blank lines.
+     */
+    private static Spanned toSpanned(String html) {
+        StringBuilder numbered = new StringBuilder();
+        java.util.regex.Matcher list = java.util.regex.Pattern.compile("(?s)<ol>(.*?)</ol>").matcher(html);
+        int last = 0;
+        while (list.find()) {
+            numbered.append(html, last, list.start());
+            java.util.regex.Matcher item = java.util.regex.Pattern.compile("(?s)<li>(.*?)</li>").matcher(list.group(1));
+            int number = 1;
+            while (item.find()) {
+                numbered.append("<p>").append(number++).append(". ").append(item.group(1)).append("</p>");
+            }
+            last = list.end();
+        }
+        numbered.append(html.substring(last));
+        // Bullets with some space after the dot
+        String bulleted = numbered.toString()
+                .replaceAll("(?s)<li>(.*?)</li>", "<p>•&nbsp;&nbsp;$1</p>")
+                .replaceAll("</?ul>", "");
+        Spanned spanned = Html.fromHtml(bulleted, Html.FROM_HTML_MODE_COMPACT);
+        int end = spanned.length();
+        while (end > 0 && Character.isWhitespace(spanned.charAt(end - 1))) {
+            end--;
+        }
+        return (Spanned) spanned.subSequence(0, end);
     }
 
     private String readHtmlRawFile(@RawRes int resourceId) throws IOException {
@@ -88,7 +140,7 @@ public class HelpFragmentHtml extends Fragment {
             StringBuilder content = new StringBuilder();
             String line;
             while ((line = reader.readLine()) != null) {
-                content.append(line);
+                content.append(line).append('\n');
             }
             return content.toString();
         }

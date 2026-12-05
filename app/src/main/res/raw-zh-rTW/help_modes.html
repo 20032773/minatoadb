@@ -1,0 +1,39 @@
+<p>兩種阻擋方式的設定方法。</p>
+
+<h2>Root 模式：需要什麼</h2>
+<ul>
+<li>已用 <b>Magisk</b>、<b>KernelSU</b>（或 SukiSU）或 <b>APatch</b> root 的裝置。</li>
+<li>在 root 管理器裡允許 AdAway A17 的 root 權限。</li>
+<li>無系統的 hosts 檔：Magisk 的 <b>Systemless hosts</b>，或 KernelSU / APatch 用的 <b>bindhosts</b> 等模組。</li>
+</ul>
+
+<h2>Root 模式：設定步驟</h2>
+<ol>
+<li>開啟 systemless hosts 選項或模組，重新開機。</li>
+<li>在 AdAway A17 選擇<b>設定 → 阻擋方式 → Root</b>，並允許 root 權限。</li>
+<li>回到首頁開啟廣告阻擋。</li>
+</ol>
+<p>想確認是否生效，可以打開<b>設定 → 基於 Root 的廣告阻擋器 → 開啟 hosts 檔案</b>，裡面應該列出數千個被阻擋的網域。</p>
+
+<h2>Root 模式：網頁伺服器與 DNS 記錄</h2>
+<p>選用的<b>網頁伺服器</b>會用空白頁回應被阻擋網域的請求，避免某些 App 一直等廣告而卡住。在同一頁可以安裝它的 HTTPS 憑證，避免憑證警告。</p>
+<p>Root 模式的 <b>DNS 請求</b>記錄使用內建的 tcpdump，只會記錄真的送到網路上的查詢：已經被 hosts 檔阻擋的網域不會出現。</p>
+
+<h2>VPN 模式：設定步驟</h2>
+<ol>
+<li>選擇<b>設定 → 阻擋方式 → VPN</b>，並同意 VPN 連線要求。</li>
+<li>回到首頁開啟廣告阻擋。</li>
+<li>把<b>私人 DNS</b> 設為關閉或自動（設定 → 網路和網際網路）。</li>
+</ol>
+
+<h2>VPN 模式：選項</h2>
+<ul>
+<li><b>開機時啟用</b>：重新開機後自動啟動 VPN。</li>
+<li><b>排除的應用程式</b>：不使用這個 VPN 的 App（例如需要自己 VPN 的 App，或會出問題的遊戲）。</li>
+<li><b>上游 DNS</b>：網路提供的 DNS、自訂 DNS 伺服器或 DNS over HTTPS。</li>
+<li><b>啟用 IPv6 支援</b>：只有純 IPv6 網路才需要。</li>
+<li><b>永久連線的 VPN</b>（Android 設定）：讓 AdAway A17 持續執行，被停止時自動重新啟動。</li>
+</ul>
+
+<h2>切換阻擋方式</h2>
+<p>在<b>設定 → 阻擋方式</b>選擇。如果廣告阻擋是開著的，AdAway A17 會先關閉原本的方式（還原預設 hosts 檔，或停止 VPN），再用新方式開啟。你的清單和 Hosts 來源都會保留。</p>

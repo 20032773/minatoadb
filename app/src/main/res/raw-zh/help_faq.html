@@ -1,32 +1,49 @@
-<!-- Maintain structure with headings with h2 tags and content with p tags.
-This makes it easy to translate the values with transifex!
-And don't add newlines before or after p tags because of transifex -->
-<!DOCTYPE html>
-<html>
-<head><title>常问问题</title></head>
-<body>
-<h2>广告收入</h2>
-<p>通常有一种误解认为，如果用户从来不点击广告，那么屏蔽广告并不会给网站或开发人员带来财务上的损失。然而，事实是，仅展示广告也可以使开发人员获得收入。是否屏蔽广告取决于你。就我个人来说，我很讨厌那些展示广告的应用，所以，如果没有广告屏蔽器的话，我是不会安装那些应用的。</p>
+<p>AdAway A17 最常见问题的解答，每一段是一个主题。</p>
 
-<h2>AdAway 是如何运作的？</h2>
-<p>AdAway使用<a href="http://en.wikipedia.org/wiki/Hosts_file">hosts文件</a>阻止提供广告的主机名。 hosts文件是在<code>/system/etc/hosts</code>中找到的文件，该文件将主机名映射到IP地址。 这是一种将主机名定义为IP 地址对的传统方法，而无需依赖域名系统（DNS）。 所有不需要的主机名都将重定向到<code>127.0.0.1</code>，这意味着它们将指向您自己的设备。<br>
-如果hosts文件不可写，则后备解决方案是使用内置的VPN服务。 它将过滤与不需要的主机名的连接，并允许其他主机名通过。</p>
+<h2>AdAway A17 是什么？</h2>
+<p>AdAway A17 是开源广告拦截程序 <b>AdAway</b> 的非官方个人修改版，适配 Android 13 到 17，并加入 Material You 界面、DNS over HTTPS、暂停 5 分钟、更多内置列表与多项修正。它与官方 AdAway 项目无关。</p>
+<p>修改了什么、为什么：<a href="https://github.com/20032773/adaway-a17/blob/master/CHANGES-A17.zh-TW.md">修改说明</a>。下载：<a href="https://github.com/20032773/adaway-a17/releases">Releases</a>。</p>
 
-<h2>为什么我需要重启 Android 以使更改生效？</h2>
-<p>Android 上的 Java 运行时会维护一份内部 DNS 缓存。新增的 hosts 文件内容将会立即生效（可在命令行中使用 ping 验证），但若要使对已有 hosts 条目的修改生效，需要重启 Android 系统以重建 Java 的 DNS 缓存。</p>
+<h2>它是怎么拦截广告的？</h2>
+<p>应用和网站的广告来自固定的广告与跟踪服务器。AdAway 有一份这些服务器名称的列表，让设备查不到它们的地址，广告就不会加载。它不会查看或修改你连接的内容。</p>
+<ul>
+<li><b>Root 模式</b>：把列表写入系统的 <i>hosts</i> 文件。</li>
+<li><b>VPN 模式</b>：在设备上建立一个只处理 DNS 查询（地址查询）的本地 VPN，你的网络流量不会经过任何远程服务器。</li>
+</ul>
 
-<h2>如何在 AdAway 里使用 Web 服务器？</h2>
-<p><strong>即使不使用 Web 服务器功能，AdAway 也能正常工作！</strong>
-<br><br>你可以在 AdAway 的设置里启用一个本地的 Web 服务器以响应对本地 IP 地址<code>127.0.0.1</code>的请求。对于那些 IP 地址被重定向到<code>127.0.0.1</code>的广告服务器，这意味着 AdAway 的 Web 服务器会代广告服务器响应对它们的请求。
-<br>当不能访问广告服务器的时候，一些应用会拒绝正常运行。借助这个功能，广告服务器就又可以被这些应用“访问”了——但它们没有访问到真正的广告服务器，依旧没法获取到广告图片之类的东西，而是只能收到一个空白页面。</p>
+<h2>用 Root 还是 VPN 模式？</h2>
+<ul>
+<li><b>Root 模式</b>：需要已 root 的设备（Magisk、KernelSU 或 APatch）。后台几乎不耗电，也不占用 VPN，可以同时使用其他 VPN 应用。</li>
+<li><b>VPN 模式</b>：任何设备都能用。Android 同一时间只能有一个 VPN，所以不能和其他 VPN 应用一起使用。</li>
+</ul>
+<p>随时可以在<b>设置 → 拦截方式</b>切换。</p>
 
-<h2>如何屏蔽或取消屏蔽特定的主机名？</h2>
-<p>从<cite>主屏幕</cite>将要阻止的主机名添加到<cite>阻止</cite>列表。 此外，可以将要排除在阻止之外的主机名添加到<cite>允许</cite>中，而要重定向到特定IP地址的主机名则属于<cite>重定向</cite>。</p>
+<h2>应该用哪些列表？</h2>
+<p>默认的列表（AdAway、StevenBlack、Peter Lowe）是安全的起点。想拦截得更多，可以在 <b>hosts 来源</b>开启<b>其中一个</b> HaGeZi 列表：</p>
+<ul>
+<li><b>HaGeZi Multi Normal</b>：全方位，很少误拦（推荐）。</li>
+<li><b>HaGeZi Multi Pro</b>：更严格。Normal 已包含在 Pro 中，两个不要同时开。</li>
+<li><b>EasyPrivacy</b>：跟踪器。<b>EasyList China</b>：中文网站的广告。</li>
+</ul>
+<p>列表越大，更新越久；Root 模式下 hosts 文件也会越大。你也可以自行添加 hosts、纯域名或 AdBlock（<i>||example.com^</i>）格式的列表。</p>
 
-<h2>可以从哪里找到更多 hosts 源？</h2>
-<p>查看 <a href="https://github.com/AdAway/AdAway/wiki/HostsSources">AdAway 的额外 hosts 源</a></p>
+<h2>怎么屏蔽或放行某个网站？</h2>
+<p>打开 <b>DNS 请求</b>并开始记录，然后使用出现广告或无法加载的应用。每个查询过的域名都可以一键屏蔽、允许或重定向。也可以在<b>用户列表</b>手动添加域名。</p>
 
-<h2>帮助翻译 / 反馈 bug</h2>
-<p>请访问 <a href="https://adaway.org">https://adaway.org</a>.</p>
-</body>
-</html>
+<h2>暂停 5 分钟</h2>
+<p>如果某个网站或应用需要被拦截的服务器（例如购物或优惠链接），在首页或 VPN 通知中点<b>暂停 5 分钟</b>。倒计时结束会自动恢复，也可以点<b>立即恢复</b>。</p>
+
+<h2>上游 DNS 与 DNS over HTTPS（VPN 模式）</h2>
+<p>在<b>设置 → 基于 VPN 的广告拦截器 → 上游 DNS</b> 可以选择由谁回答没有被拦截的查询：网络提供的 DNS（默认）、自定义 DNS 服务器，或加密的 DNS over HTTPS 服务器（例如 Cloudflare）。</p>
+
+<h2>语言</h2>
+<p>在<b>设置 → 语言</b>选择应用的语言。Android 13 及以上与系统的<b>设置 → 应用 → AdAway A17 → 语言</b>是同一个设置。</p>
+
+<h2>应用更新</h2>
+<p>应用会到这个分支的 Releases 检查新版本。只要是同一个构建来源的版本，都能直接覆盖安装并保留设置。官方 AdAway 的签名不同，需要先卸载才能改装官方版。</p>
+
+<h2>隐私</h2>
+<p>AdAway A17 不发送任何分析数据或崩溃报告，只会连接你开启的列表服务器、GitHub（检查应用更新）以及你选择的 DNS 服务器。</p>
+
+<h2>拦截广告会伤害开发者吗？</h2>
+<p>很多网站和应用只要显示广告就有收入，不一定要被点击。是否拦截是你的选择；如果你喜欢某个免费的应用或网站，可以考虑用其他方式支持开发者。</p>

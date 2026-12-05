@@ -1,32 +1,49 @@
-<!-- Maintain structure with headings with h2 tags and content with p tags.
-This makes it easy to translate the values with transifex!
-And don't add newlines before or after p tags because of transifex -->
-<!DOCTYPE html>
-<html>
-<head><title>FAQ</title></head>
-<body>
-<h2>Income by advertisements</h2>
-<p>There is an oft-stated misconception that if a user never clicks on ads, then blocking them won't hurt a site or application financially. This is wrong, developers also earn money by just displaying ads. It is up to you whether you block ads or not. Personally I would not use applications that display ads because I find them very annoying, so without an ad blocker I would not install these applications.</p>
+<p>Answers to the most common questions about AdAway A17. Each section below is a separate topic.</p>
 
-<h2>How does AdAway work?</h2>
-<p>AdAway uses the <a href="http://en.wikipedia.org/wiki/Hosts_file">hosts file</a> to block hostnames, that serve advertisements. The hosts file is a file found in <code>/system/etc/hosts</code> that maps hostnames to IP addresses. It is a traditional way to define hostname to IP address pairs without relying on the Domain Name System (DNS). All unwanted hostnames are redirected to <code>127.0.0.1</code> which means they will point to your own device.<br/>
-If the hosts file is not writable, a fallback solution is to use the builtin VPN service. It will filter connections to unwanted hostnames and let others go through.</p>
+<h2>What is AdAway A17?</h2>
+<p>AdAway A17 is an unofficial personal build of the open source ad blocker <b>AdAway</b>, updated for Android 13 to 17. It adds a Material You interface, DNS over HTTPS, a 5 minute pause, more built-in block lists and many fixes. It is not affiliated with the official AdAway project.</p>
+<p>What changed and why: <a href="https://github.com/20032773/adaway-a17/blob/master/CHANGES-A17.zh-TW.md">change notes</a>. Downloads: <a href="https://github.com/20032773/adaway-a17/releases">Releases</a>.</p>
 
-<h2>Why do I have to restart Android for changes to take effect?</h2>
-<p>Java on Android maintains its own internal DNS cache. The operating system will reflect the new hosts file immediately (verify that with ping on the command line) but you'll need to restart Android to rebuild the DNS cache of Java.</p>
+<h2>How does it block ads?</h2>
+<p>Apps and websites load ads from known ad and tracking servers. AdAway keeps a list of these server names and stops your device from finding their address, so the ads never load. It does not inspect or change the content of your connections.</p>
+<ul>
+<li><b>Root mode</b> writes the list into the system <i>hosts</i> file.</li>
+<li><b>VPN mode</b> creates a local VPN on the device that only answers DNS requests (the address lookups). Your traffic does not go through any remote server.</li>
+</ul>
 
-<h2>How to use the webserver in AdAway?</h2>
-<p><strong>AdAway will also work without using the webserver!</strong>
-<br/><br/>You can enable a local webserver in preferences of AdAway to answer requests to the local IP address <code>127.0.0.1</code>. This means requests from applications to ad servers which are redirected to <code>127.0.0.1</code> are answered by AdAway's webserver.
-<br/>Some applications refuse to work, when ad servers are not reachable. With this method they will be reachable again, replying with a blank page and no ad images.</p>
+<h2>Root or VPN mode?</h2>
+<ul>
+<li><b>Root mode</b>: needs a rooted device (Magisk, KernelSU or APatch). Uses no battery in the background and leaves the VPN slot free for another VPN app.</li>
+<li><b>VPN mode</b>: works on any device. Android only allows one VPN at a time, so it cannot be used together with another VPN app.</li>
+</ul>
+<p>You can switch at any time in <b>Preferences → Ad blocking method</b>.</p>
 
-<h2>How can I block/unblock specific hostnames?</h2>
-<p>Add the hostnames you want to block to the <cite>Blocked</cite> list from the<cite>homescreen</cite>. Additionally, hostnames you want to exclude from blocking can be added to the <cite>Allowed</cite> and hostnames you want to redirect to a specific IP address belong to the <cite>Redirected</cite>.</p>
+<h2>Which block lists should I use?</h2>
+<p>The default lists (AdAway, StevenBlack, Peter Lowe) are a safe start. For stronger blocking, enable <b>one</b> of the HaGeZi lists in <b>Hosts sources</b>:</p>
+<ul>
+<li><b>HaGeZi Multi Normal</b>: all-round, rarely breaks anything (recommended).</li>
+<li><b>HaGeZi Multi Pro</b>: stricter. Normal is included in Pro, so do not enable both.</li>
+<li><b>EasyPrivacy</b>: trackers. <b>EasyList China</b>: ads on Chinese language websites.</li>
+</ul>
+<p>Bigger lists take longer to update and, in root mode, make the hosts file larger. You can also add any list in hosts, domain or AdBlock (<i>||example.com^</i>) format.</p>
 
-<h2>Where can I find more hosts sources?</h2>
-<p>See <a href="https://github.com/AdAway/AdAway/wiki/HostsSources">List of additional hosts sources for AdAway</a>.</p>
+<h2>How do I block or allow a specific site?</h2>
+<p>Open <b>DNS requests</b>, press record, then use the app that shows ads or fails to load. Each requested domain can be blocked, allowed or redirected with one tap. Domains can also be added manually in <b>Your lists</b>.</p>
 
-<h2>Help translating/report bugs</h2>
-<p>Please go to <a href="https://adaway.org">https://adaway.org</a>.</p>
-</body>
-</html>
+<h2>Pause for 5 minutes</h2>
+<p>If a site or app needs a blocked server (for example a shopping or coupon link), press <b>Pause 5 min</b> on the home screen or in the VPN notification. Blocking resumes automatically when the countdown ends, or press <b>Resume now</b>.</p>
+
+<h2>Upstream DNS and DNS over HTTPS (VPN mode)</h2>
+<p>In <b>Preferences → VPN based ad blocker → Upstream DNS</b> you can choose who answers the allowed requests: the network DNS (default), your own DNS servers, or an encrypted DNS over HTTPS server such as Cloudflare.</p>
+
+<h2>Language</h2>
+<p>Choose the app language in <b>Preferences → Language</b>. On Android 13 and newer it is the same setting as <b>Settings → Apps → AdAway A17 → Language</b>.</p>
+
+<h2>App updates</h2>
+<p>The app checks the Releases of this fork for new versions. Updates install over the current version as long as they come from the same build, so your settings are kept. The official AdAway app is signed differently and cannot be installed over this build without uninstalling it first.</p>
+
+<h2>Privacy</h2>
+<p>AdAway A17 sends no analytics or crash reports. It only connects to the block list servers you enable, to GitHub to check for app updates, and to the DNS servers you choose.</p>
+
+<h2>Do ad blockers hurt developers?</h2>
+<p>Many websites and apps earn money just by displaying ads, not only when ads are clicked. Blocking ads is your choice. If you like a free app or site, consider supporting its developers in another way.</p>

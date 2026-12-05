@@ -169,6 +169,16 @@
   androidx.core 1.19.1、activity 1.13.0、lifecycle 2.11.1、graphics-shapes 1.1.0、annotation 1.11.0；
   移除不再使用的 cardview。其餘相依均已是最新穩定版（slf4j 維持 1.7.36，因 Android 綁定只支援 1.7）。
 
+### 第六輪：說明與提示重寫
+- 「顯示說明與提示」全部重寫為 Android 13–17 的內容（英文、繁體中文、簡體中文）：
+  - **常見問題**：運作原理、Root 與 VPN 的差別、清單選擇、封鎖 / 放行網站、暫停、上游 DNS、語言、App 更新、隱私。
+  - **疑難排解**：私人 DNS、Chrome / Edge / Firefox 的安全 DNS、DNS 快取、擋不掉的廣告、App 壞掉時的處理、VPN 被停止、
+    Root 模式無法寫入 hosts（Magisk / KernelSU / APatch / bindhosts）、更新與清單問題。
+  - **Root 與 VPN**（取代早已不適用的 HTC「S-ON/S-OFF」頁）：兩種模式的需求、設定步驟與選項。
+- 每個主題改為可展開的 M3 卡片，步驟會自動編號。
+- 其他語言原本的說明內容已過時（Android 4.4、Chrome 精簡模式、手動改 hosts 路徑等），已移除並改顯示新的英文說明。
+- 修正說明頁的分頁重複使用同一個 Fragment 實例，畫面重建時可能閃退的問題。
+
 ## 8. 授權
 
 - 本分支與官方相同，以 GPL-3.0 授權；修改內容依 GPL-3.0 第 5(a) 條標示於本文件與提交紀錄。

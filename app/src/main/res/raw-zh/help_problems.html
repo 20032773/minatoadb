@@ -1,36 +1,50 @@
-<!-- Maintain structure with headings with h2 tags and content with p tags.
-This makes it easy to translate the values with transifex!
-And don't add newlines before or after p tags because of transifex -->
-<!DOCTYPE html>
-<html>
-<head><title>常见问题</title></head>
-<body>
-<h2>在 Android 9 及以上版本 hosts 文件复制失败</h2>
-<p>Latest versions of Android use read-only <code>/system</code> partition.<br>
-If you are using Magisk as root solution, ensure you enable the systemless hosts module then reboot.</p>
+<p>常见问题的解决方法，以当前的 Android 版本为主。</p>
 
-<h2>分区空间不足</h2>
-<p>尝试把设置中的目标 hosts 文件修改为 <code>/data/data/hosts</code>（或 <code>/data/hosts</code>）并再次应用  AdAway。</p>
+<h2>完全拦截不到广告（VPN 模式）</h2>
+<p>检查<b>设置 → 网络和互联网 → 私人 DNS</b>。设为指定的提供商主机名时，Android 会把所有 DNS 查询直接发给该提供商，VPN 完全看不到。请改为<b>关闭</b>或<b>自动</b>。出现这种情况时，AdAway A17 会在首页弹出警告。</p>
 
-<h2>Chrome 浏览网页还是有广告</h2>
-<p>保证你已经从 Chrome 的设置中禁用了<cite>轻量模式</cite>（以前叫做<cite>节省数据</cite>）。启用此功能后，Chrome 会使用私人 DNS 绕过 AdAway。</p>
+<h2>Chrome、Edge 或 Firefox 仍有广告</h2>
+<p>浏览器可能使用自己的加密 DNS，绕过 AdAway：</p>
+<ul>
+<li><b>Chrome / Edge</b>：设置 → 隐私和安全 → <b>使用安全 DNS</b> → 关闭。</li>
+<li><b>Firefox</b>：设置 → 隐私与安全 → <b>DNS over HTTPS</b> → 关闭。</li>
+</ul>
+<p>改好后完全关闭浏览器再重新打开。</p>
 
-<h2>它不会阻止应用 XYZ 中的广告！</h2>
-<p>Some hostnames may be missing in the provided hosts files from the <cite>Hosts Sources</cite> or the application has bundled the images to provide ads without accessing the internet.<br><br>
-You can log DNS requests (Menu-&gt;Log DNS Requests) from AdAway to find out which additional hostnames have to be blocked.
-<br><br>Add the suspicious hostnames to your own Blacklist by long pressing the entries in the Log and report these hostnames when you have verified them in the Forum <a href="http://forum.hosts-file.net/viewforum.php?f=9">Hosts Inbox</a> of <a href="http://hosts-file.net">hosts-file.net</a>.</p>
+<h2>修改后没有马上生效</h2>
+<p>Android、浏览器和应用会暂时记住 DNS 查询结果。修改列表后，关闭并重新打开应用或浏览器；仍然不行的话，开关一次飞行模式。现在已不需要重启。</p>
 
-<h2>广告被缓存了</h2>
-<p>有时，在下载广告后，应用程序还会将其缓存，这会导致某些应用程序中存在剩余广告。您可以尝试在Android 的应用程序列表中删除这些应用程序的缓存，以规避此问题。</p>
+<h2>有些广告拦截不了</h2>
+<p>AdAway 按服务器名称拦截。与内容来自同一服务器的广告（例如 YouTube 视频广告、部分社交应用内的广告）用这种方式拦截不了，否则应用本身也会无法使用。预先下载广告的应用，也可能继续显示缓存中的广告，清除该应用的缓存即可。</p>
 
-<h2>应用程序 XYZ 无法使用！</h2>
-<p>某些应用程序需要与被 AdAway 阻止的主机名通信，或者在无法访问应提供广告的主机名时拒绝工作。请参阅 <a href="https://github.com/AdAway/AdAway/wiki/ProblematicApps">https://github.com/AdAway/AdAway/wiki/ProblematicApps</a>以获取存在问题的已知应用程序列表。当然，您也可以找出那些主机名并将它们添加到<cite>您的列表</cite>下的<cite>白名单</cite>，并将它们报告给 <a href="https://github.com/AdAway/AdAway/issues">AdAway 的错误跟踪器</a>。</p>
+<h2>某个应用或网站不能用了</h2>
+<ol>
+<li>点<b>暂停 5 分钟</b>。如果暂停期间恢复正常，说明它需要某个被拦截的域名。</li>
+<li>打开 <b>DNS 请求</b>，一边记录一边使用该应用，找出被拦截的域名。</li>
+<li>到<b>用户列表 → 允许</b>添加需要的域名，或在 <b>hosts 来源</b>关闭拦截它的列表。</li>
+</ol>
+<p>有些应用连不上自己的广告服务器就拒绝运行。Root 模式下可以开启<b>本地网络服务器</b>（设置 → 基于 root 的广告拦截器），用空白响应回答这些请求。</p>
 
-<h2>不适用于 Android 4.4+</h2>
-<p>尝试将首选项中的目标 hosts 文件从 <code>/data/data/hosts</code> 更改为 <code>/data/hosts</code> 或 <code>/system/etc/hosts</code>后，并再次应用 AdAway。</p>
+<h2>VPN 自己停止</h2>
+<ul>
+<li>在 设置 → 应用 → AdAway A17 → 电池，把电池用量设为<b>无限制</b>。</li>
+<li>可能被其他 VPN 应用取代了：Android 同一时间只能有一个 VPN。</li>
+<li>想要最稳定，可以在 设置 → 网络和互联网 → VPN 为 AdAway A17 开启<b>始终开启的 VPN</b>。</li>
+</ul>
 
-<h2>Web 浏览器中的后退按钮无法工作</h2>
-<p>可以通过在 AdAway 的设置中启用本地 Web 服务器来解决。</p>
+<h2>Root 模式无法写入 hosts 文件</h2>
+<p>从 Android 10 开始系统分区是只读的，Root 模式需要“无系统（systemless）”的 hosts 文件：</p>
+<ul>
+<li><b>Magisk</b>：设置 → <b>Systemless hosts</b>，然后重启。</li>
+<li><b>KernelSU / SukiSU / APatch</b>：安装 <b>bindhosts</b> 等 systemless hosts 模块，然后重启。</li>
+</ul>
+<p>AdAway A17 会在全局挂载命名空间写入 hosts 文件，所以也能配合会对应用隐藏文件的模块设置（例如 KernelSU 的 umount 模式）。</p>
 
-</body>
-</html>
+<h2>更新列表很慢</h2>
+<p>大型列表有几十万个域名。只开需要的列表即可：一个 HaGeZi 列表就涵盖了其他大部分列表。更新会在后台继续，自动更新也可以在 设置 → 自动更新 设为仅在 Wi-Fi 下进行。</p>
+
+<h2>没有收到应用更新</h2>
+<p>从菜单使用<b>检查应用更新</b>。6.1.4-a17.2 以前的版本检查的是官方服务器，请先到 <a href="https://github.com/20032773/adaway-a17/releases">Releases</a> 手动安装一次新版本。</p>
+
+<h2>仍未解决？</h2>
+<p>到<a href="https://github.com/20032773/adaway-a17">项目页面</a>查看最新版本与修改说明。</p>

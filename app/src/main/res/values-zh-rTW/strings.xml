@@ -161,9 +161,9 @@
     <string name="menu_export">匯出備份</string>
 
     <!--Help-->
-    <string name="help_tab_s_on_s_off">S-ON/S-OFF</string>
     <string name="help_tab_faq">常見問題</string>
-    <string name="help_tab_problems">問題</string>
+    <string name="help_tab_problems">疑難排解</string>
+    <string name="help_tab_modes">Root 與 VPN</string>
 
     <!--Adware-->
     <string name="adware_header">廣告軟體</string>

@@ -1,0 +1,39 @@
+<p>How to set up each ad blocking method.</p>
+
+<h2>Root mode: requirements</h2>
+<ul>
+<li>A rooted device with <b>Magisk</b>, <b>KernelSU</b> (or SukiSU) or <b>APatch</b>.</li>
+<li>Root access granted to AdAway A17 in your root manager.</li>
+<li>A systemless hosts file: Magisk <b>Systemless hosts</b>, or a module such as <b>bindhosts</b> for KernelSU and APatch.</li>
+</ul>
+
+<h2>Root mode: setup</h2>
+<ol>
+<li>Enable the systemless hosts option or module and reboot.</li>
+<li>In AdAway A17, choose <b>Preferences → Ad blocking method → Root</b> and allow root access.</li>
+<li>Turn ad blocking on from the home screen.</li>
+</ol>
+<p>To check it works, open <b>Preferences → Root based ad blocker → Open hosts file</b>: it should list thousands of blocked domains.</p>
+
+<h2>Root mode: web server and DNS log</h2>
+<p>The optional <b>web server</b> answers requests to blocked domains with an empty page, so apps that wait for their ads do not hang. Its HTTPS certificate can be installed from the same screen to avoid certificate warnings.</p>
+<p>The <b>DNS requests</b> log uses the bundled tcpdump in root mode. Only requests that reach the network are logged: domains already blocked by the hosts file do not appear.</p>
+
+<h2>VPN mode: setup</h2>
+<ol>
+<li>Choose <b>Preferences → Ad blocking method → VPN</b> and accept the VPN connection request.</li>
+<li>Turn ad blocking on from the home screen.</li>
+<li>Set <b>Private DNS</b> to Off or Automatic (Settings → Network &amp; internet).</li>
+</ol>
+
+<h2>VPN mode: options</h2>
+<ul>
+<li><b>Enable at startup</b>: starts the VPN after a reboot.</li>
+<li><b>Excluded applications</b>: apps that must not use the VPN (for example apps that need their own VPN, or games that break).</li>
+<li><b>Upstream DNS</b>: network DNS, your own DNS servers, or DNS over HTTPS.</li>
+<li><b>Enable IPv6 support</b>: only needed on IPv6 only networks.</li>
+<li><b>Always-on VPN</b> (Android settings): keeps AdAway A17 running and restarts it if it is stopped.</li>
+</ul>
+
+<h2>Switching between modes</h2>
+<p>Choose the method in <b>Preferences → Ad blocking method</b>. If ad blocking is on, AdAway A17 turns the previous method off (restoring the default hosts file, or stopping the VPN) and turns the new one on. Your lists and hosts sources are kept.</p>

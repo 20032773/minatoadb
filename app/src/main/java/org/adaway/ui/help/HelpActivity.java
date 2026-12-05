@@ -70,17 +70,13 @@ public class HelpActivity extends AppCompatActivity {
             case 1:
                 return R.string.help_tab_problems;
             case 2:
-                return R.string.help_tab_s_on_s_off;
+                return R.string.help_tab_modes;
             default:
                 throw new IllegalStateException("Position " + position + " is not supported.");
         }
     }
 
     private static class TabsAdapter extends FragmentStateAdapter {
-        private final Fragment faqFragment = HelpFragmentHtml.newInstance(R.raw.help_faq);
-        private final Fragment problemsFragment = HelpFragmentHtml.newInstance(R.raw.help_problems);
-        private final Fragment sonSofFragment = HelpFragmentHtml.newInstance(R.raw.help_s_on_s_off);
-
         TabsAdapter(@NonNull FragmentActivity fragmentActivity) {
             super(fragmentActivity);
         }
@@ -88,13 +84,14 @@ public class HelpActivity extends AppCompatActivity {
         @NonNull
         @Override
         public Fragment createFragment(int position) {
+            // FragmentStateAdapter requires a new fragment instance for each call
             switch (position) {
                 case 0:
-                    return this.faqFragment;
+                    return HelpFragmentHtml.newInstance(R.raw.help_faq);
                 case 1:
-                    return this.problemsFragment;
+                    return HelpFragmentHtml.newInstance(R.raw.help_problems);
                 case 2:
-                    return this.sonSofFragment;
+                    return HelpFragmentHtml.newInstance(R.raw.help_modes);
                 default:
                     throw new IllegalStateException("Position " + position + " is not supported.");
             }

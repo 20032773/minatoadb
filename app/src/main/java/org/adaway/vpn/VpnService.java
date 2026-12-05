@@ -90,6 +90,10 @@ public class VpnService extends android.net.VpnService implements Handler.Callba
      * The intent action to rebuild the running VPN tunnel and apply changed settings.
      */
     static final String ACTION_RESTART = "org.adaway.vpn.action.RESTART";
+    /**
+     * The intent action to refresh the notification (e.g. when the ad blocking is paused).
+     */
+    static final String ACTION_REFRESH_NOTIFICATION = "org.adaway.vpn.action.REFRESH_NOTIFICATION";
     public static final String VPN_UPDATE_STATUS_INTENT = "org.jak_linux.dns66.VPN_UPDATE_STATUS";
     public static final String VPN_UPDATE_STATUS_EXTRA = "VPN_STATUS";
     /*
@@ -104,6 +108,10 @@ public class VpnService extends android.net.VpnService implements Handler.Callba
     private static final int VPN_STATUS_UPDATE_MESSAGE_TYPE = 0;
 
     private final MyHandler handler;
+    /**
+     * The last notified status, to refresh the notification.
+     */
+    private VpnStatus lastStatus = STARTING;
     private final NetworkTypeCallback wifiNetworkCallback;
     private final NetworkTypeCallback cellularNetworkCallback;
     private final Set<NetworkType> availableNetworkTypes;
@@ -138,6 +146,14 @@ public class VpnService extends android.net.VpnService implements Handler.Callba
     @Override
     public int onStartCommand(@Nullable Intent intent, int flags, int startId) {
         Timber.d("onStartCommand %s", intent == null ? "null intent" : intent);
+        if (intent != null && ACTION_REFRESH_NOTIFICATION.equals(intent.getAction())) {
+            if (PreferenceHelper.getVpnServiceStatus(this).isStarted()) {
+                updateVpnStatus(this.lastStatus);
+                return START_STICKY;
+            }
+            stopSelf(startId);
+            return START_NOT_STICKY;
+        }
         if (intent != null && ACTION_RESTART.equals(intent.getAction())) {
             if (PreferenceHelper.getVpnServiceStatus(this).isStarted()) {
                 Timber.i("Restarting VPN to apply new settings.");
@@ -244,6 +260,7 @@ public class VpnService extends android.net.VpnService implements Handler.Callba
     }
 
     private void updateVpnStatus(VpnStatus status) {
+        this.lastStatus = status;
         Notification notification = getNotification(status);
         NotificationManagerCompat notificationManager = NotificationManagerCompat.from(this);
         switch (status) {
@@ -283,6 +300,18 @@ public class VpnService extends android.net.VpnService implements Handler.Callba
                 .setColorized(true)
                 .setColor(getColor(R.color.notification))
                 .setContentTitle(title);
+        // Paused: show a countdown to the end of the pause
+        org.adaway.model.adblocking.AdBlockModel model =
+                ((org.adaway.AdAwayApplication) getApplication()).getAdBlockModel();
+        boolean paused = status == RUNNING && model.isPaused();
+        if (paused) {
+            long pausedUntil = model.getPauseEnd();
+            builder.setContentTitle(getString(R.string.vpn_notification_title, getString(R.string.vpn_notification_paused)))
+                    .setUsesChronometer(true)
+                    .setChronometerCountDown(true)
+                    .setShowWhen(true)
+                    .setWhen(pausedUntil);
+        }
         switch (status) {
             case RUNNING:
                 Intent stopIntent = new Intent(this, CommandReceiver.class)
@@ -296,11 +325,12 @@ public class VpnService extends android.net.VpnService implements Handler.Callba
                 ).setOngoing(true);
                 Intent pauseIntent = new Intent(this, CommandReceiver.class)
                         .setAction(SEND_COMMAND_ACTION);
-                org.adaway.broadcast.Command.PAUSE.appendToIntent(pauseIntent);
-                PendingIntent pauseActionIntent = PendingIntent.getBroadcast(this, REQUEST_CODE_PAUSE_BRIEFLY, pauseIntent, FLAG_IMMUTABLE);
+                (paused ? org.adaway.broadcast.Command.RESUME : org.adaway.broadcast.Command.PAUSE).appendToIntent(pauseIntent);
+                PendingIntent pauseActionIntent = PendingIntent.getBroadcast(this, REQUEST_CODE_PAUSE_BRIEFLY, pauseIntent,
+                        FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
                 builder.addAction(
                         R.drawable.ic_pause_24dp,
-                        getString(R.string.vpn_notification_action_pause_briefly),
+                        getString(paused ? R.string.home_button_resume : R.string.vpn_notification_action_pause_briefly),
                         pauseActionIntent
                 );
                 break;

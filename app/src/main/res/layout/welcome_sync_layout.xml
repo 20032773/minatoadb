@@ -16,12 +16,15 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent">
 
-        <ProgressBar
+        <!-- Material 3 Expressive shape morphing loading indicator -->
+        <com.google.android.material.loadingindicator.LoadingIndicator
             android:id="@+id/progressBar"
+            style="@style/Widget.Material3.LoadingIndicator.Contained"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:indeterminate="true"
-            android:indeterminateTint="?android:attr/colorControlNormal" />
+            app:indicatorSize="96dp"
+            app:containerHeight="140dp"
+            app:containerWidth="140dp" />
 
         <ImageView
             android:id="@+id/syncedImageView"
@@ -30,7 +33,7 @@
             android:contentDescription="@string/welcome_sync_done_logo"
             android:visibility="invisible"
             app:srcCompat="@drawable/baseline_check_24"
-            app:tint="?android:attr/colorControlNormal" />
+            app:tint="?attr/colorPrimary" />
 
         <ImageView
             android:id="@+id/errorImageView"
@@ -39,7 +42,7 @@
             android:contentDescription="@string/welcome_sync_error_logo"
             android:visibility="invisible"
             app:srcCompat="@drawable/ic_cloud_off_24dp"
-            app:tint="?android:attr/colorControlNormal" />
+            app:tint="?attr/colorPrimary" />
 
     </FrameLayout>
 

@@ -23,4 +23,8 @@
     <string name="pref_enable_telemetry_disabled_summary">此版本不支援</string>
     <string name="pref_enable_debug">詳細的日誌</string>
     <string name="pref_enable_debug_summary">需要重新啟動應用程式才能應用</string>
+    <string name="pref_language">語言</string>
+    <string name="pref_language_system">跟隨系統</string>
+    <string name="pref_ad_block_method">阻擋方式</string>
+    <string name="pref_ad_block_method_switched">已切換為 %1$s</string>
 </resources>

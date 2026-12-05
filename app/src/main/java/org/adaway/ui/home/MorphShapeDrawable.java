@@ -18,7 +18,6 @@ import androidx.graphics.shapes.Morph;
 import androidx.graphics.shapes.RoundedPolygon;
 import androidx.graphics.shapes.Shapes_androidKt;
 
-import com.google.android.material.shape.MaterialShapes;
 
 /**
  * This class is a drawable of a Material 3 Expressive shape that morphs into another shape.
@@ -38,22 +37,22 @@ public class MorphShapeDrawable extends Drawable {
     /**
      * Constructor.
      *
-     * @param shape The initial shape (from {@link MaterialShapes}).
+     * @param shape The initial shape (normalized, from {@link org.adaway.ui.ExpressiveShapes}).
      * @param color The initial color.
      */
     public MorphShapeDrawable(RoundedPolygon shape, int color) {
-        this.shape = MaterialShapes.normalize(shape, true);
+        this.shape = shape;
         this.paint.setColor(color);
     }
 
     /**
      * Morph to another shape and color.
      *
-     * @param target The target shape (from {@link MaterialShapes}).
+     * @param target The target shape (normalized, from {@link org.adaway.ui.ExpressiveShapes}).
      * @param color  The target color.
      */
     public void morphTo(RoundedPolygon target, int color) {
-        RoundedPolygon normalizedTarget = MaterialShapes.normalize(target, true);
+        RoundedPolygon normalizedTarget = target;
         if (this.animator != null) {
             this.animator.cancel();
         }

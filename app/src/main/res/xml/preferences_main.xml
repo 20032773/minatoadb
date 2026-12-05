@@ -11,6 +11,11 @@
             app:icon="@drawable/ic_brightness_medium_24dp"
             app:key="@string/pref_dark_theme_mode_key"
             app:title="@string/pref_dark_theme" />
+        <Preference
+            app:icon="@drawable/ic_language_24dp"
+            app:key="@string/pref_language_key"
+            app:persistent="false"
+            app:title="@string/pref_language" />
         <SwitchPreferenceCompat
             app:defaultValue="@bool/pref_dynamic_colors_def"
             app:icon="@drawable/ic_palette_24dp"
@@ -24,6 +29,12 @@
     </PreferenceCategory>
 
     <PreferenceCategory app:title="@string/pref_ad_block_category">
+        <ListPreference
+            app:entryValues="@array/pref_ad_block_method_values"
+            app:icon="@drawable/ic_shield_24dp"
+            app:key="@string/pref_ad_block_method_choice_key"
+            app:persistent="false"
+            app:title="@string/pref_ad_block_method" />
         <Preference
             app:fragment="org.adaway.ui.prefs.PrefsRootFragment"
             app:icon="@drawable/ic_superuser_24dp"

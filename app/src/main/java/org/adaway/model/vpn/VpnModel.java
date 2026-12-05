@@ -130,6 +130,17 @@ public class VpnModel extends AdBlockModel {
     }
 
     @Override
+    protected void onPause() {
+        // Show the countdown in the VPN notification
+        VpnServiceControls.refreshNotification(this.context);
+    }
+
+    @Override
+    protected void onResume() {
+        VpnServiceControls.refreshNotification(this.context);
+    }
+
+    @Override
     public boolean isRecordingLogs() {
         return this.recordingLogs;
     }

@@ -11,6 +11,9 @@ import android.os.Bundle;
 import android.util.TypedValue;
 import android.view.View;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import androidx.annotation.AttrRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -18,7 +21,6 @@ import androidx.preference.Preference;
 import androidx.preference.PreferenceCategory;
 import androidx.preference.PreferenceFragmentCompat;
 import androidx.preference.PreferenceGroup;
-import androidx.preference.PreferenceGroupAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.color.MaterialColors;
@@ -42,10 +44,36 @@ public abstract class M3PreferenceFragment extends PreferenceFragmentCompat {
         super.onViewCreated(view, savedInstanceState);
         setDivider(null);
         RecyclerView listView = getListView();
-        listView.addItemDecoration(new GroupDecoration(requireContext()));
+        listView.addItemDecoration(new GroupDecoration(requireContext(), this::getVisiblePreferences));
         listView.setClipToPadding(false);
         listView.setPadding(0, 0, 0, dp(requireContext(), 24));
         decorateIcons(getPreferenceScreen(), -1);
+    }
+
+    /**
+     * Get the visible preferences in list order, as the preference adapter lays them out
+     * (categories are items too).
+     */
+    private List<Preference> getVisiblePreferences() {
+        List<Preference> preferences = new ArrayList<>();
+        addVisiblePreferences(getPreferenceScreen(), preferences);
+        return preferences;
+    }
+
+    private static void addVisiblePreferences(@Nullable PreferenceGroup group, List<Preference> preferences) {
+        if (group == null) {
+            return;
+        }
+        for (int i = 0; i < group.getPreferenceCount(); i++) {
+            Preference preference = group.getPreference(i);
+            if (!preference.isVisible()) {
+                continue;
+            }
+            preferences.add(preference);
+            if (preference instanceof PreferenceCategory) {
+                addVisiblePreferences((PreferenceGroup) preference, preferences);
+            }
+        }
     }
 
     /**
@@ -107,7 +135,10 @@ public abstract class M3PreferenceFragment extends PreferenceFragmentCompat {
         private final int cardColor;
         private final int rippleColor;
 
-        GroupDecoration(Context context) {
+        private final java.util.function.Supplier<List<Preference>> preferences;
+
+        GroupDecoration(Context context, java.util.function.Supplier<List<Preference>> preferences) {
+            this.preferences = preferences;
             this.margin = dp(context, 16);
             this.gap = dp(context, 2);
             this.categoryGap = dp(context, 12);
@@ -121,12 +152,11 @@ public abstract class M3PreferenceFragment extends PreferenceFragmentCompat {
         public void getItemOffsets(@NonNull Rect outRect, @NonNull View view, @NonNull RecyclerView parent,
                                    @NonNull RecyclerView.State state) {
             int position = parent.getChildAdapterPosition(view);
-            RecyclerView.Adapter<?> adapter = parent.getAdapter();
-            if (position == RecyclerView.NO_POSITION || !(adapter instanceof PreferenceGroupAdapter)) {
+            List<Preference> items = this.preferences.get();
+            if (position == RecyclerView.NO_POSITION || position >= items.size()) {
                 return;
             }
-            PreferenceGroupAdapter groupAdapter = (PreferenceGroupAdapter) adapter;
-            Preference preference = groupAdapter.getItem(position);
+            Preference preference = items.get(position);
             outRect.left = this.margin;
             outRect.right = this.margin;
             if (preference instanceof PreferenceCategory) {
@@ -134,8 +164,8 @@ public abstract class M3PreferenceFragment extends PreferenceFragmentCompat {
                 view.setBackground(null);
                 return;
             }
-            boolean hasPrevious = position > 0 && isGroupItem(groupAdapter, position - 1);
-            boolean hasNext = position + 1 < groupAdapter.getItemCount() && isGroupItem(groupAdapter, position + 1);
+            boolean hasPrevious = position > 0 && isGroupItem(items, position - 1);
+            boolean hasNext = position + 1 < items.size() && isGroupItem(items, position + 1);
             outRect.top = hasPrevious ? this.gap : 0;
             float top = hasPrevious ? this.smallRadius : this.largeRadius;
             float bottom = hasNext ? this.smallRadius : this.largeRadius;
@@ -149,9 +179,8 @@ public abstract class M3PreferenceFragment extends PreferenceFragmentCompat {
             view.setBackground(new RippleDrawable(ColorStateList.valueOf(this.rippleColor), shape, mask));
         }
 
-        private static boolean isGroupItem(PreferenceGroupAdapter adapter, int position) {
-            Preference preference = adapter.getItem(position);
-            return preference != null && !(preference instanceof PreferenceCategory);
+        private static boolean isGroupItem(List<Preference> items, int position) {
+            return !(items.get(position) instanceof PreferenceCategory);
         }
     }
 }

@@ -75,17 +75,6 @@
         <item name="windowNoTitle">true</item>
     </style>
 
-    <!-- Welcome screens keep the red AdAway branding -->
-    <style name="Theme.AdAway.NoActionBar.Red" parent="Theme.Material3Expressive.Dark.NoActionBar">
-        <item name="colorPrimary">@color/welcomeBackground</item>
-        <item name="colorOnPrimary">@color/onPrimary</item>
-        <item name="colorSecondary">@android:color/white</item>
-        <item name="colorOnSecondary">@color/welcomeBackground</item>
-        <item name="android:statusBarColor">@color/welcomeBackground</item>
-        <item name="android:navigationBarColor">@color/welcomeBackground</item>
-        <item name="android:windowLightStatusBar">false</item>
-    </style>
-
     <!-- Cards: filled tonal surfaces with large expressive corners -->
     <style name="Widget.AdAway.CardView" parent="Widget.Material3.CardView.Filled">
         <item name="cardBackgroundColor">?attr/colorSurfaceContainerHigh</item>

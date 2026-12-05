@@ -126,6 +126,7 @@ public class AdBlockingTileService extends TileService {
     }
 
     @SuppressWarnings("deprecation")
+    @android.annotation.SuppressLint("StartActivityAndCollapseDeprecated")
     private void startActivityAndCollapseLegacy(Intent intent) {
         startActivityAndCollapse(intent);
     }

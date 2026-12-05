@@ -23,4 +23,8 @@
     <string name="pref_enable_telemetry_disabled_summary">此版本不支持</string>
     <string name="pref_enable_debug">启用详细日志</string>
     <string name="pref_enable_debug_summary">具体的日志级别为 verbose，需重启 AdAway 才能使此设置生效。</string>
+    <string name="pref_language">语言</string>
+    <string name="pref_language_system">跟随系统</string>
+    <string name="pref_ad_block_method">拦截方式</string>
+    <string name="pref_ad_block_method_switched">已切换为 %1$s</string>
 </resources>

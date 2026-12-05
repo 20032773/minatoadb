@@ -93,7 +93,7 @@ public class SupportActivity extends AppCompatActivity {
         int color = com.google.android.material.color.MaterialColors.getColor(shapeView,
                 com.google.android.material.R.attr.colorTertiaryContainer);
         org.adaway.ui.home.MorphShapeDrawable shape = new org.adaway.ui.home.MorphShapeDrawable(
-                com.google.android.material.shape.MaterialShapes.COOKIE_12, color);
+                org.adaway.ui.ExpressiveShapes.COOKIE_12, color);
         shapeView.setImageDrawable(shape);
         android.os.Handler handler = new android.os.Handler(android.os.Looper.getMainLooper());
         Runnable morph = new Runnable() {
@@ -106,8 +106,8 @@ public class SupportActivity extends AppCompatActivity {
                 }
                 this.heart = !this.heart;
                 shape.morphTo(this.heart ?
-                        com.google.android.material.shape.MaterialShapes.HEART :
-                        com.google.android.material.shape.MaterialShapes.COOKIE_12, color);
+                        org.adaway.ui.ExpressiveShapes.HEART :
+                        org.adaway.ui.ExpressiveShapes.COOKIE_12, color);
                 handler.postDelayed(this, 2200);
             }
         };

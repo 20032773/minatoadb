@@ -23,4 +23,8 @@
     <string name="pref_enable_telemetry_disabled_summary">Not supported on this build</string>
     <string name="pref_enable_debug">Verbose logging</string>
     <string name="pref_enable_debug_summary">App restart is needed to apply</string>
+    <string name="pref_language">Language</string>
+    <string name="pref_language_system">System default</string>
+    <string name="pref_ad_block_method">Ad blocking method</string>
+    <string name="pref_ad_block_method_switched">Switched to %1$s</string>
 </resources>

@@ -23,6 +23,10 @@ public enum Command {
      */
     PAUSE,
     /**
+     * Resume the ad-blocking after a pause.
+     */
+    RESUME,
+    /**
      * Unknown command.
      */
     UNKNOWN;

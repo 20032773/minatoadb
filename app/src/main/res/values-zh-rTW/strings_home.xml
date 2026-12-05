@@ -58,4 +58,6 @@
     <string name="pref_dynamic_colors_summary">使用桌布的顏色；關閉時改用 AdAway 紅色系。</string>
     <string name="drawer_home">首頁</string>
     <string name="drawer_check_app_update">檢查 App 更新</string>
+    <string name="home_status_paused_title">已暫停</string>
+    <string name="home_status_paused_remaining">剩餘 %1$s・%2$s 恢復</string>
 </resources>

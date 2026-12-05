@@ -82,6 +82,24 @@ public final class VpnServiceControls {
     }
 
     /**
+     * Refresh the VPN service notification, if running (e.g. to show a pause).
+     *
+     * @param context The application context.
+     */
+    public static void refreshNotification(Context context) {
+        if (!isRunning(context)) {
+            return;
+        }
+        Intent intent = new Intent(context, VpnService.class);
+        intent.setAction(VpnService.ACTION_REFRESH_NOTIFICATION);
+        try {
+            context.startService(intent);
+        } catch (IllegalStateException e) {
+            Timber.w(e, "Failed to refresh VPN notification.");
+        }
+    }
+
+    /**
      * Restart the VPN service, if running, to apply changed settings.
      *
      * @param context The application context.

@@ -12,13 +12,19 @@
         android:text="@string/list_dialog_ip"
         android:textAppearance="@style/TextAppearance.Material3.TitleMedium" />
 
-    <EditText
-        android:id="@+id/redirect_ip"
+    <com.google.android.material.textfield.TextInputLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:importantForAutofill="no"
-        android:inputType="textVisiblePassword"
-        android:scrollHorizontally="true"
-        android:singleLine="true" />
+        android:layout_marginTop="8dp">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:id="@+id/redirect_ip"
+            android:importantForAutofill="no"
+            android:inputType="textVisiblePassword"
+            android:scrollHorizontally="true"
+            android:singleLine="true" />
+    </com.google.android.material.textfield.TextInputLayout>
 
 </LinearLayout>

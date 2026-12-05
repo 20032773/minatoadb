@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/welcomeBackground">
+    android:background="?attr/colorSurface">
 
     <androidx.viewpager2.widget.ViewPager2
         android:id="@+id/view_pager"
@@ -29,6 +29,7 @@
 
         <ImageView
             android:id="@+id/dot1ImageView"
+            app:tint="?attr/colorPrimary"
             android:layout_width="12dp"
             android:layout_height="12dp"
             android:layout_marginStart="8dp"
@@ -39,6 +40,7 @@
 
         <ImageView
             android:id="@+id/dot2ImageView"
+            app:tint="?attr/colorPrimary"
             android:layout_width="12dp"
             android:layout_height="12dp"
             android:layout_marginStart="8dp"
@@ -50,6 +52,7 @@
 
         <ImageView
             android:id="@+id/dot3ImageView"
+            app:tint="?attr/colorPrimary"
             android:layout_width="12dp"
             android:layout_height="12dp"
             android:layout_marginEnd="8dp"
@@ -62,23 +65,24 @@
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/back_button"
-        style="@style/Widget.MaterialComponents.Button.TextButton"
+        style="@style/Widget.Material3Expressive.Button.TextButton"
         android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
+        android:layout_height="56dp"
+        android:layout_margin="16dp"
         android:text="@string/welcome_back_button"
-        android:textColor="?attr/colorControlNormal"
         android:visibility="invisible"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent" />
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/next_button"
-        style="@style/Widget.MaterialComponents.Button.TextButton"
+        style="@style/Widget.Material3Expressive.Button"
         android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:background="@android:color/transparent"
+        android:layout_height="56dp"
+        android:layout_margin="16dp"
+        android:paddingStart="28dp"
+        android:paddingEnd="28dp"
         android:text="@string/welcome_next_button"
-        android:textColor="?attr/colorControlNormal"
         android:visibility="invisible"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />

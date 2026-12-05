@@ -88,6 +88,20 @@
                 app:layout_constraintTop_toBottomOf="@id/statusTitleTextView"
                 tools:text="@string/home_method_vpn" />
 
+            <com.google.android.material.progressindicator.LinearProgressIndicator
+                android:id="@+id/pauseProgressIndicator"
+                style="@style/Widget.Material3Expressive.LinearProgressIndicator.Wavy"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:max="1000"
+                android:visibility="gone"
+                app:indicatorColor="?attr/colorTertiary"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/statusSubtitleTextView"
+                app:trackColor="?attr/colorSurfaceContainerHighest" />
+
             <LinearLayout
                 android:id="@+id/statusButtonGroup"
                 android:layout_width="0dp"
@@ -96,7 +110,7 @@
                 android:layout_marginTop="20dp"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/statusSubtitleTextView">
+                app:layout_constraintTop_toBottomOf="@id/pauseProgressIndicator">
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/toggleButton"

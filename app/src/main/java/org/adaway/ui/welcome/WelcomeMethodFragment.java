@@ -60,8 +60,11 @@ public class WelcomeMethodFragment extends WelcomeFragment {
         this.binding.rootCardView.setOnClickListener(this::checkRoot);
         this.binding.vpnCardView.setOnClickListener(this::enableVpnService);
 
-        this.cardColor = getResources().getColor(R.color.cardBackground, null);
-        this.cardEnabledColor = getResources().getColor(R.color.cardEnabledBackground, null);
+        // Selected method: primary container tone, others: surface container tone
+        this.cardColor = com.google.android.material.color.MaterialColors.getColor(this.binding.getRoot(),
+                com.google.android.material.R.attr.colorSurfaceContainerHigh);
+        this.cardEnabledColor = com.google.android.material.color.MaterialColors.getColor(this.binding.getRoot(),
+                com.google.android.material.R.attr.colorPrimaryContainer);
         return this.binding.getRoot();
     }
 

@@ -43,7 +43,7 @@ public class UpdateActivity extends AppCompatActivity {
         this.binding.updateVersionTextView.setText(getString(R.string.update_current_version, this.currentVersion));
         this.binding.changelogTextView.setMovementMethod(android.text.method.LinkMovementMethod.getInstance());
         this.statusShape = new org.adaway.ui.home.MorphShapeDrawable(
-                com.google.android.material.shape.MaterialShapes.COOKIE_9, themeColor(androidx.appcompat.R.attr.colorPrimary));
+                org.adaway.ui.ExpressiveShapes.COOKIE_9, themeColor(androidx.appcompat.R.attr.colorPrimary));
         this.binding.updateShapeView.setImageDrawable(this.statusShape);
         bindListeners();
         bindManifest();
@@ -80,7 +80,7 @@ public class UpdateActivity extends AppCompatActivity {
         this.binding.updateVersionTextView.setText(getString(R.string.update_current_version, this.currentVersion));
         this.binding.updateButton.setVisibility(GONE);
         this.binding.changelogTextView.setText(MarkdownText.render(manifest.changelog));
-        this.statusShape.morphTo(com.google.android.material.shape.MaterialShapes.COOKIE_9,
+        this.statusShape.morphTo(org.adaway.ui.ExpressiveShapes.COOKIE_9,
                 themeColor(androidx.appcompat.R.attr.colorPrimary));
     }
 
@@ -89,7 +89,7 @@ public class UpdateActivity extends AppCompatActivity {
         this.binding.updateVersionTextView.setText(getString(R.string.update_new_version, manifest.version, this.currentVersion));
         this.binding.updateButton.setVisibility(VISIBLE);
         this.binding.changelogTextView.setText(MarkdownText.render(manifest.changelog));
-        this.statusShape.morphTo(com.google.android.material.shape.MaterialShapes.SOFT_BURST,
+        this.statusShape.morphTo(org.adaway.ui.ExpressiveShapes.SOFT_BURST,
                 themeColor(com.google.android.material.R.attr.colorTertiary));
     }
 

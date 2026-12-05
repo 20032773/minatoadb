@@ -11,15 +11,21 @@
         android:text="@string/list_dialog_hostname"
         android:textAppearance="@style/TextAppearance.Material3.TitleMedium" />
 
-    <EditText
-        android:id="@+id/list_dialog_hostname"
+    <com.google.android.material.textfield.TextInputLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:hint="@string/list_dialog_hostname_hint"
-        android:importantForAutofill="no"
-        android:inputType="textVisiblePassword"
-        android:scrollHorizontally="true"
-        android:singleLine="true" />
+        android:layout_marginTop="8dp"
+        android:hint="@string/list_dialog_hostname_hint">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:id="@+id/list_dialog_hostname"
+            android:importantForAutofill="no"
+            android:inputType="textVisiblePassword"
+            android:scrollHorizontally="true"
+            android:singleLine="true" />
+    </com.google.android.material.textfield.TextInputLayout>
 
     <TextView
         android:layout_width="match_parent"

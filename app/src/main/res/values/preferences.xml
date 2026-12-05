@@ -2,6 +2,12 @@
 <resources>
     <string name="pref_dark_theme_mode_key" translatable="false">darkThemeMode</string>
     <string name="pref_dynamic_colors_key" translatable="false">dynamicColors</string>
+    <string name="pref_language_key" translatable="false">language</string>
+    <string name="pref_ad_block_method_choice_key" translatable="false">adBlockMethodChoice</string>
+    <string-array name="pref_ad_block_method_values" translatable="false">
+        <item>ROOT</item>
+        <item>VPN</item>
+    </string-array>
     <bool name="pref_dynamic_colors_def">true</bool>
     <string name="pref_dark_theme_mode_def">MODE_NIGHT_FOLLOW_SYSTEM</string>
     <string-array name="pref_dark_theme_mode_entry_values" translatable="false">

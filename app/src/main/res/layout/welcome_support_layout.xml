@@ -19,7 +19,7 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
         app:srcCompat="@drawable/baseline_favorite_24"
-        app:tint="?android:attr/colorControlNormal">
+        app:tint="?attr/colorPrimary">
 
     </ImageView>
 

@@ -68,7 +68,7 @@
             android:exported="false"
             android:label="@string/welcome_title"
             android:parentActivityName=".ui.home.HomeActivity"
-            android:theme="@style/Theme.AdAway.NoActionBar.Red" />
+            android:theme="@style/Theme.AdAway.NoActionBar" />
         <activity
             android:name=".ui.hosts.HostsSourcesActivity"
             android:exported="false"
@@ -134,6 +134,16 @@
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="Local VPN filtering DNS requests to block ads" />
+        </service>
+
+        <!-- Stores the per-app language before Android 13 (Android 13+ keeps it in the system) -->
+        <service
+            android:name="androidx.appcompat.app.AppLocalesMetadataHolderService"
+            android:enabled="false"
+            android:exported="false">
+            <meta-data
+                android:name="autoStoreLocales"
+                android:value="true" />
         </service>
 
         <service

@@ -83,6 +83,15 @@ public abstract class AdBlockModel {
     }
 
     /**
+     * Get the end of the current pause, readable from any thread.
+     *
+     * @return The end of the pause (timestamp in milliseconds), {@code 0} if not paused.
+     */
+    public long getPauseEnd() {
+        return this.pausedUntil;
+    }
+
+    /**
      * Pause the ad blocking for {@link #PAUSE_DURATION_MS}. It is resumed automatically.
      *
      * @throws HostErrorException If the ad blocking could not be paused.

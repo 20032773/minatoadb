@@ -35,7 +35,6 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.core.view.GravityCompat;
 import androidx.drawerlayout.widget.DrawerLayout;
 import com.google.android.material.color.MaterialColors;
-import com.google.android.material.shape.MaterialShapes;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import android.provider.Settings;
 import org.adaway.util.PrivateDnsUtils;
@@ -80,6 +79,7 @@ public class HomeActivity extends AppCompatActivity {
     private final Handler statusHandler = new Handler(Looper.getMainLooper());
     private MorphShapeDrawable statusShape;
     private boolean dynamicColors;
+    private AdBlockMethod adBlockMethod;
     private HomeViewModel homeViewModel;
     private ActivityResultLauncher<Intent> prepareVpnLauncher;
 
@@ -90,6 +90,7 @@ public class HomeActivity extends AppCompatActivity {
         NotificationHelper.clearUpdateNotifications(this);
         Timber.i("Starting main activity");
         this.dynamicColors = PreferenceHelper.getDynamicColors(this);
+        this.adBlockMethod = PreferenceHelper.getAdBlockMethod(this);
         this.binding = HomeActivityBinding.inflate(getLayoutInflater());
         setContentView(this.binding.getRoot());
 
@@ -130,6 +131,13 @@ public class HomeActivity extends AppCompatActivity {
         // Apply a color scheme change made in the preferences
         if (this.dynamicColors != PreferenceHelper.getDynamicColors(this)) {
             recreate();
+            return;
+        }
+        // The ad blocking method changed: restart with a new view model bound to the new model
+        if (this.adBlockMethod != UNDEFINED && this.adBlockMethod != PreferenceHelper.getAdBlockMethod(this)) {
+            finish();
+            startActivity(new Intent(this, HomeActivity.class));
+            overridePendingTransition(0, 0);
             return;
         }
         checkFirstStep();
@@ -311,7 +319,7 @@ public class HomeActivity extends AppCompatActivity {
         // Drawer header: expressive badge and version
         View header = this.binding.navigationView.getHeaderView(0);
         android.widget.ImageView headerShape = header.findViewById(R.id.drawerShapeView);
-        headerShape.setImageDrawable(new MorphShapeDrawable(MaterialShapes.COOKIE_9,
+        headerShape.setImageDrawable(new MorphShapeDrawable(org.adaway.ui.ExpressiveShapes.COOKIE_9,
                 MaterialColors.getColor(headerShape, androidx.appcompat.R.attr.colorPrimary)));
         TextView headerVersion = header.findViewById(R.id.drawerVersionTextView);
         headerVersion.setText(this.homeViewModel.getVersionName());
@@ -320,6 +328,12 @@ public class HomeActivity extends AppCompatActivity {
     private void bindFab() {
         this.binding.content.toggleButton.setOnClickListener(v -> this.homeViewModel.toggleAdBlocking());
         this.binding.content.pauseButton.setOnClickListener(v -> this.homeViewModel.togglePause());
+    }
+
+    @Override
+    protected void onDestroy() {
+        this.statusHandler.removeCallbacksAndMessages(null);
+        super.onDestroy();
     }
 
     private boolean showFragment(@IdRes int actionId) {
@@ -427,20 +441,17 @@ public class HomeActivity extends AppCompatActivity {
         if (paused) {
             containerAttr = com.google.android.material.R.attr.colorTertiaryContainer;
             onContainerAttr = com.google.android.material.R.attr.colorOnTertiaryContainer;
-            shape = MaterialShapes.SOFT_BURST;
-            title = getString(R.string.home_status_paused, DateFormat.getTimeFormat(this).format(new Date(pausedUntil)));
-            // Refresh when the pause ends, even if the resume job is delayed by the system
-            this.statusHandler.removeCallbacksAndMessages(null);
-            this.statusHandler.postDelayed(this::updateStatus, pausedUntil - System.currentTimeMillis() + 500);
+            shape = org.adaway.ui.ExpressiveShapes.SOFT_BURST;
+            title = getString(R.string.home_status_paused_title);
         } else if (adBlocked) {
             containerAttr = com.google.android.material.R.attr.colorPrimaryContainer;
             onContainerAttr = com.google.android.material.R.attr.colorOnPrimaryContainer;
-            shape = MaterialShapes.COOKIE_9;
+            shape = org.adaway.ui.ExpressiveShapes.COOKIE_9;
             title = getString(R.string.home_status_on);
         } else {
             containerAttr = com.google.android.material.R.attr.colorSurfaceContainerHighest;
             onContainerAttr = com.google.android.material.R.attr.colorOnSurface;
-            shape = MaterialShapes.CIRCLE;
+            shape = org.adaway.ui.ExpressiveShapes.CIRCLE;
             title = getString(R.string.home_status_off);
         }
         int containerColor = MaterialColors.getColor(content.statusCardView, containerAttr);
@@ -453,6 +464,30 @@ public class HomeActivity extends AppCompatActivity {
         content.statusTitleTextView.setTextColor(onContainerColor);
         content.statusSubtitleTextView.setTextColor(onContainerColor);
         content.statusSubtitleTextView.setText(getMethodLabel());
+        // Pause countdown, refreshed every second
+        this.statusHandler.removeCallbacksAndMessages(null);
+        if (paused) {
+            content.pauseProgressIndicator.setVisibility(View.VISIBLE);
+            this.statusHandler.post(new Runnable() {
+                @Override
+                public void run() {
+                    long remaining = pausedUntil - System.currentTimeMillis();
+                    if (remaining <= 0) {
+                        updateStatus();
+                        return;
+                    }
+                    long seconds = (remaining + 999) / 1000;
+                    String countdown = String.format(java.util.Locale.ROOT, "%d:%02d", seconds / 60, seconds % 60);
+                    content.statusSubtitleTextView.setText(getString(R.string.home_status_paused_remaining,
+                            countdown, DateFormat.getTimeFormat(HomeActivity.this).format(new Date(pausedUntil))));
+                    content.pauseProgressIndicator.setProgressCompat(
+                            (int) (1000 * remaining / org.adaway.model.adblocking.AdBlockModel.PAUSE_DURATION_MS), false);
+                    HomeActivity.this.statusHandler.postDelayed(this, remaining % 1000 + 10);
+                }
+            });
+        } else {
+            content.pauseProgressIndicator.setVisibility(View.GONE);
+        }
         // Morph the badge into the shape of the new state, with a small spring-like spin
         if (this.statusShape == null) {
             this.statusShape = new MorphShapeDrawable(shape, shapeColor);

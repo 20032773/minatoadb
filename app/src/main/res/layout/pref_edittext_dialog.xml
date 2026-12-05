@@ -4,13 +4,18 @@
     android:layout_height="match_parent"
     android:padding="@dimen/dialog_inner_padding">
 
-    <EditText
-        android:id="@android:id/edit"
+    <com.google.android.material.textfield.TextInputLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:ems="10"
-        android:hint="@string/pref_edit_text_value"
-        android:importantForAutofill="no"
-        android:inputType="textPersonName"
-        android:singleLine="true" />
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:hint="@string/pref_edit_text_value">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:id="@android:id/edit"
+            android:importantForAutofill="no"
+            android:inputType="textPersonName"
+            android:singleLine="true" />
+    </com.google.android.material.textfield.TextInputLayout>
 </FrameLayout>

@@ -34,6 +34,10 @@ public class SupportActivity extends AppCompatActivity {
      * The sponsorship link.
      */
     public static final Uri SPONSORSHIP_LINK = parse("https://github.com/sponsors/PerfectSlayer");
+    /**
+     * The page of this fork.
+     */
+    public static final Uri FORK_LINK = parse("https://github.com/20032773/adaway-a17");
 
     public static void animateHeart(ImageView heartImageView) {
         PropertyValuesHolder growScaleX = PropertyValuesHolder.ofFloat(View.SCALE_X, 1F, 1.2F);
@@ -69,11 +73,45 @@ public class SupportActivity extends AppCompatActivity {
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.support_activity);
+        com.google.android.material.appbar.MaterialToolbar toolbar = findViewById(R.id.supportToolbar);
+        toolbar.setNavigationOnClickListener(v -> finish());
 
         ImageView heartImageView = findViewById(R.id.headerImageView);
         animateHeart(heartImageView);
+        animateShape(findViewById(R.id.supportShapeView));
         bindPaypal();
         bindSponsorShip();
+        bindLink(this, findViewById(R.id.forkButton), FORK_LINK);
+    }
+
+    /**
+     * Morph the badge between an expressive cookie and a heart, with the heart beat.
+     *
+     * @param shapeView The view to draw the shape in.
+     */
+    private void animateShape(ImageView shapeView) {
+        int color = com.google.android.material.color.MaterialColors.getColor(shapeView,
+                com.google.android.material.R.attr.colorTertiaryContainer);
+        org.adaway.ui.home.MorphShapeDrawable shape = new org.adaway.ui.home.MorphShapeDrawable(
+                com.google.android.material.shape.MaterialShapes.COOKIE_12, color);
+        shapeView.setImageDrawable(shape);
+        android.os.Handler handler = new android.os.Handler(android.os.Looper.getMainLooper());
+        Runnable morph = new Runnable() {
+            private boolean heart;
+
+            @Override
+            public void run() {
+                if (isFinishing() || isDestroyed()) {
+                    return;
+                }
+                this.heart = !this.heart;
+                shape.morphTo(this.heart ?
+                        com.google.android.material.shape.MaterialShapes.HEART :
+                        com.google.android.material.shape.MaterialShapes.COOKIE_12, color);
+                handler.postDelayed(this, 2200);
+            }
+        };
+        handler.postDelayed(morph, 800);
     }
 
     private void bindPaypal() {

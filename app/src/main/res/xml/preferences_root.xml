@@ -4,10 +4,12 @@
 
     <PreferenceCategory app:title="@string/pref_hosts_installation">
         <Preference
+            app:icon="@drawable/ic_description_24dp"
             app:key="@string/pref_open_hosts_key"
             app:persistent="false"
             app:title="@string/pref_root_open_hosts" />
         <SwitchPreferenceCompat
+            app:icon="@drawable/ic_restart_24dp"
             app:defaultValue="@bool/pref_never_reboot_def"
             app:key="@string/pref_never_reboot_key"
             app:title="@string/pref_never_reboot" />
@@ -17,11 +19,13 @@
         app:summary="@string/pref_hosts_redirection_summary"
         app:title="@string/pref_hosts_redirection">
         <EditTextPreference
+            app:icon="@drawable/baseline_compare_arrows_24"
             app:defaultValue="@string/pref_redirection_ipv4_def"
             app:dialogLayout="@layout/pref_edittext_dialog"
             app:key="@string/pref_redirection_ipv4_key"
             app:title="@string/pref_redirection_ipv4" />
         <EditTextPreference
+            app:icon="@drawable/baseline_compare_arrows_24"
             app:defaultValue="@string/pref_redirection_ipv6_def"
             app:dialogLayout="@layout/pref_edittext_dialog"
             app:enabled="false"
@@ -31,25 +35,30 @@
 
     <PreferenceCategory app:title="@string/pref_webserver">
         <Preference
+            app:icon="@drawable/ic_info_24dp"
             app:persistent="false"
             app:selectable="false"
             app:summary="@string/pref_webserver_summary" />
         <SwitchPreferenceCompat
+            app:icon="@drawable/ic_language_24dp"
             app:defaultValue="@bool/pref_webserver_enabled_def"
             app:key="@string/pref_webserver_enabled_key"
             app:title="@string/pref_webserver_enabled" />
         <Preference
+            app:icon="@drawable/ic_check_circle_24dp"
             app:dependency="@string/pref_webserver_enabled_key"
             app:key="@string/pref_webserver_test_key"
             app:persistent="false"
             app:summary="@string/pref_webserver_state_checking"
             app:title="@string/pref_webserver_test" />
         <Preference
+            app:icon="@drawable/ic_verified_user_24dp"
             app:dependency="@string/pref_webserver_enabled_key"
             app:key="@string/pref_webserver_certificate_key"
             app:persistent="false"
             app:title="@string/pref_webserver_certificate" />
         <SwitchPreferenceCompat
+            app:icon="@drawable/ic_image_24dp"
             app:defaultValue="@bool/pref_webserver_icon_def"
             app:dependency="@string/pref_webserver_enabled_key"
             app:key="@string/pref_webserver_icon_key"

@@ -27,6 +27,8 @@ import org.adaway.model.update.Manifest;
 public class UpdateActivity extends AppCompatActivity {
     private UpdateActityBinding binding;
     private UpdateViewModel updateViewModel;
+    private org.adaway.ui.home.MorphShapeDrawable statusShape;
+    private String currentVersion;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -36,6 +38,13 @@ public class UpdateActivity extends AppCompatActivity {
         setContentView(this.binding.getRoot());
 
         this.updateViewModel = new ViewModelProvider(this).get(UpdateViewModel.class);
+        this.binding.updateToolbar.setNavigationOnClickListener(v -> finish());
+        this.currentVersion = ((org.adaway.AdAwayApplication) getApplication()).getUpdateModel().getVersionName();
+        this.binding.updateVersionTextView.setText(getString(R.string.update_current_version, this.currentVersion));
+        this.binding.changelogTextView.setMovementMethod(android.text.method.LinkMovementMethod.getInstance());
+        this.statusShape = new org.adaway.ui.home.MorphShapeDrawable(
+                com.google.android.material.shape.MaterialShapes.COOKIE_9, themeColor(androidx.appcompat.R.attr.colorPrimary));
+        this.binding.updateShapeView.setImageDrawable(this.statusShape);
         bindListeners();
         bindManifest();
         bindProgress();
@@ -68,14 +77,24 @@ public class UpdateActivity extends AppCompatActivity {
 
     private void markUpToDate(Manifest manifest) {
         this.binding.headerTextView.setText(R.string.update_up_to_date_header);
+        this.binding.updateVersionTextView.setText(getString(R.string.update_current_version, this.currentVersion));
         this.binding.updateButton.setVisibility(GONE);
-        this.binding.changelogTextView.setText(manifest.changelog);
+        this.binding.changelogTextView.setText(MarkdownText.render(manifest.changelog));
+        this.statusShape.morphTo(com.google.android.material.shape.MaterialShapes.COOKIE_9,
+                themeColor(androidx.appcompat.R.attr.colorPrimary));
     }
 
     private void showUpdate(Manifest manifest) {
         this.binding.headerTextView.setText(R.string.update_update_available_header);
+        this.binding.updateVersionTextView.setText(getString(R.string.update_new_version, manifest.version, this.currentVersion));
         this.binding.updateButton.setVisibility(VISIBLE);
-        this.binding.changelogTextView.setText(manifest.changelog);
+        this.binding.changelogTextView.setText(MarkdownText.render(manifest.changelog));
+        this.statusShape.morphTo(com.google.android.material.shape.MaterialShapes.SOFT_BURST,
+                themeColor(com.google.android.material.R.attr.colorTertiary));
+    }
+
+    private int themeColor(int attr) {
+        return com.google.android.material.color.MaterialColors.getColor(this.binding.getRoot(), attr);
     }
 
     private void startUpdate(View view) {

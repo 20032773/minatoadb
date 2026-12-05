@@ -8,13 +8,15 @@
 
 AdAway is an open source ad blocker for Android using the hosts file and local vpn.
 
-> **About this fork (adaway-a17)** — an unofficial personal build of AdAway updated for Android 17
-> (targetSdk 37, 16 KB page aligned, OpenSSL 3.5, tcpdump 4.99) with extra fixes and features.
+> **About this fork (AdAway A17)** — an unofficial personal build of AdAway for Android 17:
+> targetSdk 37 and 16 KB page aligned, Material You + Material 3 Expressive interface, OpenSSL 3.5,
+> tcpdump 4.99, DNS over HTTPS / custom DNS, pause for 5 minutes, extra built-in hosts sources and many fixes.
 > It is not affiliated with the AdAway project. What changed and why:
-> [CHANGES-A17.zh-TW.md](CHANGES-A17.zh-TW.md) (Traditional Chinese).
+> [CHANGES-A17.zh-TW.md](CHANGES-A17.zh-TW.md) (Traditional Chinese). Downloads: [Releases](https://github.com/20032773/adaway-a17/releases).
 >
-> **關於這個分支**：AdAway 的非官方個人修改版，對齊 Android 17 並修正多項問題，與官方專案無關。
-> 修改內容請看 [CHANGES-A17.zh-TW.md](CHANGES-A17.zh-TW.md)。
+> **關於這個分支（AdAway A17）**：AdAway 的非官方個人修改版，對齊 Android 17，採用 Material You 與 M3 Expressive 介面，
+> 並加入 DoH / 自訂 DNS、暫停 5 分鐘、更多內建清單與多項修正，與官方專案無關。
+> 修改內容請看 [CHANGES-A17.zh-TW.md](CHANGES-A17.zh-TW.md)，下載請到 [Releases](https://github.com/20032773/adaway-a17/releases)。
 
 [<img src="metadata/en-US/phoneScreenshots/screenshot1.png"
     alt="Home screen"

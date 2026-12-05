@@ -29,7 +29,7 @@ import static org.adaway.util.Constants.PREFS_NAME;
  *
  * @author Bruce BUJON (bruce.bujon(at)gmail(dot)com)
  */
-public class PrefsVpnFragment extends PreferenceFragmentCompat {
+public class PrefsVpnFragment extends M3PreferenceFragment {
     private ActivityResultLauncher<Intent> startActivityLauncher;
 
     @Override

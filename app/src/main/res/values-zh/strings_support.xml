@@ -2,4 +2,12 @@
 <resources>
     <string name="support_title">支持</string>
     <string name="support_sponsorship_button">成为一名赞助者</string>
+    <string name="support_original_title">支持原作者</string>
+    <string name="support_original_summary">这是 AdAway 的非官方分支，捐款会直接给原作者 Bruce BUJON。</string>
+    <string name="support_fork_title">这个分支</string>
+    <string name="support_fork_summary">反馈问题、查看修改内容或下载新版本。</string>
+    <string name="support_fork_button">在 GitHub 打开</string>
+    <string name="update_current_version">当前版本 %1$s</string>
+    <string name="update_new_version">新版本 %1$s（当前 %2$s）</string>
+    <string name="navigate_up">返回</string>
 </resources>

@@ -1,7 +1,5 @@
 package org.adaway.ui.home;
 
-import static com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_HALF_EXPANDED;
-import static com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_HIDDEN;
 import static org.adaway.model.adblocking.AdBlockMethod.UNDEFINED;
 import static org.adaway.model.adblocking.AdBlockMethod.VPN;
 import static org.adaway.ui.Animations.removeView;
@@ -34,7 +32,8 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.Transformations;
 import androidx.lifecycle.ViewModelProvider;
 
-import com.google.android.material.bottomsheet.BottomSheetBehavior;
+import androidx.core.view.GravityCompat;
+import androidx.drawerlayout.widget.DrawerLayout;
 import com.google.android.material.color.MaterialColors;
 import com.google.android.material.shape.MaterialShapes;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
@@ -76,7 +75,6 @@ public class HomeActivity extends AppCompatActivity {
     private static final String PROJECT_LINK = "https://github.com/20032773/adaway-a17";
 
     private HomeActivityBinding binding;
-    private BottomSheetBehavior<View> drawerBehavior;
     private OnBackPressedCallback onBackPressedCallback;
     private boolean privateDnsWarned;
     private final Handler statusHandler = new Handler(Looper.getMainLooper());
@@ -111,10 +109,10 @@ public class HomeActivity extends AppCompatActivity {
         bindFab();
 
         this.binding.navigationView.setNavigationItemSelectedListener(item -> {
-            if (showFragment(item.getItemId())) {
-                this.drawerBehavior.setState(STATE_HIDDEN);
-            }
-            return false; // TODO Handle selection
+            this.binding.drawerLayout.closeDrawer(GravityCompat.START);
+            showFragment(item.getItemId());
+            // Home stays the selected destination
+            return false;
         });
 
         this.prepareVpnLauncher = registerForActivityResult(new StartActivityForResult(), result -> {
@@ -289,25 +287,34 @@ public class HomeActivity extends AppCompatActivity {
     }
 
     private void setUpBottomDrawer() {
-        this.drawerBehavior = BottomSheetBehavior.from(this.binding.bottomDrawer);
-        this.drawerBehavior.setState(STATE_HIDDEN);
-
+        DrawerLayout drawerLayout = this.binding.drawerLayout;
+        // Close the navigation drawer on back
         this.onBackPressedCallback = new OnBackPressedCallback(false) {
             @Override
             public void handleOnBackPressed() {
-                // Hide drawer if expanded
-                HomeActivity.this.drawerBehavior.setState(STATE_HIDDEN);
-                HomeActivity.this.onBackPressedCallback.setEnabled(false);
+                drawerLayout.closeDrawer(GravityCompat.START);
             }
         };
         getOnBackPressedDispatcher().addCallback(this.onBackPressedCallback);
+        drawerLayout.addDrawerListener(new DrawerLayout.SimpleDrawerListener() {
+            @Override
+            public void onDrawerOpened(View drawerView) {
+                HomeActivity.this.onBackPressedCallback.setEnabled(true);
+            }
 
-        this.binding.bar.setNavigationOnClickListener(v -> {
-            this.drawerBehavior.setState(STATE_HALF_EXPANDED);
-            this.onBackPressedCallback.setEnabled(true);
+            @Override
+            public void onDrawerClosed(View drawerView) {
+                HomeActivity.this.onBackPressedCallback.setEnabled(false);
+            }
         });
-//        this.binding.bar.setNavigationIcon(R.drawable.ic_menu_24dp);
-//        this.binding.bar.replaceMenu(R.menu.next_actions);
+        this.binding.bar.setNavigationOnClickListener(v -> drawerLayout.openDrawer(GravityCompat.START));
+        // Drawer header: expressive badge and version
+        View header = this.binding.navigationView.getHeaderView(0);
+        android.widget.ImageView headerShape = header.findViewById(R.id.drawerShapeView);
+        headerShape.setImageDrawable(new MorphShapeDrawable(MaterialShapes.COOKIE_9,
+                MaterialColors.getColor(headerShape, androidx.appcompat.R.attr.colorPrimary)));
+        TextView headerVersion = header.findViewById(R.id.drawerVersionTextView);
+        headerVersion.setText(this.homeViewModel.getVersionName());
     }
 
     private void bindFab() {
@@ -316,16 +323,28 @@ public class HomeActivity extends AppCompatActivity {
     }
 
     private boolean showFragment(@IdRes int actionId) {
-        if (actionId == R.id.drawer_preferences) {
-            startPrefsActivity();
-            this.drawerBehavior.setState(STATE_HIDDEN);
+        if (actionId == R.id.drawer_home) {
             return true;
+        } else if (actionId == R.id.drawer_hosts_sources) {
+            startHostsSourcesActivity(this.binding.navigationView);
+        } else if (actionId == R.id.drawer_lists) {
+            startHostListActivity(BLOCKED_HOSTS_TAB);
+        } else if (actionId == R.id.drawer_dns_log) {
+            startDnsLogActivity(this.binding.navigationView);
+        } else if (actionId == R.id.drawer_preferences) {
+            startPrefsActivity();
+        } else if (actionId == R.id.drawer_update) {
+            showUpdate(this.binding.navigationView);
+        } else if (actionId == R.id.drawer_help) {
+            startHelpActivity(this.binding.navigationView);
+        } else if (actionId == R.id.drawer_support) {
+            showSupportActivity(this.binding.navigationView);
         } else if (actionId == R.id.drawer_github_project) {
             showProjectPage();
-            this.drawerBehavior.setState(STATE_HIDDEN);
-            return true;
+        } else {
+            return false;
         }
-        return false;
+        return true;
     }
 
     /**

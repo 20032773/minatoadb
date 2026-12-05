@@ -39,25 +39,49 @@ If not, see <https://www.gnu.org/licenses/>.
   https://github.com/material-components/material-components-android  
   Apache License v2
 
-* Mongoose Webserver  
+* AndroidX Graphics Shapes  
+  https://developer.android.com/jetpack/androidx/releases/graphics  
+  Apache License v2
+
+* libpcap 1.10.7 (bundled in `tcpdump/jni/libpcap`, built into the tcpdump executable)  
+  https://www.tcpdump.org/  
+  BSD 3-Clause License, see [tcpdump/jni/libpcap/LICENSE](tcpdump/jni/libpcap/LICENSE)
+
+* Mongoose Webserver 7.24 (separate webserver executable)  
   https://github.com/cesanta/mongoose  
-  GPLv2 License
+  GPLv2 License, see [webserver/jni/mongoose/LICENSE](webserver/jni/mongoose/LICENSE)
 
 * OkHttp  
   https://github.com/square/okhttp  
   Apache License v2
 
-* Openssl  
+* OpenSSL 3.5.10 (statically linked into the webserver executable)  
   https://www.openssl.org/  
-  [OpenSSL license](https://www.openssl.org/source/license-openssl-ssleay.txt)
+  Apache License v2, see [webserver/jni/openssl/LICENSE.txt](webserver/jni/openssl/LICENSE.txt)
 
 * Pcap4J  
   https://github.com/kaitoy/pcap4j  
   MIT License
 
-* Sentry Java  
+* Sentry Java (not included in this fork: a no-op stub is used instead)  
   https://github.com/getsentry/sentry-java  
   BSD 3-Clause License
+
+* tcpdump 4.99.7 (bundled in `tcpdump/jni/tcpdump`, built into the tcpdump executable)  
+  https://www.tcpdump.org/  
+  BSD 3-Clause License, see [tcpdump/jni/tcpdump/LICENSE](tcpdump/jni/tcpdump/LICENSE)  
+  Build configuration (`config.h`, generated parser) adapted from the Android Open Source Project, Apache License v2
+
+## Hosts sources
+
+The built-in hosts sources are downloaded by the application at runtime and are not distributed with it.
+They remain under their own licenses:
+
+* AdAway official hosts, https://github.com/AdAway/adaway.github.io, CC Attribution 3.0
+* StevenBlack Unified hosts, https://github.com/StevenBlack/hosts, MIT License
+* Peter Lowe blocklist, https://pgl.yoyo.org/adservers/, see its terms of use
+* HaGeZi DNS Blocklists, https://github.com/hagezi/dns-blocklists-legacy, GPLv3
+* EasyList / EasyPrivacy hosts conversions, https://github.com/ProgramComputer/Easylist_hosts, Unlicense (EasyList: GPLv3 / CC BY-SA 3.0)
 
 * SLF4J  
   https://www.slf4j.org/  

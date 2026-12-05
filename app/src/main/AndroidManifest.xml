@@ -106,7 +106,7 @@
             android:exported="false"
             android:label="@string/support_title"
             android:parentActivityName=".ui.home.HomeActivity"
-            android:theme="@style/Theme.AdAway.NoActionBar.Red" />
+            android:theme="@style/Theme.AdAway.NoActionBar" />
         <activity
             android:name=".ui.prefs.PrefsActivity"
             android:exported="false"
@@ -121,7 +121,7 @@
             android:exported="false"
             android:label="@string/update_title"
             android:parentActivityName=".ui.home.HomeActivity"
-            android:theme="@style/Theme.AdAway.NoActionBar.Red" />
+            android:theme="@style/Theme.AdAway.NoActionBar" />
 
         <service
             android:name=".vpn.VpnService"

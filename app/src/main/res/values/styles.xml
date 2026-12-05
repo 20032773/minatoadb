@@ -47,6 +47,8 @@
         <item name="toolbarStyle">@style/Widget.Material3Expressive.Toolbar.Surface</item>
         <item name="actionBarStyle">@style/Widget.AdAway.ActionBar</item>
         <item name="preferenceTheme">@style/AdAway.PreferenceTheme</item>
+        <item name="textInputStyle">@style/Widget.AdAway.TextInputLayout</item>
+        <item name="materialButtonOutlinedStyle">@style/Widget.AdAway.SegmentedButton</item>
         <item name="floatingActionButtonStyle">@style/Widget.Material3Expressive.FloatingActionButton</item>
         <item name="extendedFloatingActionButtonStyle">@style/Widget.Material3Expressive.ExtendedFloatingActionButton.Small</item>
     </style>
@@ -88,6 +90,38 @@
     <style name="Widget.AdAway.CardView" parent="Widget.Material3.CardView.Filled">
         <item name="cardBackgroundColor">?attr/colorSurfaceContainerHigh</item>
         <item name="shapeAppearance">@style/ShapeAppearance.AdAway.Card</item>
+    </style>
+
+    <!-- Text fields: outlined with rounded corners -->
+    <style name="Widget.AdAway.TextInputLayout" parent="Widget.Material3.TextInputLayout.OutlinedBox">
+        <item name="boxCornerRadiusTopStart">16dp</item>
+        <item name="boxCornerRadiusTopEnd">16dp</item>
+        <item name="boxCornerRadiusBottomStart">16dp</item>
+        <item name="boxCornerRadiusBottomEnd">16dp</item>
+    </style>
+
+    <!-- Segmented buttons (toggle groups): tonal checked state -->
+    <style name="Widget.AdAway.SegmentedButton" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="backgroundTint">@color/segmented_button_background</item>
+        <item name="android:textColor">@color/segmented_button_foreground</item>
+        <item name="iconTint">@color/segmented_button_foreground</item>
+        <item name="strokeColor">?attr/colorOutline</item>
+    </style>
+
+    <!-- Modal navigation drawer: rounded end corners, pill-shaped active indicator -->
+    <style name="Widget.AdAway.NavigationView" parent="Widget.Material3.NavigationView">
+        <item name="backgroundTint">?attr/colorSurfaceContainerLow</item>
+        <item name="drawerLayoutCornerSize">28dp</item>
+        <item name="itemTextAppearance">@style/TextAppearance.Material3.LabelLarge</item>
+        <item name="itemShapeAppearance">@style/ShapeAppearance.Material3.Corner.Full</item>
+        <item name="itemShapeFillColor">@color/navigation_item_background</item>
+        <item name="itemIconTint">@color/navigation_item_foreground</item>
+        <item name="itemTextColor">@color/navigation_item_foreground</item>
+        <item name="itemHorizontalPadding">16dp</item>
+        <item name="itemShapeInsetStart">12dp</item>
+        <item name="itemShapeInsetEnd">12dp</item>
+        <item name="dividerInsetStart">28dp</item>
+        <item name="dividerInsetEnd">28dp</item>
     </style>
 
     <!-- Home shortcut cards: secondary container tone -->

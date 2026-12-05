@@ -146,7 +146,24 @@
 - 所有卡片改為 MaterialCardView（M3 色調、大圓角）、文字改用 M3 字級、設定頁改用 M3 開關、
   平面的 M3 標題列、Expressive FAB；歡迎畫面保留紅色品牌風格。
 
-## 8. Root 模式
+### 第四輪：導覽、設定與其他畫面
+- App 名稱改為 **AdAway A17**，避免和官方版混淆。
+- 左上角選單改為**從左側滑出的導覽抽屜**（M3 modal navigation drawer）：
+  首頁、主機來源、你的清單、DNS 請求、設定、檢查 App 更新、說明、支持、GitHub 專案。
+- **設定頁**改為 Android 16 風格：每個分類是一組圓角卡片，圖示放在彩色圓形中（依分類換色），所有子頁都有圖示。
+- **支持頁**：會在餅乾形與愛心之間變形的徽章、原作者捐款卡片（說明捐款直接給原作者 Bruce BUJON）、本分支 GitHub 卡片。
+- **App 更新頁**：改為一般主題、狀態卡（有新版時變形為爆炸形）、版本資訊，更新說明會正確顯示 Markdown（標題、項目、連結）。
+- 新增來源等表單：圓角輸入框、M3 分段按鈕。
+
+## 8. 授權
+
+- 本分支與官方相同，以 GPL-3.0 授權；修改內容依 GPL-3.0 第 5(a) 條標示於本文件與提交紀錄。
+- 內附的第三方元件與授權列在 [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md)：
+  OpenSSL 3.5（Apache-2.0，授權全文在 `webserver/jni/openssl/LICENSE.txt`）、
+  tcpdump / libpcap（BSD）、mongoose（GPLv2，獨立執行檔）等。
+- 內建清單只在執行時下載，不隨 App 散布，各自保有原本的授權。
+
+## 9. Root 模式
 
 - **相容 KernelSU / SukiSU + bindhosts 等「無系統」hosts 模組**：root 指令改在全域掛載命名空間執行（`su --mount-master`）。
   原本在 KernelSU 的 kernel umount 模式下，App 看不到模組的 hosts 掛載，結果把**真正的系統分割區** hosts 檔重新掛載為可寫並寫入，
@@ -156,7 +173,7 @@
   現在更新後會停掉舊的並用新版重新啟動（`ShellUtils.killStaleBundledExecutable`）。
 - tcpdump 加上 `-n` 參數：不再自己做反查，DNS 記錄不會混入 tcpdump 自己產生的 PTR 查詢。
 
-## 9. 翻譯
+## 10. 翻譯
 
 - 新功能的字串加入英文、繁體中文（`values-zh-rTW`）、簡體中文（`values-zh`）。
 - 繁中用語統一為 App 原本的「阻擋」；修正 Android 字串資源中換行被吃掉的問題（改用 `\n\n`）。
@@ -166,8 +183,13 @@
 ## 測試狀況（2026-12）
 
 - 37 個單元測試（其中 2 個需連線 GitHub API），lint 沒有錯誤（只有官方原本就有的翻譯/資源警告）。
-- Android 17 模擬器（16 KB 分頁）：VPN 阻擋、萬用字元阻擋、自訂 DNS、DoH、私人 DNS 警告、網路切換、更新後自動恢復。
-- Android 17 實機（KernelSU + bindhosts）：root 模式寫入模組 hosts、網頁伺服器 HTTP/HTTPS、tcpdump DNS 記錄、更新後自動換新版程式。
+- Android 17 模擬器（16 KB 分頁）：
+  - VPN 阻擋、萬用字元阻擋、自訂 DNS、DoH、私人 DNS 警告、網路切換、更新後自動恢復。
+  - 內建清單（新安裝與舊安裝）、AdAway 官方清單修復、HaGeZi 大清單匯入。
+  - 暫停 5 分鐘與立即恢復、DNS 記錄搜尋與分享、快速設定圖塊、App 內更新讀取 GitHub Release。
+  - 新介面：淺色 / 深色、Material You 開與關、導覽抽屜、設定頁、支持頁、更新頁、首次設定流程。
+- Android 17 實機（KernelSU + bindhosts）：root 模式寫入模組 hosts、網頁伺服器 HTTP/HTTPS、tcpdump DNS 記錄、
+  更新後自動換新版程式（第一版 a17-2026.12.05 時測試；之後的版本尚未在實機測試）。
 
 ## 自行編譯
 

@@ -12,12 +12,33 @@ import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
 import java.io.BufferedReader
+import java.io.ByteArrayInputStream
 import java.io.IOException
 import java.io.Reader
 import java.io.StringReader
 import java.lang.reflect.Proxy
+import java.nio.charset.StandardCharsets
 
 class SourceLoaderTest {
+
+    @Test(timeout = 5000)
+    fun streamsRawInputStreamAcrossChunkBoundaries() {
+        val sb = StringBuilder(320 * 1024)
+        val expectedCount = 12_000
+        for (i in 0 until expectedCount) {
+            sb.append("0.0.0.0 host").append(i).append(".chunk-test.example\n")
+        }
+        val bytes = sb.toString().toByteArray(StandardCharsets.UTF_8)
+        assertTrue("Test payload should exceed 256 KiB chunk size", bytes.size > 256 * 1024)
+
+        val recording = RecordingDao()
+        SourceLoader(source(allowEnabled = false, redirectEnabled = false))
+            .parse(ByteArrayInputStream(bytes), recording.dao)
+
+        assertEquals(expectedCount, recording.items.size)
+        assertEquals("host0.chunk-test.example", recording.items.first().host)
+        assertEquals("host${expectedCount - 1}.chunk-test.example", recording.items.last().host)
+    }
 
     @Test(timeout = 5000)
     fun importsPlainDomainLists() {

@@ -26,9 +26,8 @@ import org.adaway.model.error.HostError.NO_CONNECTION
 import org.adaway.model.error.HostErrorException
 import org.adaway.model.git.GitHostsSource
 import timber.log.Timber
-import java.io.BufferedReader
 import java.io.IOException
-import java.io.InputStreamReader
+import java.io.InputStream
 import java.net.HttpURLConnection.HTTP_NOT_MODIFIED
 import java.net.MalformedURLException
 import java.time.ZoneOffset
@@ -281,20 +280,19 @@ class SourceModel(private val context: Context) {
         val request = getRequestFor(source).build()
         try {
             getHttpClient().newCall(request).execute().use { response ->
-                val body = response.body
-                BufferedReader(body.charStream()).use { bufferedReader ->
-                    if (response.code == HTTP_NOT_MODIFIED) {
-                        Timber.d("Source %s was not updated since last fetch.", source.url)
-                        return
+                if (response.code == HTTP_NOT_MODIFIED) {
+                    Timber.d("Source %s was not updated since last fetch.", source.url)
+                    return
+                }
+                var entityTag = response.header(ENTITY_TAG_HEADER)
+                if (entityTag != null) {
+                    if (entityTag.startsWith(WEAK_ENTITY_TAG_PREFIX)) {
+                        entityTag = entityTag.substring(WEAK_ENTITY_TAG_PREFIX.length)
                     }
-                    var entityTag = response.header(ENTITY_TAG_HEADER)
-                    if (entityTag != null) {
-                        if (entityTag.startsWith(WEAK_ENTITY_TAG_PREFIX)) {
-                            entityTag = entityTag.substring(WEAK_ENTITY_TAG_PREFIX.length)
-                        }
-                        hostsSourceDao.updateEntityTag(source.id, entityTag)
-                    }
-                    parseSourceInputStream(source, bufferedReader)
+                    hostsSourceDao.updateEntityTag(source.id, entityTag)
+                }
+                response.body.byteStream().use { inputStream ->
+                    parseSourceInputStream(source, inputStream)
                 }
             }
         } catch (e: IOException) {
@@ -311,8 +309,8 @@ class SourceModel(private val context: Context) {
         try {
             val inputStream = context.contentResolver.openInputStream(fileUri)
                 ?: throw IOException("Could not open input stream for $hostsFileUrl.")
-            BufferedReader(InputStreamReader(inputStream)).use { bufferedReader ->
-                parseSourceInputStream(hostsSource, bufferedReader)
+            inputStream.use { stream ->
+                parseSourceInputStream(hostsSource, stream)
             }
         } catch (e: IOException) {
             throw IOException("Error while reading hosts file from $hostsFileUrl.", e)
@@ -320,10 +318,10 @@ class SourceModel(private val context: Context) {
     }
 
     @Throws(IOException::class)
-    private fun parseSourceInputStream(hostsSource: HostsSource, reader: BufferedReader) {
+    private fun parseSourceInputStream(hostsSource: HostsSource, inputStream: InputStream) {
         setState(R.string.status_parse_source, hostsSource.label)
         val startTime = System.currentTimeMillis()
-        SourceLoader(hostsSource).parse(reader, hostListItemDao)
+        SourceLoader(hostsSource).parse(inputStream, hostListItemDao)
         val endTime = System.currentTimeMillis()
         Timber.i("Parsed %s in %ds", hostsSource.url, (endTime - startTime) / 1000)
     }

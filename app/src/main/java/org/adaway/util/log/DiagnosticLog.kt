@@ -5,6 +5,12 @@ import android.content.Intent
 import android.os.Build
 import android.util.Log
 import androidx.core.content.FileProvider
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
 import timber.log.Timber
 import java.io.File
 import java.io.FileOutputStream
@@ -16,8 +22,6 @@ import java.nio.file.Files
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
-import java.util.concurrent.ExecutorService
-import java.util.concurrent.Executors
 
 object DiagnosticLog {
     private const val DIRECTORY = "diagnostic"
@@ -45,7 +49,9 @@ object DiagnosticLog {
                 Build.MODEL
             )
         } else if (!enabled && tree != null) {
-            Timber.uproot(tree!!)
+            val current = tree!!
+            Timber.uproot(current)
+            current.close()
             tree = null
         }
     }
@@ -53,15 +59,16 @@ object DiagnosticLog {
     @JvmStatic
     fun clear(context: Context) {
         val current = tree
-        val delete = Runnable {
+        val delete = {
             val directory = getDirectory(context)
             File(directory, FILE_NAME).delete()
             File(directory, OLD_FILE_NAME).delete()
+            Unit
         }
         if (current != null) {
-            current.executor.execute(delete)
+            current.enqueue(delete)
         } else {
-            delete.run()
+            delete()
         }
     }
 
@@ -108,18 +115,27 @@ object DiagnosticLog {
         "?"
     }
 
+    @OptIn(ExperimentalCoroutinesApi::class)
     private class Tree(directory: File) : Timber.DebugTree() {
         private val file = File(directory, FILE_NAME)
         private val oldFile = File(directory, OLD_FILE_NAME)
-        val executor: ExecutorService = Executors.newSingleThreadExecutor { Thread(it, "DiagnosticLog") }
+        private val writeScope = CoroutineScope(SupervisorJob() + Dispatchers.IO.limitedParallelism(1))
         private val dateFormat = SimpleDateFormat("MM-dd HH:mm:ss.SSS", Locale.ROOT)
+
+        fun enqueue(block: () -> Unit) {
+            writeScope.launch { block() }
+        }
+
+        fun close() {
+            writeScope.cancel()
+        }
 
         override fun isLoggable(tag: String?, priority: Int): Boolean = priority >= Log.INFO
 
         override fun log(priority: Int, tag: String?, message: String, t: Throwable?) {
             val time = System.currentTimeMillis()
             val thread = Thread.currentThread().name
-            executor.execute { write(time, priority, tag, thread, message, t) }
+            writeScope.launch { write(time, priority, tag, thread, message, t) }
         }
 
         private fun write(

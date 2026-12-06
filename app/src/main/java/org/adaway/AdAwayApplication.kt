@@ -29,9 +29,7 @@ class AdAwayApplication : Application() {
             val method = PreferenceHelper.getAdBlockMethod(this)
             val current = _adBlockModel
             if (current == null || current.method != method) {
-                if (current is VpnModel) {
-                    current.release()
-                }
+                current?.release()
                 _adBlockModel = AdBlockModel.build(this, method)
             }
             return _adBlockModel!!

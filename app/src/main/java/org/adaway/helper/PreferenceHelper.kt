@@ -3,6 +3,10 @@ package org.adaway.helper
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.appcompat.app.AppCompatDelegate
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import org.adaway.R
 import org.adaway.model.adblocking.AdBlockMethod
 import org.adaway.util.Constants
@@ -13,6 +17,23 @@ object PreferenceHelper {
 
     private fun prefs(context: Context): SharedPreferences =
         context.applicationContext.getSharedPreferences(Constants.PREFS_NAME, Context.MODE_PRIVATE)
+
+    /**
+     * Observe changes to [getAdBlockMethod] reactively without polling or main-thread re-reads.
+     */
+    fun observeAdBlockMethod(context: Context): Flow<AdBlockMethod> = callbackFlow {
+        val appContext = context.applicationContext
+        val sharedPrefs = prefs(appContext)
+        val key = appContext.getString(R.string.pref_ad_block_method_key)
+        trySend(getAdBlockMethod(appContext))
+        val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, changedKey ->
+            if (changedKey == null || changedKey == key) {
+                trySend(getAdBlockMethod(appContext))
+            }
+        }
+        sharedPrefs.registerOnSharedPreferenceChangeListener(listener)
+        awaitClose { sharedPrefs.unregisterOnSharedPreferenceChangeListener(listener) }
+    }.distinctUntilChanged()
 
     @JvmStatic
     fun getDynamicColors(context: Context): Boolean = prefs(context).getBoolean(

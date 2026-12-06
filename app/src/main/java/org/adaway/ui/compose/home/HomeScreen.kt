@@ -74,6 +74,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -104,15 +105,15 @@ fun HomeScreen(
     onNavigatePrefs: () -> Unit,
     onNavigateUpdate: () -> Unit,
     onNavigateHelp: () -> Unit,
-    onNavigateSupport: () -> Unit
+    onNavigateSupport: () -> Unit,
+    homeViewModel: HomeViewModel = viewModel()
 ) {
     val context = LocalContext.current
     val app = remember(context) { context.applicationContext as AdAwayApplication }
-    val db = remember(context) { AppDatabase.getInstance(context) }
     val scope = rememberCoroutineScope()
     val drawerState = rememberDrawerState(DrawerValue.Closed)
 
-    val method = PreferenceHelper.getAdBlockMethod(context)
+    val method by homeViewModel.adBlockMethod.collectAsState()
     val adBlockModel = remember(method) { app.adBlockModel }
     val sourceModel = app.sourceModel
     val updateModel = app.updateModel
@@ -124,11 +125,12 @@ fun HomeScreen(
     val manifest by updateModel.manifest.collectAsState()
     val hasAppUpdate = manifest?.updateAvailable == true
 
-    val blockedCount by remember(db) { db.hostsListItemDao().observeBlockedHostCount() }.collectAsState(initial = 0)
-    val allowedCount by remember(db) { db.hostsListItemDao().observeAllowedHostCount() }.collectAsState(initial = 0)
-    val redirectCount by remember(db) { db.hostsListItemDao().observeRedirectHostCount() }.collectAsState(initial = 0)
-    val upToDateSources by remember(db) { db.hostsSourceDao().observeUpToDateCount() }.collectAsState(initial = 0)
-    val outdatedSources by remember(db) { db.hostsSourceDao().observeOutdatedCount() }.collectAsState(initial = 0)
+    val blockedCount by homeViewModel.blockedCount.collectAsState()
+    val allowedCount by homeViewModel.allowedCount.collectAsState()
+    val redirectCount by homeViewModel.redirectCount.collectAsState()
+    val upToDateSources by homeViewModel.upToDateSources.collectAsState()
+    val outdatedSources by homeViewModel.outdatedSources.collectAsState()
+    val strictPrivateDns by homeViewModel.strictPrivateDns.collectAsState()
 
     var isBusy by remember { mutableStateOf(false) }
     var isSyncingSources by remember { mutableStateOf(false) }
@@ -144,15 +146,6 @@ fun HomeScreen(
             delay(500L)
         }
         nowMs = System.currentTimeMillis()
-    }
-
-    var strictPrivateDns by remember { mutableStateOf<String?>(null) }
-    LaunchedEffect(method, isApplied) {
-        strictPrivateDns = if (method == AdBlockMethod.VPN) {
-            withContext(Dispatchers.IO) { PrivateDnsUtils.getStrictModeServer(context) }
-        } else {
-            null
-        }
     }
 
     fun performApply() {

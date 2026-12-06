@@ -2,12 +2,13 @@ package org.adaway.model.adblocking
 
 import android.content.Context
 import android.content.SharedPreferences
-import android.os.Handler
-import android.os.Looper
 import androidx.annotation.StringRes
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -64,16 +65,7 @@ abstract class AdBlockModel protected constructor(
     /**
      * Resumes on time while the process is alive (the scheduled job may run minutes late).
      */
-    private val resumeHandler = Handler(Looper.getMainLooper())
-    private val resumeTask = Runnable {
-        ioScope.launch {
-            try {
-                resume()
-            } catch (e: HostErrorException) {
-                Timber.w(e, "Failed to resume ad blocking.")
-            }
-        }
-    }
+    private var resumeJob: Job? = null
 
     init {
         val storedPause = getPreferences().getLong(PAUSED_UNTIL_KEY, 0)
@@ -110,8 +102,15 @@ abstract class AdBlockModel protected constructor(
         val alreadyPaused = isPaused
         setPausedUntil(until)
         // Precise in-process timer, with a background job as fallback if the process is killed
-        resumeHandler.removeCallbacks(resumeTask)
-        resumeHandler.postDelayed(resumeTask, PAUSE_DURATION_MS)
+        resumeJob?.cancel()
+        resumeJob = ioScope.launch {
+            delay(PAUSE_DURATION_MS)
+            try {
+                resume()
+            } catch (e: HostErrorException) {
+                Timber.w(e, "Failed to resume ad blocking.")
+            }
+        }
         PauseResumeWorker.schedule(context, PAUSE_DURATION_MS)
         if (!alreadyPaused) {
             onPause()
@@ -146,7 +145,8 @@ abstract class AdBlockModel protected constructor(
             return
         }
         setPausedUntil(0)
-        resumeHandler.removeCallbacks(resumeTask)
+        resumeJob?.cancel()
+        resumeJob = null
         if (cancelJob) {
             PauseResumeWorker.cancel(context)
         }
@@ -264,6 +264,15 @@ abstract class AdBlockModel protected constructor(
      */
     open val stats: DnsStats?
         get() = null
+
+    /**
+     * Release background jobs and scopes when switching ad-block methods.
+     */
+    open fun release() {
+        resumeJob?.cancel()
+        resumeJob = null
+        ioScope.cancel()
+    }
 
     companion object {
         /**

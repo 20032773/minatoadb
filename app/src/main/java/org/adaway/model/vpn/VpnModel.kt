@@ -101,9 +101,10 @@ class VpnModel(context: Context) : AdBlockModel(context) {
     }
 
     /**
-     * Release observers when switching ad-block methods.
+     * Release observers and native rules when switching ad-block methods.
      */
-    fun release() {
+    override fun release() {
+        super.release()
         rustRulesLoaded = false
         NativeDns.clearRules()
         scope.cancel()

@@ -38,14 +38,20 @@ import android.os.Build.VERSION.SDK_INT
 import android.os.Build.VERSION_CODES.UPSIDE_DOWN_CAKE
 import android.os.Handler
 import android.os.Looper
-import android.os.Message
 import android.os.SystemClock
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.ServiceCompat
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 import org.adaway.AdAwayApplication
 import org.adaway.R
 import org.adaway.broadcast.Command
@@ -71,7 +77,6 @@ import org.adaway.vpn.VpnStatus.WAITING_FOR_NETWORK
 import org.adaway.vpn.dns.DnsServerMapper
 import org.adaway.vpn.worker.VpnWorker
 import timber.log.Timber
-import java.lang.ref.WeakReference
 
 /**
  * This class is the VPN platform service implementation.
@@ -84,8 +89,13 @@ import java.lang.ref.WeakReference
  *
  * @author Bruce BUJON (bruce.bujon(at)gmail(dot)com)
  */
-class VpnService : android.net.VpnService(), Handler.Callback {
-    private val handler: MyHandler = MyHandler(this)
+class VpnService : android.net.VpnService() {
+    private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+
+    /**
+     * Platform [Handler] required by `ConnectivityManager.registerNetworkCallback`.
+     */
+    private val networkCallbackHandler = Handler(Looper.getMainLooper())
 
     /**
      * The last notified status, to refresh the notification.
@@ -116,7 +126,7 @@ class VpnService : android.net.VpnService(), Handler.Callback {
      */
     private var wifiPauseTracker: WifiPauseTracker? = null
 
-    private val reconcileTask = Runnable { reconcile() }
+    private var reconcileJob: Job? = null
 
     /*
      * VPN Service.
@@ -126,7 +136,7 @@ class VpnService : android.net.VpnService(), Handler.Callback {
         Timber.d("Creating VPN service…")
         alive = true
         registerNetworkCallback()
-        wifiPauseTracker = WifiPauseTracker(this, handler, ::onWifiPauseChanged).also {
+        wifiPauseTracker = WifiPauseTracker(this, networkCallbackHandler, ::onWifiPauseChanged).also {
             it.start()
         }
     }
@@ -202,20 +212,10 @@ class VpnService : android.net.VpnService(), Handler.Callback {
         }
         (application as AdAwayApplication).adBlockModel.stats?.saveLater()
         cancelReconcile()
+        serviceScope.cancel()
         unregisterNetworkCallback()
         vpnWorker.stop()
         Timber.d("Destroyed VPN service.")
-    }
-
-    /*
-     * Handler callback.
-     */
-
-    override fun handleMessage(message: Message): Boolean {
-        if (message.what == VPN_STATUS_UPDATE_MESSAGE_TYPE) {
-            updateVpnStatus(VpnStatus.fromCode(message.arg1))
-        }
-        return true
     }
 
     /**
@@ -224,8 +224,9 @@ class VpnService : android.net.VpnService(), Handler.Callback {
      * @param status The new VPN status.
      */
     fun notifyVpnStatus(status: VpnStatus) {
-        val statusMessage = handler.obtainMessage(VPN_STATUS_UPDATE_MESSAGE_TYPE, status.toCode(), 0)
-        handler.sendMessage(statusMessage)
+        serviceScope.launch {
+            updateVpnStatus(status)
+        }
     }
 
     private fun startVpn() {
@@ -287,12 +288,16 @@ class VpnService : android.net.VpnService(), Handler.Callback {
 
     private fun scheduleReconcile() {
         reconcileRetries = RECONCILE_MAX_RETRIES
-        handler.removeCallbacks(reconcileTask)
-        handler.postDelayed(reconcileTask, RECONCILE_DEBOUNCE_DELAY_MS)
+        reconcileJob?.cancel()
+        reconcileJob = serviceScope.launch {
+            delay(RECONCILE_DEBOUNCE_DELAY_MS)
+            reconcile()
+        }
     }
 
     private fun cancelReconcile() {
-        handler.removeCallbacks(reconcileTask)
+        reconcileJob?.cancel()
+        reconcileJob = null
     }
 
     /**
@@ -323,8 +328,11 @@ class VpnService : android.net.VpnService(), Handler.Callback {
         if (current == null) {
             // The tunnel is being established: check again once it is
             if (reconcileRetries-- > 0) {
-                handler.removeCallbacks(reconcileTask)
-                handler.postDelayed(reconcileTask, RECONCILE_DEBOUNCE_DELAY_MS)
+                reconcileJob?.cancel()
+                reconcileJob = serviceScope.launch {
+                    delay(RECONCILE_DEBOUNCE_DELAY_MS)
+                    reconcile()
+                }
             }
             return
         }
@@ -472,7 +480,7 @@ class VpnService : android.net.VpnService(), Handler.Callback {
             .addCapability(NET_CAPABILITY_NOT_VPN)
             .build()
         initializeNetworks(connectivityManager)
-        connectivityManager.registerNetworkCallback(networkRequest, networkCallback, handler)
+        connectivityManager.registerNetworkCallback(networkRequest, networkCallback, networkCallbackHandler)
     }
 
     private fun unregisterNetworkCallback() {
@@ -539,16 +547,6 @@ class VpnService : android.net.VpnService(), Handler.Callback {
         }
     }
 
-    /* The handler may only keep a weak reference around, otherwise it leaks */
-    private class MyHandler(callback: Callback) : Handler(requireNotNull(Looper.myLooper())) {
-        private val callback: WeakReference<Callback> = WeakReference(callback)
-
-        override fun handleMessage(msg: Message) {
-            callback.get()?.handleMessage(msg)
-            super.handleMessage(msg)
-        }
-    }
-
     companion object {
         /**
          * The intent action to rebuild the running VPN tunnel and apply changed settings.
@@ -583,11 +581,6 @@ class VpnService : android.net.VpnService(), Handler.Callback {
         private const val REQUEST_CODE_START = 43
         private const val REQUEST_CODE_PAUSE = 42
         private const val REQUEST_CODE_PAUSE_BRIEFLY = 44
-
-        /*
-         * Handler related.
-         */
-        private const val VPN_STATUS_UPDATE_MESSAGE_TYPE = 0
 
         /**
          * Delay to coalesce network change events before reconciling the tunnel (in milliseconds).

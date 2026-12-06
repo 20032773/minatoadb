@@ -36,7 +36,6 @@ import org.adaway.model.adblocking.AdBlockMethod;
 import org.adaway.model.adblocking.AdBlockModel;
 import org.adaway.model.error.HostErrorException;
 import org.adaway.util.AppExecutors;
-import org.adaway.util.WebServerUtils;
 
 import java.io.BufferedWriter;
 import java.io.File;
@@ -169,10 +168,6 @@ public class RootModel extends AdBlockModel {
         // Replace the executables still running from a previous application version
         if (TcpdumpUtils.stopStaleTcpdump(context)) {
             TcpdumpUtils.startTcpdump(context);
-        }
-        WebServerUtils.stopStaleWebServer(context);
-        if (PreferenceHelper.getWebServerEnabled(context) && !WebServerUtils.isWebServerRunning()) {
-            WebServerUtils.startWebServer(context);
         }
     }
 

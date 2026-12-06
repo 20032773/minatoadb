@@ -18,12 +18,6 @@
     <string name="text_update">Zehaztutako iturburuetako hostalari agiri guztiak jeitsi eta batu dira zeure zerrendarekin eta hostalari agiri bat bezala ezarri dira zure sisteman.</string>
     <string name="button_enable_hosts">Gaitu iragarki-blokeatzailea</string>
     <string name="button_disable_hosts">Ezgaitu iragarki-blokeatzailea</string>
-    <string name="header_webserver">Web zerbitzaria</string>
-    <string name="webserver_status_running">Exekutatzen</string>
-    <string name="webserver_status_stopped">Geldituta</string>
-    <string name="webserver_toggle_text">Hasi edo gelditu web zerbitzua localhost-en, blokeatutako ostalari-izenen eskaerei erantzuteko.</string>
-    <string name="button_enable_webserver">Gaitu web zerbitzaria</string>
-    <string name="button_disable_webserver">Desgaitu web zerbitzaria</string>
     <string name="header_vpn">VPN</string>
     <string name="vpn_status_running">Abian</string>
     <string name="vpn_status_stopped">Geldirik</string>

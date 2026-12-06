@@ -18,11 +18,6 @@
     <string name="text_update">تمامی فایلهای hosts جدید از منابع تعریف شده دریافت شدند و با لیستی که از قبل موجود بوده است در یک قالب یک فایل hosts واحد یکی شدند.</string>
     <string name="button_enable_hosts">فعالسازی توقف تبلیغات</string>
     <string name="button_disable_hosts">غیر فعال کردن برنامه ضد تبلیغات</string>
-    <string name="header_webserver">وب سرور</string>
-    <string name="webserver_status_running">در حال اجرا</string>
-    <string name="webserver_status_stopped">متوقف شده</string>
-    <string name="button_enable_webserver">فعالسازی وب سرور</string>
-    <string name="button_disable_webserver">غیرفعالسازی وب سرور</string>
     <!--Checkbox List-->
     <string name="checkbox_list_context_title">ویرایش ورودی</string>
     <string name="checkbox_list_context_apply">اعمال تغییرات</string>

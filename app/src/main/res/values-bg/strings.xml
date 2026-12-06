@@ -18,12 +18,6 @@
     <string name="text_update">Всички hosts файлове от зададените източници се изтеглят, сливат се с вашите списъци и се инсталират като един host файл във вашата система.</string>
     <string name="button_enable_hosts">Включване блокирането на реклами</string>
     <string name="button_disable_hosts">Изключване блокирането на реклами</string>
-    <string name="header_webserver">Уеб сървър</string>
-    <string name="webserver_status_running">Включен</string>
-    <string name="webserver_status_stopped">Изключен</string>
-    <string name="webserver_toggle_text">Включване или изключване на местен уеб сървър, отговарящ на заявки към блокирани хостове.</string>
-    <string name="button_enable_webserver">Включване на уеб сървър</string>
-    <string name="button_disable_webserver">Изключване на уеб сървър</string>
     <string name="header_vpn">VPN</string>
     <string name="vpn_status_running">Работи</string>
     <string name="vpn_status_stopped">Спрян</string>

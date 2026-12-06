@@ -10,7 +10,7 @@ AdAway is an open source ad blocker for Android using the hosts file and local v
 
 > **MinatoADB** — a personal ad blocker based on AdAway, for Android 12 to 17 (application ID `com.minatoadb`,
 > installed separately from AdAway): targetSdk 37 and 16 KB page aligned, Material You + Material 3 Expressive interface,
-> OpenSSL 3.5, tcpdump 4.99, DNS over HTTPS / custom DNS, per-app DNS log, statistics, domain check, pause on Wi-Fi
+> tcpdump 4.99, DNS over HTTPS / custom DNS, per-app DNS log, statistics, domain check, pause on Wi-Fi
 > networks, extra built-in hosts sources and many fixes. It is not affiliated with the AdAway project.
 > What changed and why: [CHANGES.zh-TW.md](CHANGES.zh-TW.md) (Traditional Chinese).
 > Downloads: [Releases](https://github.com/20032773/minatoadb/releases).

@@ -15,9 +15,6 @@
     <string name="text_help">Adaway ye un programa gratuitu y de códigu abiertu diseñáu pa bloquiar anuncios. Va en cata de les direiciones de les redes d\'anuncios pa bloquiales nel preséu.\n¿Quies saber más? ¡Mira l\'ayuda d\'embaxo!</string>
     <string name="text_update">Tolos ficheros «Hosts» de les fontes defeníes báxense, amiéstense coles tos propies llistes ya instálense como un ficheru «Hosts» nel sistema.</string>
     <string name="button_enable_hosts">Activar el bloquéu d\'anuncios</string>
-    <string name="header_webserver">Sirvidor web</string>
-    <string name="webserver_status_running">N\'execución</string>
-    <string name="webserver_status_stopped">En parada</string>
     <string name="header_vpn">VPN</string>
     <!--Checkbox List-->
     <string name="checkbox_list_context_title">Editar entrada</string>

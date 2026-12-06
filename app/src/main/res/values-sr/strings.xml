@@ -13,8 +13,6 @@
     <string name="text_update">Sve host-ove datoteke sa određenih izvora su preuzete, spojene sa vašom listom i instalirane kao datoteke jednog host-a na vašem sistemu.</string>
     <string name="button_enable_hosts">Omogući Ad Blocking</string>
     <string name="button_disable_hosts">Onemogući Ad Blocking</string>
-    <string name="button_enable_webserver">Omogući webserver</string>
-    <string name="button_disable_webserver">Onemogući webserver</string>
     <!--Checkbox List-->
     <string name="checkbox_list_context_title">Uredi ulazak</string>
     <string name="checkbox_list_context_apply">Primeni</string>

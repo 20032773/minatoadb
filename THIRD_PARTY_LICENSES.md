@@ -47,17 +47,9 @@ If not, see <https://www.gnu.org/licenses/>.
   https://www.tcpdump.org/  
   BSD 3-Clause License, see [tcpdump/jni/libpcap/LICENSE](tcpdump/jni/libpcap/LICENSE)
 
-* Mongoose Webserver 7.24 (separate webserver executable)  
-  https://github.com/cesanta/mongoose  
-  GPLv2 License, see [webserver/jni/mongoose/LICENSE](webserver/jni/mongoose/LICENSE)
-
 * OkHttp  
   https://github.com/square/okhttp  
   Apache License v2
-
-* OpenSSL 3.5.10 (statically linked into the webserver executable)  
-  https://www.openssl.org/  
-  Apache License v2, see [webserver/jni/openssl/LICENSE.txt](webserver/jni/openssl/LICENSE.txt)
 
 * Pcap4J  
   https://github.com/kaitoy/pcap4j  

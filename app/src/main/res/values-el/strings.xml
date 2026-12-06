@@ -18,12 +18,6 @@
     <string name="text_update">Όλα τα αρχεία hosts από τις πηγές που ορίστηκαν λήφθηκαν, συγχωνεύθηκαν με τις δικές σας λίστες και εγκαταστάθηκαν ως ένα αρχείο hosts στο σύστημά σας.</string>
     <string name="button_enable_hosts">Ενεργοποίηση του αποκλεισμού διαφημίσεων</string>
     <string name="button_disable_hosts">Απενεργοποίηση του αποκλεισμού διαφημίσεων</string>
-    <string name="header_webserver">Διακομιστής διαδικτύου</string>
-    <string name="webserver_status_running">Εκτελείται</string>
-    <string name="webserver_status_stopped">Διακόπηκε</string>
-    <string name="webserver_toggle_text">Ξεκινήστε ή διακόψτε webserver στο localhost για να απαντήσετε σε αιτήματα σε αποκλεισμένα hostnames.</string>
-    <string name="button_enable_webserver">Ενεργοποίηση του διακομιστή ιστοσελίδων</string>
-    <string name="button_disable_webserver">Απενεργοποήση διακομιστή διαδικτύου</string>
     <string name="header_vpn">VPN</string>
     <string name="vpn_status_running">Εκτελείται</string>
     <string name="vpn_status_stopped">Διακόπηκε</string>

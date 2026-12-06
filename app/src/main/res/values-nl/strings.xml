@@ -18,12 +18,6 @@
     <string name="text_update">Alle hosts-bestanden van de gedefinieerde bronnen worden gedownload, samengevoegd met uw eigen lijsten en als één hosts-bestand op uw systeem geïnstalleerd.</string>
     <string name="button_enable_hosts">Advertentieblokkering inschakelen</string>
     <string name="button_disable_hosts">Advertentieblokkering uitschakelen</string>
-    <string name="header_webserver">Webserver</string>
-    <string name="webserver_status_running">Actief</string>
-    <string name="webserver_status_stopped">Gestopt</string>
-    <string name="webserver_toggle_text">Start of stop de webserver op localhost om verzoeken aan geblokkeerde hostnamen te beantwoorden.</string>
-    <string name="button_enable_webserver">Webserver inschakelen</string>
-    <string name="button_disable_webserver">Webserver uitschakelen</string>
     <string name="header_vpn">VPN</string>
     <string name="vpn_status_running">Actief</string>
     <string name="vpn_status_stopped">Gestopt</string>

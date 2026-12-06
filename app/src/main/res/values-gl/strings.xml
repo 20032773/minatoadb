@@ -16,11 +16,6 @@
     <string name="icon_update_status">Estado da actualización</string>
     <string name="button_enable_hosts">Habilitar bloqueo de publicidade</string>
     <string name="button_disable_hosts">Deshabilitar bloqueo de publicidade</string>
-    <string name="header_webserver">Servidor web</string>
-    <string name="webserver_status_running">En execución</string>
-    <string name="webserver_status_stopped">Detido</string>
-    <string name="button_enable_webserver">Habilitar servidor web</string>
-    <string name="button_disable_webserver">Deshabilitar servidor web</string>
     <string name="header_vpn">VPN</string>
     <string name="vpn_status_running">En execución</string>
     <string name="vpn_status_stopped">Detido</string>

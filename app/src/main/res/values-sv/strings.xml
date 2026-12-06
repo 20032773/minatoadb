@@ -18,12 +18,6 @@
     <string name="text_update">Alla värdfiler från de förinställda källorna är hämtade, ihopslagna med dina egna listor och tillämpade som en värdfil på ditt system.</string>
     <string name="button_enable_hosts">Aktivera annonsblockering</string>
     <string name="button_disable_hosts">Inaktivera annonsblockering</string>
-    <string name="header_webserver">Webbserver</string>
-    <string name="webserver_status_running">Körs</string>
-    <string name="webserver_status_stopped">Stoppad</string>
-    <string name="webserver_toggle_text">Starta eller stoppa webbservern från att svara på förfrågningar till blockerade värdnamn.</string>
-    <string name="button_enable_webserver">Aktivera webbserver</string>
-    <string name="button_disable_webserver">Inaktivera webbserver</string>
     <string name="header_vpn">VPN</string>
     <string name="vpn_status_running">Körs</string>
     <string name="vpn_status_stopped">Stoppad</string>

@@ -41,7 +41,7 @@ public class UpdateReceiver extends BroadcastReceiver {
             });
             AdBlockMethod adBlockMethod = PreferenceHelper.getAdBlockMethod(context);
             if (adBlockMethod == ROOT) {
-                // Building the root model replaces the web server and tcpdump of the previous version
+                // Building the root model replaces the tcpdump of the previous version
                 application.getAdBlockModel();
             } else if (adBlockMethod == VPN && vpnStarted
                     && android.net.VpnService.prepare(context) == null) {

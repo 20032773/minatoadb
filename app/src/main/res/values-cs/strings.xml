@@ -18,12 +18,6 @@
     <string name="text_update">Všechny soubory hostitelů z vybraných zdrojů budou staženy, sloučeny s vašimi vlastními seznamy a aplikovány do vašeho systému jako jeden soubor hostitelů.</string>
     <string name="button_enable_hosts">Zapnout blokování reklam</string>
     <string name="button_disable_hosts">Vypnout blokování reklam</string>
-    <string name="header_webserver">Webový server</string>
-    <string name="webserver_status_running">Spuštěn</string>
-    <string name="webserver_status_stopped">Vypnut</string>
-    <string name="webserver_toggle_text">Zapnout nebo vypnout webový server pro odpovídání na požadavky na jména zablokovaných hostitelů.</string>
-    <string name="button_enable_webserver">Povolit webový server</string>
-    <string name="button_disable_webserver">Zakázat webový server</string>
     <string name="header_vpn">VPN</string>
     <string name="vpn_status_running">Spuštěna</string>
     <string name="vpn_status_stopped">Vypnuta</string>

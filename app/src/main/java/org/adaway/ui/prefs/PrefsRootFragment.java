@@ -1,29 +1,16 @@
 package org.adaway.ui.prefs;
 
-import static android.provider.Settings.ACTION_SECURITY_SETTINGS;
 import static android.widget.Toast.LENGTH_SHORT;
 import static org.adaway.ui.prefs.PrefsActivity.PREFERENCE_NOT_FOUND;
 import static org.adaway.util.Constants.ANDROID_SYSTEM_ETC_HOSTS;
 import static org.adaway.util.Constants.PREFS_NAME;
-import static org.adaway.util.WebServerUtils.TEST_URL;
-import static org.adaway.util.WebServerUtils.copyCertificate;
-import static org.adaway.util.WebServerUtils.getWebServerState;
-import static org.adaway.util.WebServerUtils.isWebServerRunning;
-import static org.adaway.util.WebServerUtils.startWebServer;
-import static org.adaway.util.WebServerUtils.stopWebServer;
 
 import android.content.Context;
-import android.content.Intent;
-import android.content.SharedPreferences;
-import android.net.Uri;
 import android.os.Bundle;
 import android.widget.Toast;
 
-import androidx.activity.result.ActivityResultLauncher;
-import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.preference.Preference;
-import androidx.preference.SwitchPreferenceCompat;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.common.net.InetAddresses;
@@ -37,94 +24,31 @@ import java.net.Inet4Address;
 import java.net.Inet6Address;
 import java.net.InetAddress;
 
-import timber.log.Timber;
-
 /**
  * This fragment is the preferences fragment for root ad blocker.
  *
  * @author Bruce BUJON (bruce.bujon(at)gmail(dot)com)
  */
-public class PrefsRootFragment extends M3PreferenceFragment implements SharedPreferences.OnSharedPreferenceChangeListener {
+public class PrefsRootFragment extends M3PreferenceFragment {
     /**
      * The number of lines shown by the hosts file viewer.
      */
     private static final int HOSTS_PREVIEW_LINES = 500;
-    /**
-     * The webserver certificate mime type.
-     */
-    private static final String CERTIFICATE_MIME_TYPE = "application/x-x509-ca-cert";
-    /**
-     * The launcher to start open hosts file activity.
-     */
-    /**
-     * The launcher to prepare web service certificate activity.
-     */
-    private ActivityResultLauncher<String> prepareCertificateLauncher;
 
     @Override
     public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
         // Configure preferences
         getPreferenceManager().setSharedPreferencesName(PREFS_NAME);
         addPreferencesFromResource(R.xml.preferences_root);
-        // Register for activities
-        registerForPrepareCertificateActivity();
         // Bind pref actions
         bindOpenHostsFile();
         bindRedirection();
-        bindWebServerPrefAction();
-        bindWebServerTest();
-        bindWebServerCertificate();
-        // Update current state
-        updateWebServerState();
-        // Register as listener
-        getPreferenceManager().getSharedPreferences().registerOnSharedPreferenceChangeListener(this);
     }
 
     @Override
     public void onAttach(@NonNull Context context) {
         super.onAttach(context);
         PrefsActivity.setAppBarTitle(this, R.string.pref_root_title);
-    }
-
-    @Override
-    public void onResume() {
-        super.onResume();
-        // Update current state
-        updateWebServerState();
-    }
-
-    @Override
-    public void onDestroyView() {
-        super.onDestroyView();
-        // Unregister as listener
-        getPreferenceManager().getSharedPreferences().unregisterOnSharedPreferenceChangeListener(this);
-    }
-
-    @Override
-    public void onSharedPreferenceChanged(SharedPreferences sharedPreferences, String key) {
-        Context context = requireContext();
-        // Restart web server on icon change
-        if (context.getString(R.string.pref_webserver_icon_key).equals(key)) {
-            AppExecutors executors = AppExecutors.getInstance();
-            executors.diskIO().execute(() -> {
-                if (isWebServerRunning()) {
-                    stopWebServer();
-                    startWebServer(context);
-                }
-                executors.mainThread().execute(() -> {
-                    if (isAdded()) {
-                        updateWebServerState();
-                    }
-                });
-            });
-        }
-    }
-
-    private void registerForPrepareCertificateActivity() {
-        this.prepareCertificateLauncher = registerForActivityResult(
-                new ActivityResultContracts.CreateDocument(CERTIFICATE_MIME_TYPE),
-                this::prepareWebServerCertificate
-        );
     }
 
     private void bindOpenHostsFile() {
@@ -203,96 +127,5 @@ public class PrefsRootFragment extends M3PreferenceFragment implements SharedPre
             Toast.makeText(requireContext(), R.string.pref_redirection_invalid, LENGTH_SHORT).show();
         }
         return valid;
-    }
-
-    private void bindWebServerPrefAction() {
-        Context context = requireContext();
-        // Start web server when preference is enabled
-        SwitchPreferenceCompat webServerEnabledPref = findPreference(getString(R.string.pref_webserver_enabled_key));
-        assert webServerEnabledPref != null : PREFERENCE_NOT_FOUND;
-        webServerEnabledPref.setOnPreferenceChangeListener((preference, newValue) -> {
-            boolean enable = Boolean.TRUE.equals(newValue);
-            // Root shell commands must not block the main thread
-            AppExecutors executors = AppExecutors.getInstance();
-            executors.diskIO().execute(() -> {
-                if (enable) {
-                    startWebServer(context);
-                } else {
-                    stopWebServer();
-                }
-                boolean running = isWebServerRunning();
-                executors.mainThread().execute(() -> {
-                    if (running != enable) {
-                        // Revert the switch when the server could not be started or stopped
-                        webServerEnabledPref.setChecked(running);
-                    }
-                    if (isAdded()) {
-                        updateWebServerState();
-                    }
-                });
-            });
-            return true;
-        });
-    }
-
-    private void bindWebServerTest() {
-        Preference webServerTest = findPreference(getString(R.string.pref_webserver_test_key));
-        assert webServerTest != null : PREFERENCE_NOT_FOUND;
-        webServerTest.setOnPreferenceClickListener(preference -> {
-            Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(TEST_URL));
-            startActivity(intent);
-            return true;
-        });
-    }
-
-    private void bindWebServerCertificate() {
-        Preference webServerTest = findPreference(getString(R.string.pref_webserver_certificate_key));
-        assert webServerTest != null : PREFERENCE_NOT_FOUND;
-        webServerTest.setOnPreferenceClickListener(preference -> {
-            this.prepareCertificateLauncher.launch("minatoadb-webserver-certificate.crt");
-            return true;
-        });
-    }
-
-    private void prepareWebServerCertificate(Uri uri) {
-        // Check user selected document
-        if (uri == null) {
-            return;
-        }
-        Timber.d("Certificate URI: %s", uri);
-        copyCertificate(requireActivity(), uri);
-        new MaterialAlertDialogBuilder(requireContext())
-                .setCancelable(true)
-                .setTitle(R.string.pref_webserver_certificate_dialog_title)
-                .setMessage(R.string.pref_webserver_certificate_dialog_content)
-                .setPositiveButton(
-                        R.string.pref_webserver_certificate_dialog_action,
-                        (dialog, which) -> {
-                            dialog.dismiss();
-                            Intent intent = new Intent(ACTION_SECURITY_SETTINGS);
-                            startActivity(intent);
-                        })
-                .create()
-                .show();
-    }
-
-    private void updateWebServerState() {
-        Preference webServerTest = findPreference(getString(R.string.pref_webserver_test_key));
-        assert webServerTest != null : PREFERENCE_NOT_FOUND;
-        webServerTest.setSummary(R.string.pref_webserver_state_checking);
-        AppExecutors executors = AppExecutors.getInstance();
-        executors.networkIO().execute(() -> {
-                    // Wait for server to start
-                    try {
-                        Thread.sleep(500);
-                    } catch (InterruptedException e) {
-                        Thread.currentThread().interrupt();
-                    }
-                    int summaryResId = getWebServerState();
-                    executors.mainThread().execute(
-                            () -> webServerTest.setSummary(summaryResId)
-                    );
-                }
-        );
     }
 }

@@ -30,7 +30,6 @@ import android.content.Intent;
 
 import org.adaway.helper.PreferenceHelper;
 import org.adaway.model.adblocking.AdBlockMethod;
-import org.adaway.util.WebServerUtils;
 import org.adaway.vpn.VpnServiceControls;
 
 import timber.log.Timber;
@@ -46,10 +45,6 @@ public class BootReceiver extends BroadcastReceiver {
         if (ACTION_BOOT_COMPLETED.equals(intent.getAction())) {
             Timber.d("BootReceiver invoked.");
             AdBlockMethod adBlockMethod = PreferenceHelper.getAdBlockMethod(context);
-            // Start web server on boot if enabled in preferences
-            if (adBlockMethod == ROOT && PreferenceHelper.getWebServerEnabled(context)) {
-                WebServerUtils.startWebServer(context);
-            }
             if (adBlockMethod == VPN && PreferenceHelper.getVpnServiceOnBoot(context)) {
                 // Ensure VPN is prepared
                 Intent prepareIntent = android.net.VpnService.prepare(context);

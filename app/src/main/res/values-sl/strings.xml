@@ -18,12 +18,6 @@
     <string name="text_update">Vse hosts datoteke danih virov so prenešene, združene z vašimi osebnimi seznami in nameščene kot ena hosts datoteka na vašem sistemu.</string>
     <string name="button_enable_hosts">Omogoči zaviranje oglasov</string>
     <string name="button_disable_hosts">Onemogoči zaviranje oglasov</string>
-    <string name="header_webserver">Spletni strežnik</string>
-    <string name="webserver_status_running">Izvajanje</string>
-    <string name="webserver_status_stopped">Ustavljeno</string>
-    <string name="webserver_toggle_text">Zaženite ali zaustavite spletni strežnik na lokalnem gostitelju, da odgovorite na zahteve onemogočenih imen gostiteljev.</string>
-    <string name="button_enable_webserver">Omogoči spletni strežnik</string>
-    <string name="button_disable_webserver">Onemogoči spletni strežnik</string>
     <string name="header_vpn">VPN</string>
     <string name="vpn_status_running">Izvajanje</string>
     <string name="vpn_status_stopped">Ustavljeno</string>

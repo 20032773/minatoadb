@@ -18,12 +18,6 @@
     <string name="text_update">Toate fișierele \"host\" din sursa definită vor fi descărcate, combinate cu lista personală și apoi instalate ca un fișier \"hosts\" unitar.  </string>
     <string name="button_enable_hosts">Activare blocare reclame</string>
     <string name="button_disable_hosts">Dezactivare blocare reclame</string>
-    <string name="header_webserver">Server web</string>
-    <string name="webserver_status_running">Pornit</string>
-    <string name="webserver_status_stopped">Oprit</string>
-    <string name="webserver_toggle_text">Pornire sau oprire server web local pentru a răspunde cererilor pe domeniile restricționate.</string>
-    <string name="button_enable_webserver">Activează server web</string>
-    <string name="button_disable_webserver">Dezactivează server web</string>
     <string name="header_vpn">VPN</string>
     <string name="vpn_status_running">Rulează</string>
     <string name="vpn_status_stopped">Oprit</string>

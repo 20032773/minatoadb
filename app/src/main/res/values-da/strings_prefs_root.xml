@@ -10,5 +10,4 @@
     </string-array>
     <!-- Redirection category -->
     <string name="pref_hosts_redirection">Omdirigering</string>
-    <string name="pref_webserver_enabled">Aktiver webserver</string>
     </resources>

@@ -177,7 +177,6 @@ public class PrefsMainFragment extends M3PreferenceFragment {
             }
             if (previous.getMethod() == ROOT) {
                 // Stop the root only services
-                org.adaway.util.WebServerUtils.stopWebServer();
                 previous.setRecordingLogs(false);
             }
             PreferenceHelper.setAbBlockMethod(context, target);

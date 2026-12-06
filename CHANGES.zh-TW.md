@@ -34,12 +34,12 @@ MinatoADB 是以 [AdAway](https://github.com/AdAway/AdAway) 為基礎的個人�
 
 | 元件 | 官方 | 本版 |
 |---|---|---|
-| OpenSSL（網頁伺服器 HTTPS） | 1.1.1q（已終止支援） | **3.5.10 LTS**，自行編譯、靜態連結 |
-| mongoose（網頁伺服器） | 7.19 | **7.24** |
+| OpenSSL（網頁伺服器 HTTPS） | 1.1.1q（已終止支援） | **3.5.10 LTS**，自行編譯、靜態連結（7.0.0 隨網頁伺服器移除） |
+| mongoose（網頁伺服器） | 7.19 | **7.24**（7.0.0 隨網頁伺服器移除） |
 | tcpdump（root 模式 DNS 記錄） | 4.7.4（2015 年） | **4.99.7** |
 | libpcap | 1.7.4 | **1.10.7** |
 
-- OpenSSL 編譯方式與腳本：`webserver/jni/openssl/README.md`、`webserver/jni/openssl/scripts/`。
+- OpenSSL 編譯方式與腳本：`webserver/jni/openssl/README.md`、`webserver/jni/openssl/scripts/`（7.0.0 已隨網頁伺服器刪除，可在 git 歷史中找到）。
 - tcpdump / libpcap 來源與建置方式：`tcpdump/jni/README.md`（官方簽章驗證過的原始碼 + Google AOSP 的設定檔）。
 - **修正 AGP 9 打包錯誤**：在 AGP 9 下，APK 裡的 `libtcpdump_exec.so` / `libwebserver_exec.so` 其實是空殼 stub，
   網頁伺服器和 tcpdump 根本無法執行。現在由 `tcpdump/build.gradle`、`webserver/build.gradle` 把真正的執行檔放進 APK。
@@ -280,12 +280,20 @@ MinatoADB 是以 [AdAway](https://github.com/AdAway/AdAway) 為基礎的個人�
   統計頁只在畫面顯示時每 3 秒更新；網域名稱的整理移到獨立的 `DomainNames`，測試也改成 Kotlin。
 - 其他程式仍是 Java，之後改到哪個檔再逐步換成 Kotlin，兩者可以混用。
 
+### 移除 Root 模式的網頁伺服器
+- 刪掉 `webserver` 模組（mongoose 7.24 + 靜態連結的 OpenSSL 3.5）、`WebServerUtils`、內建的 localhost 憑證與測試頁，
+  以及設定裡的網頁伺服器選項（開關、測試、安裝憑證、顯示圖示）和約 40 種語言的相關字串。
+- 原因：現在的廣告幾乎都走 HTTPS，App 不信任使用者安裝的憑證，連到它的 HTTPS 只會握手失敗，效果和直接拒絕連線一樣；
+  它卻要以 root 常駐、佔用 80/443 埠，並帶著兩套要追安全更新的 C 程式。
+- Root 模式照常運作：被擋的網域仍導向 127.0.0.1，連線會立即被拒絕，不會讓 App 變慢；DNS 記錄（tcpdump）不受影響。
+  唯一差別是少數 HTTP 廣告的位置可能顯示破圖或連線錯誤，而不是空白。
+- APK 由約 41.8 MB 降到約 30.5 MB。說明頁改為建議用「網域檢查」或 DNS 記錄找出 App 需要的網域再允許。
+
 ## 8. 授權
 
 - 本分支與官方相同，以 GPL-3.0 授權；修改內容依 GPL-3.0 第 5(a) 條標示於本文件與提交紀錄。
 - 內附的第三方元件與授權列在 [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md)：
-  OpenSSL 3.5（Apache-2.0，授權全文在 `webserver/jni/openssl/LICENSE.txt`）、
-  tcpdump / libpcap（BSD）、mongoose（GPLv2，獨立執行檔）等。
+  tcpdump / libpcap（BSD）等。7.0.0 移除網頁伺服器後，不再內附 OpenSSL 與 mongoose。
 - 內建清單只在執行時下載，不隨 App 散布，各自保有原本的授權。
 
 ## 9. Root 模式

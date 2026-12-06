@@ -18,11 +18,6 @@
     <string name="text_update">Kõik hosts-failid laetakse määratud allikatest, ühendatakse sinu loenditega ning paigaldatakse süsteemi ühe failina.</string>
     <string name="button_enable_hosts">Luba reklaamiblokeering</string>
     <string name="button_disable_hosts">Keela reklaamiblokeering</string>
-    <string name="header_webserver">Veebiserver</string>
-    <string name="webserver_status_running">Käimas</string>
-    <string name="webserver_status_stopped">Peatatud</string>
-    <string name="button_enable_webserver">Luba veebiserver</string>
-    <string name="button_disable_webserver">Keela veebiserver</string>
     <string name="header_vpn">VPN</string>
     <string name="vpn_status_running">Käimas</string>
     <string name="vpn_status_stopped">Peatatud</string>

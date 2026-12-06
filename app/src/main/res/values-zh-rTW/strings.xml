@@ -18,12 +18,6 @@
     <string name="text_update">這個應用程式會自動下載您所設定的所有 hosts 檔案，與您個人的過濾清單進行合併，並安裝為單一的 hosts 檔案。</string>
     <string name="button_enable_hosts">啟用廣告封鎖</string>
     <string name="button_disable_hosts">停用廣告封鎖</string>
-    <string name="header_webserver">網頁伺服器</string>
-    <string name="webserver_status_running">正在執行</string>
-    <string name="webserver_status_stopped">已停止</string>
-    <string name="webserver_toggle_text">在本機上啟動或停止網頁伺服器，以回應被封鎖主機名稱的請求。</string>
-    <string name="button_enable_webserver">啟用網頁伺服器</string>
-    <string name="button_disable_webserver">停用網頁伺服器</string>
     <string name="header_vpn">VPN</string>
     <string name="vpn_status_running">正在執行</string>
     <string name="vpn_status_stopped">已停止</string>

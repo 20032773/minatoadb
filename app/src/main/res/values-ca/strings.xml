@@ -18,12 +18,6 @@
     <string name="text_update">Es baixen tots els fitxers d\'amfitrió d\'unes fonts definides, s\'uneixen amb les vostres llistes que personalitzeu i s\'instal·len com a un únic fitxer amfitrió al vostre sistema.</string>
     <string name="button_enable_hosts">Activa el bloqueig d\'anuncis</string>
     <string name="button_disable_hosts">Desactiva el bloqueig d\'anuncis</string>
-    <string name="header_webserver">Servidor web</string>
-    <string name="webserver_status_running">En execució</string>
-    <string name="webserver_status_stopped">Aturat</string>
-    <string name="webserver_toggle_text">Atura o inicia el servidor web local per respondre les peticions de les direccions blocades.</string>
-    <string name="button_enable_webserver">Activa el servidor web</string>
-    <string name="button_disable_webserver">Desactiva el servidor web</string>
     <string name="header_vpn">VPN</string>
     <string name="vpn_status_running">En execució</string>
     <string name="vpn_status_stopped">Aturat</string>

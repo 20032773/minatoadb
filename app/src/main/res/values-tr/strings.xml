@@ -18,12 +18,6 @@
     <string name="text_update">Tüm kaynaklardaki host dosyaları indirildi, listenizdekilerle birleştirildi ve sisteminize tek bir host dosyası olarak yüklendi.</string>
     <string name="button_enable_hosts">Reklam engellemeyi etkinleştir</string>
     <string name="button_disable_hosts">Reklam engellemeyi devre dışı bırak</string>
-    <string name="header_webserver">Web sunucusu</string>
-    <string name="webserver_status_running">Çalışıyor</string>
-    <string name="webserver_status_stopped">Durduruldu</string>
-    <string name="webserver_toggle_text">Engellenen ana bilgisayar adlarına yönelik istekleri yanıtlamak için localhost\'ta web sunucusunu başlat veya durdur.</string>
-    <string name="button_enable_webserver">Web sunucusunu etkinleştir</string>
-    <string name="button_disable_webserver">Web sunucusunu devre dışı bırak</string>
     <string name="header_vpn">VPN</string>
     <string name="vpn_status_running">Çalışıyor</string>
     <string name="vpn_status_stopped">Durduruldu</string>

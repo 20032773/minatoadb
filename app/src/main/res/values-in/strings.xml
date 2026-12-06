@@ -18,12 +18,6 @@
     <string name="text_update">Semua file hosts dari sumber yang ditentukan sudah didownload dan digabungkan dengan daftar anda dan dipasang menjadi satu file host dalam sistem anda.</string>
     <string name="button_enable_hosts">Hidupkan pemblokir iklan</string>
     <string name="button_disable_hosts">Matikan pemblokir iklan</string>
-    <string name="header_webserver">Layanan perambah</string>
-    <string name="webserver_status_running">Berjalan</string>
-    <string name="webserver_status_stopped">Berhenti</string>
-    <string name="webserver_toggle_text">Mulai atau hentikan web server pada localhost untuk menjawab permintaan untuk memblok hostnames</string>
-    <string name="button_enable_webserver">Hidupkan layanan perambah</string>
-    <string name="button_disable_webserver">Matikan layanan perambah</string>
     <string name="header_vpn">VPN</string>
     <string name="vpn_status_running">Berjalan</string>
     <string name="vpn_status_stopped">Berhenti</string>

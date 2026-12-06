@@ -18,12 +18,6 @@
     <string name="text_update">Tous les fichiers hosts des sources définies sont téléchargés, fusionnés avec vos propres listes, puis installés en un seul fichier hosts sur votre système.</string>
     <string name="button_enable_hosts">Activer le blocage des publicités</string>
     <string name="button_disable_hosts">Désactiver le blocage des publicités</string>
-    <string name="header_webserver">Serveur Web</string>
-    <string name="webserver_status_running">En fonction</string>
-    <string name="webserver_status_stopped">Arrêté</string>
-    <string name="webserver_toggle_text">Démarrer ou arrêter le serveur Web sur « localhost » pour répondre aux requêtes vers des noms d’hôtes bloqués.</string>
-    <string name="button_enable_webserver">Activer le serveur Web</string>
-    <string name="button_disable_webserver">Désactiver le serveur Web</string>
     <string name="header_vpn">RPV/VPN</string>
     <string name="vpn_status_running">En fonction</string>
     <string name="vpn_status_stopped">Arrêté</string>

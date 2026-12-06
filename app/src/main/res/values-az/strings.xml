@@ -18,11 +18,6 @@
     <string name="text_update">Bütün mənbə faylları yüklənmiş, şəxsi siyahınız ilə birləşdirilmiş və sisteminizdə tam bir host faylı kimi qurulmuşdur.</string>
     <string name="button_enable_hosts">Reklam-bloklamanı aç</string>
     <string name="button_disable_hosts">Reklam-bloklamanı bağla</string>
-    <string name="header_webserver">Web serveri</string>
-    <string name="webserver_status_running">Işlənir</string>
-    <string name="webserver_status_stopped">Dayanmışdır</string>
-    <string name="button_enable_webserver">Web serveri aç</string>
-    <string name="button_disable_webserver">Web serveri bağla</string>
     <string name="header_vpn">VPN</string>
     <string name="vpn_status_running">İşləyir</string>
     <string name="vpn_status_stopped">Dayanıb</string>

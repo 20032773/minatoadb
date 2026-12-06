@@ -17,11 +17,6 @@
     <string name="text_update">ไฟล์โฮสต์ทั้งหมดจากแหล่งที่กำหนดไว้ถูกดาวน์โหลดและติดตั้งเป็นไฟล์โฮสต์บนระบบของคุณแล้ว</string>
     <string name="button_enable_hosts">เปิดใช้งานบล็อคโฆษณา</string>
     <string name="button_disable_hosts">ปิดใช้งานบล็อคโฆษณา</string>
-    <string name="header_webserver">เว็บเซิร์ฟเวอร์</string>
-    <string name="webserver_status_running">กำลังทำงาน</string>
-    <string name="webserver_status_stopped">กำลังหยุด</string>
-    <string name="button_enable_webserver">เปิดใช้งานเว็บเซิร์ฟเวอร์</string>
-    <string name="button_disable_webserver">ปิดใช้งานเว็บเซิร์ฟเวอร์</string>
     <string name="header_vpn">VPN</string>
     <string name="vpn_status_running">กำลังทำงาน</string>
     <string name="vpn_status_stopped">กำลังหยุด</string>

@@ -18,12 +18,6 @@
     <string name="text_update">Tutti i file hosts vengono scaricati dalle sorgenti definite, uniti alle tue liste personali e installati come un unico file hosts nel sistema</string>
     <string name="button_enable_hosts">Abilita blocco pubblicità</string>
     <string name="button_disable_hosts">Disabilita blocco pubblicità</string>
-    <string name="header_webserver">Web server</string>
-    <string name="webserver_status_running">In esecuzione</string>
-    <string name="webserver_status_stopped">Interrotto</string>
-    <string name="webserver_toggle_text">Avvia o interrompe il web server su localhost per rispondere alle richieste degli hostname bloccati</string>
-    <string name="button_enable_webserver">Abilita il web server</string>
-    <string name="button_disable_webserver">Disabilita web server</string>
     <string name="header_vpn">VPN</string>
     <string name="vpn_status_running">In esecuzione</string>
     <string name="vpn_status_stopped">Interrotto</string>

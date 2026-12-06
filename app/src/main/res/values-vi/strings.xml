@@ -18,12 +18,6 @@
     <string name="text_update">Tất cả các tập tin miền từ nguồn xác định sẽ được tải về, ghép với danh sách của bạn và cài đặt thành một tập tin miền duy nhất trên hệ thống.</string>
     <string name="button_enable_hosts">Bật chặn quảng cáo</string>
     <string name="button_disable_hosts">Tắt chặn quảng cáo</string>
-    <string name="header_webserver">Máy chủ web</string>
-    <string name="webserver_status_running">Đang chạy</string>
-    <string name="webserver_status_stopped">Đã dừng</string>
-    <string name="webserver_toggle_text">Bắt đầu hoặc dừng máy chủ web trên localhost để trả lời những yêu cầu đến các tên miền bị chặn.</string>
-    <string name="button_enable_webserver">Bật webserver</string>
-    <string name="button_disable_webserver">Tắt webserver </string>
     <string name="header_vpn">VPN</string>
     <string name="vpn_status_running">Đang chạy</string>
     <string name="vpn_status_stopped">Đã dừng</string>

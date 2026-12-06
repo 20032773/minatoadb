@@ -18,12 +18,6 @@
     <string name="text_update">جميع ملفات المضيف ستحمل و ستدمج مع قوائمك و ستثبت في ملف واحد على نظامك.</string>
     <string name="button_enable_hosts">تشغيل حجب الإعلانات</string>
     <string name="button_disable_hosts">إيقاف حجب الإعلانات</string>
-    <string name="header_webserver">خادم الويب</string>
-    <string name="webserver_status_running">يعمل</string>
-    <string name="webserver_status_stopped">موقوف</string>
-    <string name="webserver_toggle_text">بدء أو إيقاف خادم الويب على المضيف المحلي للرد على طلبات أسماء المضيفين المحظورة.</string>
-    <string name="button_enable_webserver">تشغيل خادم الويب</string>
-    <string name="button_disable_webserver">إيقاف خادم الويب</string>
     <string name="header_vpn">في بي إن</string>
     <string name="vpn_status_running">تشغيل</string>
     <string name="vpn_status_stopped">توقفت</string>

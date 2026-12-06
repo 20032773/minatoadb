@@ -18,12 +18,6 @@
     <string name="text_update">Všetky hosts súbory z vybraných zdrojov budú stiahnuté, zlúčené s vašimi zoznamami a nainštalované ako jeden hosts súbor do vášho systému.</string>
     <string name="button_enable_hosts">Povoliť blokovanie reklám</string>
     <string name="button_disable_hosts">Zakázať blokovanie reklám</string>
-    <string name="header_webserver">Web server</string>
-    <string name="webserver_status_running">Spustený</string>
-    <string name="webserver_status_stopped">Zastavený</string>
-    <string name="webserver_toggle_text">Spustiť alebo zastaviť webserver na zariadení pre odpovedanie na požiadavky blokovaných adries.</string>
-    <string name="button_enable_webserver">Povoliť web server</string>
-    <string name="button_disable_webserver">Zakázať web server</string>
     <string name="header_vpn">VPN</string>
     <string name="vpn_status_running">Spustené</string>
     <string name="vpn_status_stopped">Zastavené</string>

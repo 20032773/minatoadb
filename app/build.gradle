@@ -116,7 +116,6 @@ configurations.configureEach {
 dependencies {
     // Native modules
     implementation project(':tcpdump')
-    implementation project(':webserver')
 
     // AndroidX components
     implementation 'androidx.appcompat:appcompat:1.8.0'

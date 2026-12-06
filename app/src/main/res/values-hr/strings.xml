@@ -18,12 +18,6 @@
     <string name="text_update">Sve datoteke poslužitelja su preuzete s određenih izvora, spojene s vašim popisima i instalirane kao jedna datoteka na vašem sustavu.</string>
     <string name="button_enable_hosts">Omogući blokiranje oglasa</string>
     <string name="button_disable_hosts">Onemogući blokiranje oglasa</string>
-    <string name="header_webserver">Web poslužitelj</string>
-    <string name="webserver_status_running">Pokrenuto</string>
-    <string name="webserver_status_stopped">Zaustavljeno</string>
-    <string name="webserver_toggle_text">Pokreni ili zaustavi web poslužitelj na lokalnom poslužitelju kako bi odgovarao na zahtjeve za blokiranje naziva poslužitelja.</string>
-    <string name="button_enable_webserver">Omogući web poslužitelja</string>
-    <string name="button_disable_webserver">Onemogući web poslužitelja</string>
     <string name="header_vpn">VPN</string>
     <string name="vpn_status_running">Pokrenuto</string>
     <string name="vpn_status_stopped">Zaustavljeno</string>

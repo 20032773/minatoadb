@@ -18,12 +18,6 @@
     <string name="text_update">지정한 소스의 모든 호스트 파일이 사용자 목록과 다운로드 및 병합되었고 시스템에 하나의 호스트 파일로 설치되었습니다.</string>
     <string name="button_enable_hosts">광고차단 활성화</string>
     <string name="button_disable_hosts">광고차단 비활성화</string>
-    <string name="header_webserver">웹 서버</string>
-    <string name="webserver_status_running">실행중</string>
-    <string name="webserver_status_stopped">중지됨</string>
-    <string name="webserver_toggle_text">로컬호스트의 웹서버를 시작 또는 중지하여 차단된 호스트명의 요청에 응답합니다.</string>
-    <string name="button_enable_webserver">웹 서버 활성화</string>
-    <string name="button_disable_webserver">웹 서버 비활성화</string>
     <string name="header_vpn">VPN</string>
     <string name="vpn_status_running">실행중</string>
     <string name="vpn_status_stopped">중지됨</string>

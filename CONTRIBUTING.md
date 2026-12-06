@@ -27,7 +27,7 @@ The project is open to any kind of contribution so feel free to share your ideas
 * [XML styleguide](#xml-styleguide)
 
 [Additional notes](#additional-notes)
-* [tcpdump and webserver modules](#tcpdump-and-webserver-modules)
+* [tcpdump module](#tcpdump-module)
 
 ## I don't want to read this whole thing I just have a question!!!
 
@@ -43,13 +43,13 @@ We have a dedicated forum with a welcoming community and a wiki to answer your q
 ### Discovering the project structure
 
 The AdAway source code is an Android project organized in modules.
-There are four main modules:
+There are three modules:
 * `app`: The Android application itself
 * `tcpdump`: A module dedicated to build the `pcap` library and the `tcpdump` binary
-* `webserver`: A module dedicated to build a simple HTTP server binary based on `mongoose`
-* `libraries/RootCommands`: A vendorize Android library to run root shell commands
+* `sentrystub`: An empty stand-in for the Sentry crash reporting library (no crash reports are sent)
 
-The three last modules are independent and used by the `app` module.
+The two last modules are independent and used by the `app` module.
+MinatoADB does not ship the `webserver` module of AdAway any more (removed in 7.0.0).
 Modularizing the application allows for faster build times and simplier maintainance.
 
 ### Building the project
@@ -150,7 +150,7 @@ See https://source.android.com/source/code-style.html
 
 ## Additional notes
 
-### `tcpdump` and `webserver` modules
+### `tcpdump` module
 
 #### Origin
 

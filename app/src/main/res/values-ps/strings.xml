@@ -16,12 +16,6 @@
     <string name="button_show_help">د نورې مرستې ښودل</string>
     <string name="button_enable_hosts">د انګروزيو تړل سالول</string>
     <string name="button_disable_hosts">د انګروزيو تړل بندول</string>
-    <string name="header_webserver">ګورت پالنګر</string>
-    <string name="webserver_status_running">ځغلي</string>
-    <string name="webserver_status_stopped">تمېدلی</string>
-    <string name="webserver_toggle_text">د تړل شويو hostnames غوښتنو ته ځواب ورکولو لپاره په localhost باندې د ګورت پالنګر پیلول او یا تمول</string>
-    <string name="button_enable_webserver">ګورت پالنګر سالول</string>
-    <string name="button_disable_webserver">ګورت پالنګر بندول</string>
     <string name="header_vpn">اوڅاریز ځاني جال VPN</string>
     <string name="vpn_status_running">ځغلي</string>
     <string name="vpn_status_stopped">تمېدلی</string>

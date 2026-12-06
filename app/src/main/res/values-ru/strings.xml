@@ -18,12 +18,6 @@
     <string name="text_update">Все списки хостов загружаются из определенных источников, объединяются с вашими собственными списками и устанавливаются в вашу систему в виде единого файла hosts.</string>
     <string name="button_enable_hosts">Вкл. блокировку рекламы</string>
     <string name="button_disable_hosts">Откл. блокировку рекламы</string>
-    <string name="header_webserver">Веб-сервер</string>
-    <string name="webserver_status_running">Работает</string>
-    <string name="webserver_status_stopped">Остановлено</string>
-    <string name="webserver_toggle_text">Запуск или остановка веб-сервера в локальной системе для ответов на запросы на заблокированные хосты.</string>
-    <string name="button_enable_webserver">Включить веб-сервер</string>
-    <string name="button_disable_webserver">Отключить веб-сервер</string>
     <string name="header_vpn">VPN</string>
     <string name="vpn_status_running">Работает</string>
     <string name="vpn_status_stopped">Остановлено</string>

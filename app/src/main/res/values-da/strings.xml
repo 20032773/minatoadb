@@ -18,11 +18,6 @@
     <string name="text_update">Alle hosts-filer fra de definerede kilder er hentet, flettet sammen med dine egne lister og installeret som en hosts-fil på dit system.</string>
     <string name="button_enable_hosts">Aktiver ad-blocking</string>
     <string name="button_disable_hosts">Deaktiver ad-blocking</string>
-    <string name="header_webserver">Webserver</string>
-    <string name="webserver_status_running">Kører</string>
-    <string name="webserver_status_stopped">Stoppet</string>
-    <string name="button_enable_webserver">Aktiver webserver</string>
-    <string name="button_disable_webserver">Deaktiver webserver</string>
     <!--Checkbox List-->
     <string name="checkbox_list_context_title">Rediger opslag</string>
     <string name="checkbox_list_context_apply">Anvend</string>

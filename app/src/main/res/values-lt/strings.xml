@@ -18,12 +18,6 @@
     <string name="text_update">Visi hosts failai atsiųsti ir apjungti su įdiegtu hosts failu.</string>
     <string name="button_enable_hosts">Įjungti reklamų blokavimą</string>
     <string name="button_disable_hosts">Išjungti reklamų blokavimą</string>
-    <string name="header_webserver">Web tinklo serveris</string>
-    <string name="webserver_status_running">Veikia</string>
-    <string name="webserver_status_stopped">Sustabdytas</string>
-    <string name="webserver_toggle_text">Pradėti arba sustabdyti tinklo web serverį jūsų vietiniame įrenginyje kuris atsako į blokuotų domenų užklausas.</string>
-    <string name="button_enable_webserver">Įjungti web serverį</string>
-    <string name="button_disable_webserver">Išjungti tinklo web serverį</string>
     <string name="header_vpn">VPN </string>
     <string name="vpn_status_running">Įjungta</string>
     <string name="vpn_status_stopped">Sustabdyta</string>

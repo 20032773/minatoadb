@@ -31,36 +31,4 @@
             app:title="@string/pref_redirection_ipv6" />
     </PreferenceCategory>
 
-    <PreferenceCategory app:title="@string/pref_webserver">
-        <Preference
-            app:icon="@drawable/ic_info_24dp"
-            app:persistent="false"
-            app:selectable="false"
-            app:summary="@string/pref_webserver_summary" />
-        <SwitchPreferenceCompat
-            app:icon="@drawable/ic_language_24dp"
-            app:defaultValue="@bool/pref_webserver_enabled_def"
-            app:key="@string/pref_webserver_enabled_key"
-            app:title="@string/pref_webserver_enabled" />
-        <Preference
-            app:icon="@drawable/ic_check_circle_24dp"
-            app:dependency="@string/pref_webserver_enabled_key"
-            app:key="@string/pref_webserver_test_key"
-            app:persistent="false"
-            app:summary="@string/pref_webserver_state_checking"
-            app:title="@string/pref_webserver_test" />
-        <Preference
-            app:icon="@drawable/ic_verified_user_24dp"
-            app:dependency="@string/pref_webserver_enabled_key"
-            app:key="@string/pref_webserver_certificate_key"
-            app:persistent="false"
-            app:title="@string/pref_webserver_certificate" />
-        <SwitchPreferenceCompat
-            app:icon="@drawable/ic_image_24dp"
-            app:defaultValue="@bool/pref_webserver_icon_def"
-            app:dependency="@string/pref_webserver_enabled_key"
-            app:key="@string/pref_webserver_icon_key"
-            app:title="@string/pref_webserver_icon" />
-    </PreferenceCategory>
-
 </PreferenceScreen>

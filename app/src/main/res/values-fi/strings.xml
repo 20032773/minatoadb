@@ -15,11 +15,6 @@
     <string name="button_show_help">Näytä enemmän ohjeita</string>
     <string name="icon_update_status">Päivityksen tila</string>
     <string name="text_update">Kaikki hosts-tiedostot määritellyistä lähteistä ovat ladattu, yhdistyi luetteloihin ja asenettu yhdeksi hosts-tiedostoksi.</string>
-    <string name="header_webserver">Web-palvelin</string>
-    <string name="webserver_status_running">Käynnissä</string>
-    <string name="webserver_status_stopped">Pysäytetty</string>
-    <string name="button_enable_webserver">Ota web-palvelin käyttöön</string>
-    <string name="button_disable_webserver">Ota web-palvelin pois käytöstä</string>
     <string name="header_vpn">VPN</string>
     <string name="vpn_status_running">Käynnissä</string>
     <string name="vpn_status_stopped">Pysäytetty</string>

@@ -18,12 +18,6 @@
     <string name="text_update">Всі файли хостів, що завантажуються з заданих джерел, об\'єднуються з вашими списками і встановлюються у вашій системі у вигляді одного файлу hosts.</string>
     <string name="button_enable_hosts">Увімкнути блокування</string>
     <string name="button_disable_hosts">Вимкнути блокування</string>
-    <string name="header_webserver">Веб-сервер</string>
-    <string name="webserver_status_running">Працює</string>
-    <string name="webserver_status_stopped">Зупинено</string>
-    <string name="webserver_toggle_text">Запустити або зупинити веб-сервер на локальній машині, який буде відповідати на запити до заблокованих хостів.</string>
-    <string name="button_enable_webserver">Увімкнути веб-сервер</string>
-    <string name="button_disable_webserver">Вимкнути веб-сервер</string>
     <string name="header_vpn">VPN</string>
     <string name="vpn_status_running">Запущено</string>
     <string name="vpn_status_stopped">Зупинено</string>

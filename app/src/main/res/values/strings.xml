@@ -18,12 +18,6 @@
     <string name="text_update">All hosts files from the defined sources are downloaded, merged with your own lists and installed as one hosts file on your system.</string>
     <string name="button_enable_hosts">Enable ad-blocking</string>
     <string name="button_disable_hosts">Disable ad-blocking</string>
-    <string name="header_webserver">Web server</string>
-    <string name="webserver_status_running">Running</string>
-    <string name="webserver_status_stopped">Stopped</string>
-    <string name="webserver_toggle_text">Start or stop webserver on localhost to answer requests to blocked hostnames.</string>
-    <string name="button_enable_webserver">Enable web server</string>
-    <string name="button_disable_webserver">Disable web server</string>
     <string name="header_vpn">VPN</string>
     <string name="vpn_status_running">Running</string>
     <string name="vpn_status_stopped">Stopped</string>

@@ -284,9 +284,41 @@ public class SourceLoaderTest {
         return source;
     }
 
+    @Test
+    public void failsWhenTheSourceIsCutShort() {
+        RecordingDao recording = new RecordingDao();
+        // A download that breaks in the middle of the source must not be considered as synchronized
+        java.io.Reader failing = new java.io.Reader() {
+            private final StringReader start = new StringReader("0.0.0.0 ads.example.com\n0.0.0.0 track");
+
+            @Override
+            public int read(char[] buffer, int offset, int length) throws java.io.IOException {
+                int read = this.start.read(buffer, offset, length);
+                if (read == -1) {
+                    throw new java.io.IOException("Connection reset");
+                }
+                return read;
+            }
+
+            @Override
+            public void close() {
+            }
+        };
+        try {
+            new SourceLoader(source(false, false)).parse(new BufferedReader(failing), recording.dao);
+            org.junit.Assert.fail("A cut short source must fail.");
+        } catch (java.io.IOException expected) {
+            // Expected
+        }
+    }
+
     private static RecordingDao parse(HostsSource source, String text) {
         RecordingDao recording = new RecordingDao();
-        new SourceLoader(source).parse(new BufferedReader(new StringReader(text)), recording.dao);
+        try {
+            new SourceLoader(source).parse(new BufferedReader(new StringReader(text)), recording.dao);
+        } catch (java.io.IOException e) {
+            throw new AssertionError("Failed to parse source.", e);
+        }
         assertEquals(Arrays.asList(source.getId()), recording.clearedSources);
         return recording;
     }

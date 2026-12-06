@@ -1,19 +1,13 @@
 package org.adaway.vpn;
 
-import static android.content.Context.CONNECTIVITY_SERVICE;
-import static android.net.NetworkCapabilities.TRANSPORT_VPN;
 import static org.adaway.broadcast.Command.START;
 import static org.adaway.broadcast.Command.STOP;
 import static org.adaway.vpn.VpnStatus.STOPPED;
 
 import android.content.Context;
 import android.content.Intent;
-import android.net.ConnectivityManager;
 
 import org.adaway.helper.PreferenceHelper;
-
-import java.util.Arrays;
-import java.util.Objects;
 
 import timber.log.Timber;
 
@@ -38,8 +32,22 @@ public final class VpnServiceControls {
      */
     public static boolean isRunning(Context context) {
         // Do not reset the stored status if the VPN is down: it records the user wants the VPN,
-        // so it can be restarted after the process was killed (application update, low memory…)
-        return isStarted(context) && checkAnyNetworkVpnCapability(context);
+        // so it can be restarted after the process was killed (application update, low memory,
+        // battery manager…). Any VPN network is not enough: it may be another VPN application.
+        return isStarted(context) && VpnService.isAlive();
+    }
+
+    /**
+     * Restart the VPN service if the user wants it but it is not running any more (its process
+     * was killed by the system without any callback, like by some battery managers).
+     *
+     * @param context The application context.
+     */
+    public static void restartIfKilled(Context context) {
+        if (isStarted(context) && !VpnService.isAlive()) {
+            Timber.i("VPN service was killed, restarting it…");
+            start(context);
+        }
     }
 
     /**
@@ -114,6 +122,24 @@ public final class VpnServiceControls {
     }
 
     /**
+     * Rebuild the VPN tunnel (the tunnel interface is gone), if the VPN service is wanted.
+     *
+     * @param context The application context.
+     */
+    public static void reconnect(Context context) {
+        if (!isStarted(context)) {
+            return;
+        }
+        Intent intent = new Intent(context, VpnService.class);
+        intent.setAction(VpnService.ACTION_RESTART);
+        try {
+            context.startService(intent);
+        } catch (IllegalStateException e) {
+            Timber.w(e, "Failed to reconnect VPN.");
+        }
+    }
+
+    /**
      * Stop the VPN service.
      *
      * @param context The application context.
@@ -128,16 +154,5 @@ public final class VpnServiceControls {
         Intent intent = new Intent(context, VpnService.class);
         STOP.appendToIntent(intent);
         context.startService(intent);
-    }
-
-    // getAllNetworks() is deprecated without a direct replacement (it would need a network callback
-    // tracking every network): it still works and lists the networks to get DNS servers from
-    @SuppressWarnings("deprecation")
-    private static boolean checkAnyNetworkVpnCapability(Context context) {
-        ConnectivityManager connectivityManager = (ConnectivityManager) context.getSystemService(CONNECTIVITY_SERVICE);
-        return Arrays.stream(connectivityManager.getAllNetworks())
-                .map(connectivityManager::getNetworkCapabilities)
-                .filter(Objects::nonNull)
-                .anyMatch(networkCapabilities -> networkCapabilities.hasTransport(TRANSPORT_VPN));
     }
 }

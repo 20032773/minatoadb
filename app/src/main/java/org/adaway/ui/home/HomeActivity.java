@@ -338,6 +338,10 @@ public class HomeActivity extends AppCompatActivity {
     @Override
     protected void onStart() {
         super.onStart();
+        // The VPN may have been killed with the process by a battery manager, without any callback
+        if (PreferenceHelper.getAdBlockMethod(this) == VPN) {
+            org.adaway.vpn.VpnServiceControls.restartIfKilled(this);
+        }
         if (this.statusTicker != null) {
             this.statusHandler.removeCallbacks(this.statusTicker);
             this.statusHandler.post(this.statusTicker);
@@ -563,17 +567,24 @@ public class HomeActivity extends AppCompatActivity {
         }
 
         String message = getString(error.getDetailsKey()) + "\n\n" + getString(R.string.error_dialog_help);
-        new MaterialAlertDialogBuilder(this)
+        MaterialAlertDialogBuilder builder = new MaterialAlertDialogBuilder(this)
                 .setIcon(android.R.drawable.ic_dialog_alert)
                 .setTitle(error.getMessageKey())
                 .setMessage(message)
-                .setPositiveButton(R.string.button_close, (dialog, id) -> dialog.dismiss())
                 .setNegativeButton(R.string.button_help, (dialog, id) -> {
                     dialog.dismiss();
                     startActivity(new Intent(this, HelpActivity.class));
-                })
-                .create()
-                .show();
+                });
+        if (error == HostError.DOWNLOAD_FAILED || error == HostError.NO_CONNECTION) {
+            // A source download often only timed out: offer to try again right from the dialog
+            builder.setPositiveButton(R.string.welcome_sync_retry_logo, (dialog, id) -> {
+                dialog.dismiss();
+                this.homeViewModel.sync();
+            }).setNeutralButton(R.string.button_close, (dialog, id) -> dialog.dismiss());
+        } else {
+            builder.setPositiveButton(R.string.button_close, (dialog, id) -> dialog.dismiss());
+        }
+        builder.create().show();
     }
 
     private void showUpdate(View view) {

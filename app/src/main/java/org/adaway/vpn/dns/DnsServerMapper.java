@@ -9,10 +9,13 @@ import static java.util.Collections.emptyList;
 
 import android.content.Context;
 import android.net.ConnectivityManager;
+import android.net.LinkAddress;
 import android.net.LinkProperties;
 import android.net.Network;
 import android.net.NetworkCapabilities;
 import android.net.VpnService;
+
+import androidx.annotation.Nullable;
 
 import com.google.common.net.InetAddresses;
 
@@ -21,9 +24,7 @@ import org.adaway.helper.PreferenceHelper;
 import java.net.Inet4Address;
 import java.net.Inet6Address;
 import java.net.InetAddress;
-import java.net.UnknownHostException;
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -57,9 +58,18 @@ public class DnsServerMapper {
      */
     private static final int IPV6_PREFIX_LENGTH = 120;
     /**
+     * The public DNS servers to use if the network does not have any.
+     */
+    private static final String FALLBACK_DNS_SERVER_IPV4 = "1.1.1.1";
+    private static final String FALLBACK_DNS_SERVER_IPV6 = "2606:4700:4700::1111";
+    /**
      * The original DNS servers.
      */
     private final List<InetAddress> dnsServers;
+    /**
+     * The fingerprint of the upstream the tunnel was configured with, {@code null} if not configured.
+     */
+    private volatile String fingerprint;
 
     /**
      * Constructor.
@@ -112,14 +122,12 @@ public class DnsServerMapper {
      * @param builder The builder of the VPN to configure.
      */
     public void configureVpn(Context context, VpnService.Builder builder) {
-        // Get DNS servers
-        List<InetAddress> dnsServers = getCustomDnsServers(context);
-        if (dnsServers.isEmpty()) {
-            dnsServers = getNetworkDnsServers(context);
-        }
+        Upstream upstream = selectUpstream(context);
+        List<InetAddress> dnsServers = upstream.servers;
         // Configure tunnel network address
         Subnet ipv4Subnet = addIpv4Address(builder);
-        Subnet ipv6Subnet = hasIpV6DnsServers(context, dnsServers) ? addIpv6Address(builder) : null;
+        boolean hasIpv6Server = dnsServers.stream().anyMatch(server -> server instanceof Inet6Address);
+        Subnet ipv6Subnet = hasIpv6Server ? addIpv6Address(builder) : null;
         // Configure DNS mapping
         this.dnsServers.clear();
         for (InetAddress dnsServer : dnsServers) {
@@ -136,15 +144,99 @@ public class DnsServerMapper {
                 builder.addRoute(dnsAddressAlias, 32);
             }
         }
+        this.fingerprint = upstream.getFingerprint();
+    }
+
+    /**
+     * Get the upstream the VPN was configured with.
+     *
+     * @return The upstream fingerprint (see {@link Upstream#getFingerprint()}), {@code null} if not configured.
+     */
+    @Nullable
+    public String getFingerprint() {
+        return this.fingerprint;
+    }
+
+    /**
+     * Forget the configured upstream (the tunnel is down).
+     */
+    public void reset() {
+        this.fingerprint = null;
+    }
+
+    /**
+     * Select the upstream DNS servers to use for the tunnel: the custom ones if enabled, the ones
+     * of the network the device uses otherwise, or a public resolver of a reachable IP family if
+     * the network does not have any yet (right after a network switch).
+     *
+     * @param context The application context.
+     * @return The upstream DNS servers.
+     */
+    public static Upstream selectUpstream(Context context) {
+        ConnectivityManager connectivityManager = (ConnectivityManager) context.getSystemService(CONNECTIVITY_SERVICE);
+        Network network = findUnderlyingNetwork(connectivityManager);
+        List<InetAddress> servers = getCustomDnsServers(context);
+        if (servers.isEmpty() && network != null) {
+            LinkProperties linkProperties = connectivityManager.getLinkProperties(network);
+            if (linkProperties != null) {
+                servers = linkProperties.getDnsServers();
+            }
+        }
+        // Only keep IPv6 servers if IPv6 is enabled (or if it is the only server)
+        boolean ipv6Allowed = PreferenceHelper.getEnableIpv6(context) || servers.size() == 1;
+        List<InetAddress> effective = new ArrayList<>();
+        for (InetAddress server : servers) {
+            if (server instanceof Inet4Address || ipv6Allowed) {
+                effective.add(server);
+            }
+        }
+        boolean fallback = false;
+        if (effective.isEmpty()) {
+            // Never establish the tunnel without a DNS server: the queries would not go through it
+            effective.add(getFallbackDnsServer(connectivityManager));
+            fallback = true;
+            Timber.i("No DNS server found, using %s until the network has one.", effective.get(0));
+        }
+        return new Upstream(network, effective, fallback);
+    }
+
+    /**
+     * Get a public DNS server from an IP family a network can reach: on an IPv6 only cellular
+     * network, an IPv4 resolver cannot be reached at all.
+     */
+    // getAllNetworks() is deprecated without a direct replacement (it would need a network callback
+    // tracking every network): it still works and lists the networks to get the addresses from
+    @SuppressWarnings("deprecation")
+    private static InetAddress getFallbackDnsServer(ConnectivityManager connectivityManager) {
+        boolean hasIpv4 = false;
+        boolean hasIpv6 = false;
+        for (Network network : connectivityManager.getAllNetworks()) {
+            if (!isNotVpnNetwork(connectivityManager, network)) {
+                continue;
+            }
+            LinkProperties linkProperties = connectivityManager.getLinkProperties(network);
+            if (linkProperties == null) {
+                continue;
+            }
+            for (LinkAddress linkAddress : linkProperties.getLinkAddresses()) {
+                InetAddress address = linkAddress.getAddress();
+                if (address.isLoopbackAddress() || address.isLinkLocalAddress()) {
+                    continue;
+                }
+                if (address instanceof Inet4Address) {
+                    hasIpv4 = true;
+                } else {
+                    hasIpv6 = true;
+                }
+            }
+        }
+        String fallback = !hasIpv4 && hasIpv6 ? FALLBACK_DNS_SERVER_IPV6 : FALLBACK_DNS_SERVER_IPV4;
+        return InetAddresses.forString(fallback);
     }
 
     public InetAddress getDefaultDnsServerAddress() {
         if (this.dnsServers.isEmpty()) {
-            try {
-                return InetAddress.getByName("1.1.1.1");
-            } catch (UnknownHostException e) {
-                throw new IllegalStateException("Failed to parse hardcoded DNS IP address.", e);
-            }
+            return InetAddresses.forString(FALLBACK_DNS_SERVER_IPV4);
         }
         // Return last DNS server added
         return this.dnsServers.get(this.dnsServers.size() - 1);
@@ -173,7 +265,7 @@ public class DnsServerMapper {
      * @param context The application context.
      * @return The custom DNS server addresses, an empty collection if not enabled or invalid.
      */
-    private List<InetAddress> getCustomDnsServers(Context context) {
+    private static List<InetAddress> getCustomDnsServers(Context context) {
         if (!"custom".equals(PreferenceHelper.getVpnDnsMode(context))) {
             return emptyList();
         }
@@ -188,22 +280,22 @@ public class DnsServerMapper {
     }
 
     /**
-     * Get the DNS server addresses from the device networks.
+     * Find the network the device uses, under the VPN.
      *
-     * @param context The application context.
-     * @return The DNS server addresses, an empty collection if no network.
+     * @param connectivityManager The connectivity manager.
+     * @return The network the device uses, {@code null} if no network.
      */
-    private List<InetAddress> getNetworkDnsServers(Context context) {
-        ConnectivityManager connectivityManager = (ConnectivityManager) context.getSystemService(CONNECTIVITY_SERVICE);
+    @Nullable
+    private static Network findUnderlyingNetwork(ConnectivityManager connectivityManager) {
         dumpNetworkInfo(connectivityManager);
         Network activeNetwork = connectivityManager.getActiveNetwork();
         if (activeNetwork == null) {
-            return getAnyNonVpnNetworkDns(connectivityManager);
+            return getAnyNonVpnNetwork(connectivityManager);
         } else if (isNotVpnNetwork(connectivityManager, activeNetwork)) {
-            Timber.d("Get DNS servers from active network %s", activeNetwork);
-            return getNetworkDnsServers(connectivityManager, activeNetwork);
+            Timber.d("Use active network %s", activeNetwork);
+            return activeNetwork;
         } else {
-            return getDnsFromNonVpnNetworkWithMatchingTransportType(connectivityManager, activeNetwork);
+            return getNonVpnNetworkWithMatchingTransportType(connectivityManager, activeNetwork);
         }
     }
 
@@ -215,7 +307,7 @@ public class DnsServerMapper {
     // getAllNetworks() is deprecated without a direct replacement (it would need a network callback
     // tracking every network): it still works and lists the networks to get DNS servers from
     @SuppressWarnings("deprecation")
-    private void dumpNetworkInfo(ConnectivityManager connectivityManager) {
+    private static void dumpNetworkInfo(ConnectivityManager connectivityManager) {
         Network activeNetwork = connectivityManager.getActiveNetwork();
         Timber.d("Dumping network and dns configuration:");
         for (Network network : connectivityManager.getAllNetworks()) {
@@ -240,45 +332,51 @@ public class DnsServerMapper {
     }
 
     /**
-     * Get the DNS server addresses of any network without VPN capability.
+     * Get any network without VPN capability, preferring one with DNS servers.
      *
      * @param connectivityManager The connectivity manager.
-     * @return The DNS server addresses, an empty collection if no applicable DNS server found.
+     * @return The network, {@code null} if none.
      */
     // getAllNetworks() is deprecated without a direct replacement (it would need a network callback
     // tracking every network): it still works and lists the networks to get DNS servers from
     @SuppressWarnings("deprecation")
-    private List<InetAddress> getAnyNonVpnNetworkDns(ConnectivityManager connectivityManager) {
+    @Nullable
+    private static Network getAnyNonVpnNetwork(ConnectivityManager connectivityManager) {
+        Network candidate = null;
         for (Network network : connectivityManager.getAllNetworks()) {
             if (isNotVpnNetwork(connectivityManager, network)) {
-                List<InetAddress> dnsServers = getNetworkDnsServers(connectivityManager, network);
-                if (!dnsServers.isEmpty()) {
-                    Timber.d("Get DNS servers from non VPN network %s", network);
-                    return dnsServers;
+                if (hasDnsServers(connectivityManager, network)) {
+                    Timber.d("Use non VPN network %s", network);
+                    return network;
+                }
+                if (candidate == null) {
+                    candidate = network;
                 }
             }
         }
-        return emptyList();
+        return candidate;
     }
 
     /**
-     * Get the DNS server addresses of a network with the same transport type as the active network except VPN.
+     * Get a network with the same transport type as the active network except VPN, preferring one
+     * with DNS servers.
      *
      * @param connectivityManager The connectivity manager.
      * @param activeNetwork       The active network to filter similar transport type.
-     * @return The DNS server addresses, an empty collection if no applicable DNS server found.
+     * @return The network, {@code null} if none.
      */
     // getAllNetworks() is deprecated without a direct replacement (it would need a network callback
     // tracking every network): it still works and lists the networks to get DNS servers from
     @SuppressWarnings("deprecation")
-    private List<InetAddress> getDnsFromNonVpnNetworkWithMatchingTransportType(
+    @Nullable
+    private static Network getNonVpnNetworkWithMatchingTransportType(
             ConnectivityManager connectivityManager,
             Network activeNetwork
     ) {
         // Get active network transport
         NetworkCapabilities activeNetworkCapabilities = connectivityManager.getNetworkCapabilities(activeNetwork);
         if (activeNetworkCapabilities == null) {
-            return emptyList();
+            return getAnyNonVpnNetwork(connectivityManager);
         }
         int activeNetworkTransport = -1;
         if (activeNetworkCapabilities.hasTransport(TRANSPORT_CELLULAR)) {
@@ -287,6 +385,7 @@ public class DnsServerMapper {
             activeNetworkTransport = TRANSPORT_WIFI;
         }
         // Check all network to find one without VPN and matching transport
+        Network candidate = null;
         for (Network network : connectivityManager.getAllNetworks()) {
             NetworkCapabilities networkCapabilities = connectivityManager.getNetworkCapabilities(network);
             if (networkCapabilities == null) {
@@ -296,29 +395,21 @@ public class DnsServerMapper {
             if (networkCapabilities.hasTransport(activeNetworkTransport)
                     && !networkCapabilities.hasTransport(TRANSPORT_VPN)
                     && networkCapabilities.hasCapability(NET_CAPABILITY_INTERNET)) {
-                List<InetAddress> dns = getNetworkDnsServers(connectivityManager, network);
-                if (!dns.isEmpty()) {
-                    Timber.d("Get DNS servers from non VPN matching type network %s", network);
-                    return dns;
+                if (hasDnsServers(connectivityManager, network)) {
+                    Timber.d("Use non VPN matching type network %s", network);
+                    return network;
+                }
+                if (candidate == null) {
+                    candidate = network;
                 }
             }
         }
-        return emptyList();
+        return candidate != null ? candidate : getAnyNonVpnNetwork(connectivityManager);
     }
 
-    /**
-     * Get the DNS server addresses of a network.
-     *
-     * @param connectivityManager The connectivity manager.
-     * @param network             The network to get DNS server addresses.
-     * @return The DNS server addresses, an empty collection if no network.
-     */
-    private List<InetAddress> getNetworkDnsServers(ConnectivityManager connectivityManager, Network network) {
+    private static boolean hasDnsServers(ConnectivityManager connectivityManager, Network network) {
         LinkProperties linkProperties = connectivityManager.getLinkProperties(network);
-        if (linkProperties == null) {
-            return emptyList();
-        }
-        return linkProperties.getDnsServers();
+        return linkProperties != null && !linkProperties.getDnsServers().isEmpty();
     }
 
     /**
@@ -330,7 +421,7 @@ public class DnsServerMapper {
      * @param network             The network to check.
      * @return <code>true</code> if a network is not a VPN and has internet, <code>false</code> otherwise.
      */
-    private boolean isNotVpnNetwork(ConnectivityManager connectivityManager, Network network) {
+    static boolean isNotVpnNetwork(ConnectivityManager connectivityManager, Network network) {
         if (network == null) {
             return false;
         }
@@ -375,11 +466,40 @@ public class DnsServerMapper {
     }
 
 
-    private boolean hasIpV6DnsServers(Context context, Collection<InetAddress> dnsServers) {
-        boolean hasIpv6Server = dnsServers.stream()
-                .anyMatch(server -> server instanceof Inet6Address);
-        boolean hasOnlyOnServer = dnsServers.size() == 1;
-        boolean isIpv6Enabled = PreferenceHelper.getEnableIpv6(context);
-        return (isIpv6Enabled || hasOnlyOnServer) && hasIpv6Server;
+
+    /**
+     * The upstream DNS servers of the tunnel.
+     */
+    public static final class Upstream {
+        /**
+         * The network the device uses, {@code null} if none.
+         */
+        @Nullable
+        public final Network network;
+        /**
+         * The DNS servers to forward the queries to.
+         */
+        public final List<InetAddress> servers;
+        /**
+         * Whether the servers are the public fallback, as the network has none.
+         */
+        public final boolean fallback;
+
+        Upstream(@Nullable Network network, List<InetAddress> servers, boolean fallback) {
+            this.network = network;
+            this.servers = servers;
+            this.fallback = fallback;
+        }
+
+        /**
+         * Get a fingerprint of this upstream: the tunnel needs to be rebuilt when it changes.
+         *
+         * @return The network and DNS servers fingerprint.
+         */
+        public String getFingerprint() {
+            return (this.network == null ? "none" : this.network.toString()) + "|" + this.servers.stream()
+                    .map(InetAddress::getHostAddress)
+                    .collect(Collectors.joining(","));
+        }
     }
 }

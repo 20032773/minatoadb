@@ -16,11 +16,11 @@ class VpnConnectionThrottler {
     /**
      * The current timeout before any new connection establishment (in ms).
      */
-    private long timeout;
+    private volatile long timeout;
     /**
      * The last time the throttler was called (timestamp in ms, <code>0</code> if not initialized).
      */
-    private long time;
+    private volatile long time;
 
     /**
      * Constructor.
@@ -60,6 +60,14 @@ class VpnConnectionThrottler {
             decreaseTimeout(elapsedTimeBetweenCall > MAXIMUM_TIMEOUT_MS);
             Timber.d("Allowing the connexion right now.");
         }
+    }
+
+    /**
+     * Allow the next connection right now (the user started the VPN or the network came back).
+     */
+    void reset() {
+        this.time = 0;
+        this.timeout = INITIAL_TIMEOUT_MS;
     }
 
     private void increaseTimeout() {

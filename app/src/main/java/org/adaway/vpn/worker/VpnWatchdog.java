@@ -27,21 +27,15 @@ import timber.log.Timber;
 /**
  * Ensures that the connection is alive and sets various timeouts and delays in response.
  * <p>
- * The implementation is a bit weird: Success and Failure cases are both handled in the timeout
- * case. When a packet is received, we simply store the time.
- * <p>
- * If poll() times out and we have not seen a packet after we last sent a ping, then we force
- * a reconnect and increase the reconnect delay.
- * <p>
- * If poll() times out and we have seen a packet after we last sent a ping, we increase the
- * poll() time out, causing the next check to run later, and send a ping packet.
+ * When poll() times out while DNS queries are pending, a check-alive packet is sent to the
+ * upstream DNS server and the poll() time out grows. Failing to send it means the network is gone
+ * and the VPN reconnects (with a growing initial penalty). The lack of received packets is not a
+ * failure: an idle tunnel does not receive anything.
  */
-
 class VpnWatchdog {
     // Polling is quadrupled on every success, and values range from 4s to 1h8m.
     private static final int POLL_TIMEOUT_START = 1000;
     private static final int POLL_TIMEOUT_END = 4096000;
-    private static final int POLL_TIMEOUT_WAITING = 7000;
     private static final int POLL_TIMEOUT_GROW = 4;
 
     // Reconnect penalty ranges from 0s to 5s, in increments of 200 ms.
@@ -74,9 +68,6 @@ class VpnWatchdog {
     int getPollTimeout() {
         if (!this.enabled) {
             return -1;
-        }
-        if (this.lastPacketReceived < this.lastPacketSent) {
-            return POLL_TIMEOUT_WAITING;
         }
         return this.pollTimeout;
     }
@@ -125,16 +116,9 @@ class VpnWatchdog {
         if (!this.enabled) {
             return;
         }
-        Timber.d("handleTimeout: Milliseconds elapsed between last receive and sent: %dms", (this.lastPacketReceived - this.lastPacketSent));
-        // Receive really timed out
-        if (this.lastPacketReceived < this.lastPacketSent && this.lastPacketSent != 0) {
-            this.initPenalty += INIT_PENALTY_INC;
-            if (this.initPenalty > INIT_PENALTY_END) {
-                this.initPenalty = INIT_PENALTY_END;
-            }
-            throw new VpnNetworkException("Watchdog timed out");
-        }
-        // We received a packet after sending it, so we can be more confident and grow our wait time
+        // The check-alive packet response is never read and an idle tunnel receives nothing: a lack
+        // of traffic is not a dead tunnel, it used to reconnect the VPN every few minutes while idle.
+        // Only a network that cannot send the check-alive packet any more is considered as down.
         this.pollTimeout *= POLL_TIMEOUT_GROW;
         if (this.pollTimeout > POLL_TIMEOUT_END) {
             this.pollTimeout = POLL_TIMEOUT_END;
@@ -171,6 +155,7 @@ class VpnWatchdog {
             socket.send(this.checkAlivePacket);
             this.lastPacketSent = System.currentTimeMillis();
         } catch (IOException e) {
+            this.initPenalty = Math.min(this.initPenalty + INIT_PENALTY_INC, INIT_PENALTY_END);
             throw new VpnNetworkException("Failed to send check-alive packet.", e);
         }
     }

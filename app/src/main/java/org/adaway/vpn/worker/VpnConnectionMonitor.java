@@ -92,38 +92,61 @@ public class VpnConnectionMonitor {
      */
     void initialize() {
         Timber.d("Initializing connection monitor…");
-        this.networkInterface = findVpnNetworkInterface();
-        Timber.d("Connection monitor initialized to watch interface %s.", this.networkInterface.getName());
+        try {
+            this.networkInterface = findVpnNetworkInterface();
+            Timber.d("Connection monitor initialized to watch interface %s.", this.networkInterface.getName());
+        } catch (IllegalStateException e) {
+            // Do not fail the tunnel for the monitor: it will not check anything until the next one
+            Timber.w(e, "Failed to find the VPN network interface to monitor.");
+            this.networkInterface = null;
+        }
     }
 
     /**
-     * Monitor the VPN network interface is still up while the VPN is running.
+     * Monitor the VPN network interface is still there while the VPN is running.
+     * <p>
+     * The interface presence is checked by listing the interfaces again: the
+     * {@link NetworkInterface#isUp()} check of a cached interface fails with {@code ENODEV} on some
+     * devices (ColorOS) while the tunnel is fine, which restarted the VPN every 10 seconds. Any
+     * failure to check is considered as up, only a tunnel interface really gone restarts the VPN.
      */
     void monitor() {
         // Each worker starts a new monitoring loop, so re-arm the monitor after a previous stop
         this.running.set(true);
+        while (this.running.get()) {
+            try {
+                Thread.sleep(CONNECTION_CHECK_DELAY_MS);
+            } catch (InterruptedException e) {
+                Timber.d("Stop monitoring.");
+                Thread.currentThread().interrupt();
+                return;
+            }
+            NetworkInterface monitored = this.networkInterface;
+            if (this.running.get() && monitored != null && !isAnyTunnelInterfacePresent()) {
+                stop();
+                Timber.i("VPN network interface %s is gone. Reconnecting VPN…", monitored.getName());
+                VpnServiceControls.reconnect(this.context);
+                // The restarted worker will run its own monitor
+                return;
+            }
+        }
+    }
+
+    private static boolean isAnyTunnelInterfacePresent() {
         try {
-            while (this.running.get()) {
-                if (this.networkInterface != null && !this.networkInterface.isUp()) {
-                    stop();
-                    Timber.i("VPN network interface %s is down. Starting VPN service…",
-                            this.networkInterface == null ? "unset" : this.networkInterface.getName());
-                    VpnServiceControls.start(this.context);
-                    // The restarted worker will run its own monitor
-                    return;
-                }
-                try {
-                    Thread.sleep(CONNECTION_CHECK_DELAY_MS);
-                } catch (InterruptedException e) {
-                    Timber.d("Stop monitoring.");
-                    Thread.currentThread().interrupt();
-                    break;
+            Enumeration<NetworkInterface> networkInterfaces = NetworkInterface.getNetworkInterfaces();
+            if (networkInterfaces == null) {
+                return true;
+            }
+            while (networkInterfaces.hasMoreElements()) {
+                if (TUNNEL_PATTERN.matcher(networkInterfaces.nextElement().getName()).matches()) {
+                    return true;
                 }
             }
-        } catch (SocketException e) {
-            Timber.w(e, "Failed to test VPN network interface %s. Starting VPN service…", this.networkInterface.getName());
-            reset();
-            VpnServiceControls.start(this.context);
+            return false;
+        } catch (SocketException | RuntimeException e) {
+            Timber.d(e, "Failed to list network interfaces, assume the tunnel is up.");
+            return true;
         }
     }
 

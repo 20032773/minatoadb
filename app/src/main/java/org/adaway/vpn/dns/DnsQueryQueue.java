@@ -3,7 +3,9 @@ package org.adaway.vpn.dns;
 import android.system.StructPollfd;
 
 import java.net.DatagramSocket;
+import java.util.ArrayList;
 import java.util.Iterator;
+import java.util.List;
 import java.util.LinkedList;
 import java.util.Queue;
 import java.util.function.Consumer;
@@ -43,7 +45,7 @@ public class DnsQueryQueue {
      * @param socket   The socket used to query DNS server.
      * @param callback The callback to call with the query response data.
      */
-    public void addQuery(DatagramSocket socket, Consumer<byte[]> callback) {
+    public synchronized void addQuery(DatagramSocket socket, Consumer<byte[]> callback) {
         // Apply time constraint by removing timed out queries
         clearTimedOutQueries();
         // Apply space constraint by removing older packet if queue is full
@@ -75,7 +77,7 @@ public class DnsQueryQueue {
      *
      * @return The number of pending DNS queries.
      */
-    public int size() {
+    public synchronized int size() {
         return this.queries.size();
     }
 
@@ -84,23 +86,41 @@ public class DnsQueryQueue {
      *
      * @return The query pollfds.
      */
-    public StructPollfd[] getQueryFds() {
+    public synchronized StructPollfd[] getQueryFds() {
+        // Drop the queries nobody answered, so they do not keep the watchdog waiting while idle
+        clearTimedOutQueries();
         return this.queries.stream()
                 .map(DnsQuery::getPollfd)
                 .toArray(StructPollfd[]::new);
     }
 
     /**
+     * Drop all the queries (when the tunnel is established again on another network).
+     */
+    public synchronized void clear() {
+        while (!this.queries.isEmpty()) {
+            this.queries.remove().close();
+        }
+    }
+
+    /**
      * Handle any responded query.
      */
     public void handleResponses() {
-        Iterator<DnsQuery> iterator = this.queries.iterator();
-        while (iterator.hasNext()) {
-            DnsQuery query = iterator.next();
-            if (query.isAnswered()) {
-                iterator.remove();
-                query.handleResponse();
+        List<DnsQuery> answered = new ArrayList<>();
+        synchronized (this) {
+            Iterator<DnsQuery> iterator = this.queries.iterator();
+            while (iterator.hasNext()) {
+                DnsQuery query = iterator.next();
+                if (query.isAnswered()) {
+                    iterator.remove();
+                    answered.add(query);
+                }
             }
+        }
+        // Read the responses outside the lock: it is the only I/O of the queue
+        for (DnsQuery query : answered) {
+            query.handleResponse();
         }
     }
 }

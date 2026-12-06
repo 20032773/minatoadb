@@ -21,8 +21,9 @@ import static android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
 import static android.content.Intent.FLAG_ACTIVITY_CLEAR_TASK;
 import static android.content.Intent.FLAG_ACTIVITY_NEW_TASK;
 import static android.content.pm.PackageManager.PERMISSION_GRANTED;
-import static android.net.NetworkCapabilities.TRANSPORT_CELLULAR;
-import static android.net.NetworkCapabilities.TRANSPORT_WIFI;
+import static android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET;
+import static android.net.NetworkCapabilities.NET_CAPABILITY_NOT_VPN;
+import static android.net.NetworkCapabilities.NET_CAPABILITY_VALIDATED;
 import static android.os.Build.VERSION.SDK_INT;
 import static android.os.Build.VERSION_CODES.UPSIDE_DOWN_CAKE;
 import static org.adaway.broadcast.Command.START;
@@ -31,8 +32,6 @@ import static org.adaway.broadcast.CommandReceiver.SEND_COMMAND_ACTION;
 import static org.adaway.helper.NotificationHelper.VPN_RESUME_SERVICE_NOTIFICATION_ID;
 import static org.adaway.helper.NotificationHelper.VPN_RUNNING_SERVICE_NOTIFICATION_ID;
 import static org.adaway.helper.NotificationHelper.VPN_SERVICE_NOTIFICATION_CHANNEL;
-import static org.adaway.vpn.VpnService.NetworkType.CELLULAR;
-import static org.adaway.vpn.VpnService.NetworkType.WIFI;
 import static org.adaway.vpn.VpnStatus.RECONNECTING;
 import static org.adaway.vpn.VpnStatus.RUNNING;
 import static org.adaway.vpn.VpnStatus.STARTING;
@@ -45,6 +44,7 @@ import android.app.PendingIntent;
 import android.content.Intent;
 import android.net.ConnectivityManager;
 import android.net.ConnectivityManager.NetworkCallback;
+import android.net.LinkProperties;
 import android.net.Network;
 import android.net.NetworkCapabilities;
 import android.net.NetworkRequest;
@@ -63,11 +63,12 @@ import org.adaway.broadcast.Command;
 import org.adaway.broadcast.CommandReceiver;
 import org.adaway.helper.PreferenceHelper;
 import org.adaway.ui.home.HomeActivity;
+import org.adaway.vpn.dns.DnsServerMapper;
 import org.adaway.vpn.worker.VpnWorker;
 
 import java.lang.ref.WeakReference;
-import java.util.HashSet;
-import java.util.Set;
+import java.util.HashMap;
+import java.util.Map;
 
 import timber.log.Timber;
 
@@ -98,6 +99,15 @@ public class VpnService extends android.net.VpnService implements Handler.Callba
     }
 
     static final String ACTION_RESTART = "org.adaway.vpn.action.RESTART";
+
+    /**
+     * Check if the VPN service is alive in this process.
+     *
+     * @return {@code true} if the service is created, {@code false} if not or the process was killed.
+     */
+    static boolean isAlive() {
+        return alive;
+    }
     /**
      * The intent action to refresh the notification (e.g. when the ad blocking is paused).
      */
@@ -106,6 +116,11 @@ public class VpnService extends android.net.VpnService implements Handler.Callba
      * The VPN service status, observed in the application process (replaces a local broadcast).
      */
     private static final androidx.lifecycle.MutableLiveData<VpnStatus> STATUS = new androidx.lifecycle.MutableLiveData<>();
+    /**
+     * Whether the service is alive in this process: it is not after the process was killed, even
+     * if the stored status still records the user wants the VPN.
+     */
+    private static volatile boolean alive = false;
     /*
      * Notification intent related.
      */
@@ -122,24 +137,35 @@ public class VpnService extends android.net.VpnService implements Handler.Callba
      * The last notified status, to refresh the notification.
      */
     private VpnStatus lastStatus = STARTING;
-    private final NetworkTypeCallback wifiNetworkCallback;
-    private final NetworkTypeCallback cellularNetworkCallback;
-    private final Set<NetworkType> availableNetworkTypes;
+    private final NetworkCallback networkCallback;
+    /**
+     * The available networks (without VPN, with internet access) and whether they are validated.
+     */
+    private final Map<Network, Boolean> availableNetworks;
+    /**
+     * Whether the tunnel is down, waiting for a network.
+     */
+    private boolean waitingForNetwork;
+    /**
+     * The number of checks left to wait for the tunnel to be established before reconciling.
+     */
+    private int reconcileRetries;
     private final VpnWorker vpnWorker;
     /**
-     * Delay to coalesce network change events before reconnecting (in milliseconds).
+     * Delay to coalesce network change events before reconciling the tunnel (in milliseconds).
      */
-    private static final long RECONNECT_DEBOUNCE_DELAY_MS = 1500;
-    private final Runnable reconnectTask = this::reconnect;
+    private static final long RECONCILE_DEBOUNCE_DELAY_MS = 1500;
+    private static final int RECONCILE_MAX_RETRIES = 10;
+    private final Runnable reconcileTask = this::reconcile;
 
     /**
      * Constructor.
      */
     public VpnService() {
         this.handler = new MyHandler(this);
-        this.wifiNetworkCallback = new NetworkTypeCallback(WIFI);
-        this.cellularNetworkCallback = new NetworkTypeCallback(CELLULAR);
-        this.availableNetworkTypes = new HashSet<>();
+        this.networkCallback = new UnderlyingNetworkCallback();
+        this.availableNetworks = new HashMap<>();
+        this.waitingForNetwork = false;
         this.vpnWorker = new VpnWorker(this);
     }
 
@@ -150,6 +176,7 @@ public class VpnService extends android.net.VpnService implements Handler.Callba
     @Override
     public void onCreate() {
         Timber.d("Creating VPN service…");
+        alive = true;
         registerNetworkCallback();
     }
 
@@ -167,8 +194,12 @@ public class VpnService extends android.net.VpnService implements Handler.Callba
         if (intent != null && ACTION_RESTART.equals(intent.getAction())) {
             if (PreferenceHelper.getVpnServiceStatus(this).isStarted()) {
                 Timber.i("Restarting VPN to apply new settings.");
-                cancelReconnect();
-                reconnect();
+                cancelReconcile();
+                if (this.waitingForNetwork) {
+                    updateVpnStatus(this.lastStatus);
+                } else {
+                    reconnect();
+                }
                 return START_STICKY;
             }
             stopSelf(startId);
@@ -194,15 +225,28 @@ public class VpnService extends android.net.VpnService implements Handler.Callba
 
     @Override
     public void onRevoke() {
-        Timber.i("VPN service revoked by system.");
-        stopVpn();
+        // Another VPN application took the VPN: the user does not want this one any more.
+        // Otherwise the system revoked it while the application is still allowed (battery
+        // manager of some devices): keep the user choice so it can be restarted.
+        boolean stillAllowed = android.net.VpnService.prepare(this) == null;
+        Timber.i("VPN service revoked by system (%s).", stillAllowed ? "still allowed" : "another VPN");
+        if (stillAllowed) {
+            VpnStatus wanted = PreferenceHelper.getVpnServiceStatus(this);
+            long startedAt = PreferenceHelper.getVpnStartedAt(this);
+            stopVpn();
+            PreferenceHelper.setVpnServiceStatus(this, wanted);
+            PreferenceHelper.setVpnStartedAt(this, startedAt);
+        } else {
+            stopVpn();
+        }
         super.onRevoke();
     }
 
     @Override
     public void onDestroy() {
         Timber.d("Destroying VPN service…");
-        cancelReconnect();
+        alive = false;
+        cancelReconcile();
         unregisterNetworkCallback();
         this.vpnWorker.stop();
         Timber.d("Destroyed VPN service.");
@@ -239,14 +283,20 @@ public class VpnService extends android.net.VpnService implements Handler.Callba
             PreferenceHelper.setVpnStartedAt(this, System.currentTimeMillis());
         }
         PreferenceHelper.setVpnServiceStatus(this, RUNNING);
+        if (this.availableNetworks.isEmpty()) {
+            waitForNetVpn();
+            return;
+        }
+        this.waitingForNetwork = false;
         updateVpnStatus(STARTING);
+        this.vpnWorker.resetThrottling();
         this.vpnWorker.start();
         Timber.i("VPN service started.");
     }
 
     private void stopVpn() {
         Timber.d("Stopping VPN service…");
-        cancelReconnect();
+        cancelReconcile();
         PreferenceHelper.setVpnServiceStatus(this, STOPPED);
         PreferenceHelper.setVpnStartedAt(this, 0);
         this.vpnWorker.stop();
@@ -257,23 +307,66 @@ public class VpnService extends android.net.VpnService implements Handler.Callba
     }
 
     private void waitForNetVpn() {
-        cancelReconnect();
+        cancelReconcile();
+        this.waitingForNetwork = true;
         this.vpnWorker.stop();
         updateVpnStatus(WAITING_FOR_NETWORK);
     }
 
     private void reconnect() {
+        this.waitingForNetwork = false;
         updateVpnStatus(RECONNECTING);
         this.vpnWorker.start();
     }
 
-    private void scheduleReconnect() {
-        this.handler.removeCallbacks(this.reconnectTask);
-        this.handler.postDelayed(this.reconnectTask, RECONNECT_DEBOUNCE_DELAY_MS);
+    private void scheduleReconcile() {
+        this.reconcileRetries = RECONCILE_MAX_RETRIES;
+        this.handler.removeCallbacks(this.reconcileTask);
+        this.handler.postDelayed(this.reconcileTask, RECONCILE_DEBOUNCE_DELAY_MS);
     }
 
-    private void cancelReconnect() {
-        this.handler.removeCallbacks(this.reconnectTask);
+    private void cancelReconcile() {
+        this.handler.removeCallbacks(this.reconcileTask);
+    }
+
+    /**
+     * Reconcile the tunnel with the networks: wait if there is no network any more, connect when
+     * a network is back, and rebuild the tunnel only if the network the device uses or its DNS
+     * servers changed. A secondary network appearing or disappearing (like the cellular network
+     * flickering while on Wi-Fi on some devices) does not rebuild the tunnel.
+     */
+    private void reconcile() {
+        // Do not do anything if the VPN was stopped (callbacks may still be queued)
+        if (!alive || !PreferenceHelper.getVpnServiceStatus(this).isStarted()) {
+            return;
+        }
+        if (this.availableNetworks.isEmpty()) {
+            if (!this.waitingForNetwork) {
+                Timber.i("No network available, waiting for network…");
+                waitForNetVpn();
+            }
+            return;
+        }
+        if (this.waitingForNetwork) {
+            Timber.i("Network available, connecting VPN.");
+            this.vpnWorker.resetThrottling();
+            reconnect();
+            return;
+        }
+        String current = this.vpnWorker.getUpstreamFingerprint();
+        if (current == null) {
+            // The tunnel is being established: check again once it is
+            if (this.reconcileRetries-- > 0) {
+                this.handler.removeCallbacks(this.reconcileTask);
+                this.handler.postDelayed(this.reconcileTask, RECONCILE_DEBOUNCE_DELAY_MS);
+            }
+            return;
+        }
+        String wanted = DnsServerMapper.selectUpstream(this).getFingerprint();
+        if (!wanted.equals(current)) {
+            Timber.i("Network or DNS servers changed (%s to %s), reconnecting VPN.", current, wanted);
+            reconnect();
+        }
     }
 
     private void updateVpnStatus(VpnStatus status) {
@@ -374,94 +467,78 @@ public class VpnService extends android.net.VpnService implements Handler.Callba
 
     private void registerNetworkCallback() {
         ConnectivityManager connectivityManager = (ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE);
-        NetworkRequest wifiNetworkRequest = new NetworkRequest.Builder()
-                .addTransportType(TRANSPORT_WIFI)
+        NetworkRequest networkRequest = new NetworkRequest.Builder()
+                .addCapability(NET_CAPABILITY_INTERNET)
+                .addCapability(NET_CAPABILITY_NOT_VPN)
                 .build();
-        NetworkRequest cellularNetworkRequest = new NetworkRequest.Builder()
-                .addTransportType(TRANSPORT_CELLULAR)
-                .build();
-        initializeNetworkTypes(connectivityManager);
-        connectivityManager.registerNetworkCallback(wifiNetworkRequest, this.wifiNetworkCallback, this.handler);
-        connectivityManager.registerNetworkCallback(cellularNetworkRequest, this.cellularNetworkCallback, this.handler);
-
+        initializeNetworks(connectivityManager);
+        connectivityManager.registerNetworkCallback(networkRequest, this.networkCallback, this.handler);
     }
 
     private void unregisterNetworkCallback() {
         ConnectivityManager connectivityManager = (ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE);
-        connectivityManager.unregisterNetworkCallback(this.wifiNetworkCallback);
-        connectivityManager.unregisterNetworkCallback(this.cellularNetworkCallback);
+        try {
+            connectivityManager.unregisterNetworkCallback(this.networkCallback);
+        } catch (IllegalArgumentException e) {
+            Timber.d(e, "Network callback was not registered.");
+        }
     }
 
-    private void initializeNetworkTypes(ConnectivityManager connectivityManager) {
-        this.availableNetworkTypes.clear();
-        Network activeNetwork = connectivityManager.getActiveNetwork();
-        if (activeNetwork != null) {
-            NetworkCapabilities networkCapabilities = connectivityManager.getNetworkCapabilities(activeNetwork);
-            if (networkCapabilities != null) {
-                if (networkCapabilities.hasTransport(TRANSPORT_WIFI)) {
-                    this.availableNetworkTypes.add(WIFI);
-                }
-                if (networkCapabilities.hasTransport(TRANSPORT_CELLULAR)) {
-                    this.availableNetworkTypes.add(CELLULAR);
-                }
+    // getAllNetworks() is deprecated without a direct replacement here: the callback is not
+    // registered yet and the VPN may start before its first events
+    @SuppressWarnings("deprecation")
+    private void initializeNetworks(ConnectivityManager connectivityManager) {
+        this.availableNetworks.clear();
+        for (Network network : connectivityManager.getAllNetworks()) {
+            NetworkCapabilities capabilities = connectivityManager.getNetworkCapabilities(network);
+            if (capabilities != null && capabilities.hasCapability(NET_CAPABILITY_INTERNET)
+                    && capabilities.hasCapability(NET_CAPABILITY_NOT_VPN)) {
+                this.availableNetworks.put(network, capabilities.hasCapability(NET_CAPABILITY_VALIDATED));
             }
         }
-        Timber.d("Initial network types: %s ", this.availableNetworkTypes);
-    }
-
-    private void addNetworkType(NetworkType type) {
-        boolean added = this.availableNetworkTypes.add(type);
-        if (!PreferenceHelper.getVpnServiceStatus(this).isStarted()) {
-            return;
-        }
-        if (added) {
-            Timber.d("Reconnecting VPN on network %s.", type);
-            scheduleReconnect();
-        }
-    }
-
-    private void removeNetworkType(NetworkType type) {
-        boolean removed = this.availableNetworkTypes.remove(type);
-        if (!PreferenceHelper.getVpnServiceStatus(this).isStarted()) {
-            return;
-        }
-        if (this.availableNetworkTypes.isEmpty()) {
-            Timber.d("Waiting for network…");
-            waitForNetVpn();
-        } else if (removed) {
-            scheduleReconnect();
-        }
+        Timber.d("Initial networks: %s", this.availableNetworks);
     }
 
     /**
-     * This class receives network change events to monitor network type available.
+     * This class receives the changes of the networks the VPN runs on.
      *
-     * @author Bruce BUJON (bruce.bujon(at)gmail(dot)com)
      * @see <a href="https://developer.android.com/training/basics/network-ops/reading-network-state#listening-events">Android Developer Documentation</a>
      */
-    private class NetworkTypeCallback extends NetworkCallback {
-        private final NetworkType monitoredType;
-
-        NetworkTypeCallback(NetworkType monitoredType) {
-            this.monitoredType = monitoredType;
-        }
-
+    private class UnderlyingNetworkCallback extends NetworkCallback {
         @Override
         public void onAvailable(@NonNull Network network) {
-            Timber.d("On available %s", this.monitoredType);
-            addNetworkType(this.monitoredType);
+            Timber.d("Network available: %s", network);
+            if (!availableNetworks.containsKey(network)) {
+                availableNetworks.put(network, false);
+                scheduleReconcile();
+            }
         }
 
         @Override
         public void onLost(@NonNull Network network) {
-            Timber.d("On lost %s", this.monitoredType);
-            removeNetworkType(this.monitoredType);
+            Timber.d("Network lost: %s", network);
+            if (availableNetworks.remove(network) != null) {
+                scheduleReconcile();
+            }
         }
-    }
 
-    enum NetworkType {
-        CELLULAR,
-        WIFI,
+        @Override
+        public void onCapabilitiesChanged(@NonNull Network network, @NonNull NetworkCapabilities capabilities) {
+            // A network validating can become the default network (Wi-Fi is used once validated):
+            // ignore the other capability changes, like the signal strength
+            boolean validated = capabilities.hasCapability(NET_CAPABILITY_VALIDATED);
+            Boolean previous = availableNetworks.put(network, validated);
+            if (previous == null || previous != validated) {
+                Timber.d("Network %s validated: %s", network, validated);
+                scheduleReconcile();
+            }
+        }
+
+        @Override
+        public void onLinkPropertiesChanged(@NonNull Network network, @NonNull LinkProperties linkProperties) {
+            // The DNS servers may have changed (DHCP lease renewal, roaming, captive portal login)
+            scheduleReconcile();
+        }
     }
 
     /* The handler may only keep a weak reference around, otherwise it leaks */

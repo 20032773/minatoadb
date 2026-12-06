@@ -226,11 +226,15 @@ public class DnsPacketProxy {
             return;
         }
 
-        byte[] dnsRawData = udpPayload.getRawData();
+        byte[] dnsRawData;
         Message dnsMsg;
         try {
+            // Any application can write anything into the tunnel: getRawData() re-serializes the
+            // payload pcap4j parsed as DNS and throws on names it cannot rebuild. Discard such
+            // packets instead of letting the exception stop the VPN worker.
+            dnsRawData = udpPayload.getRawData();
             dnsMsg = new Message(dnsRawData);
-        } catch (IOException e) {
+        } catch (Exception e) {
             Timber.i(e, "handleDnsRequest: Discarding non-DNS or invalid packet");
             return;
         }

@@ -498,8 +498,9 @@ public class SourceModel {
      *
      * @param hostsSource The host source to parse.
      * @param reader      The host source reader.
+     * @throws IOException If the source could not be read or stored completely.
      */
-    private void parseSourceInputStream(HostsSource hostsSource, BufferedReader reader) {
+    private void parseSourceInputStream(HostsSource hostsSource, BufferedReader reader) throws IOException {
         setState(R.string.status_parse_source, hostsSource.getLabel());
         long startTime = System.currentTimeMillis();
         new SourceLoader(hostsSource).parse(reader, this.hostListItemDao);

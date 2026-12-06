@@ -15,6 +15,7 @@ import org.adaway.db.entity.ListType;
 import org.adaway.util.RegexUtils;
 
 import java.io.BufferedReader;
+import java.io.IOException;
 import java.util.concurrent.BlockingQueue;
 import java.util.Locale;
 import java.util.concurrent.Callable;
@@ -51,7 +52,15 @@ class SourceLoader {
         this.source = hostsSource;
     }
 
-    void parse(BufferedReader reader, HostListItemDao hostListItemDao) {
+    /**
+     * Parse a source and store its items, replacing the previous ones.
+     *
+     * @param reader          The source reader.
+     * @param hostListItemDao The host list item DAO.
+     * @throws IOException If the source could not be read or stored completely: it must not be
+     *                     considered as synchronized.
+     */
+    void parse(BufferedReader reader, HostListItemDao hostListItemDao) throws IOException {
         // Clear current hosts
         hostListItemDao.clearSourceHosts(this.source.getId());
         // Create batch
@@ -73,18 +82,29 @@ class SourceLoader {
             Integer inserted = inserterFuture.get();
             Timber.i("%s host list items inserted.", inserted);
         } catch (ExecutionException e) {
-            Timber.w(e, "Failed to parse hosts sources.");
+            throw new IOException("Failed to store hosts source items.", e.getCause());
         } catch (InterruptedException e) {
-            Timber.w(e, "Interrupted while parsing sources.");
             Thread.currentThread().interrupt();
+            throw new IOException("Interrupted while parsing hosts source.", e);
+        } finally {
+            executorService.shutdown();
         }
-        executorService.shutdown();
+        if (sourceReader.failure != null) {
+            throw new IOException("Failed to read hosts source.", sourceReader.failure);
+        }
+        if (inserter.interrupted) {
+            throw new IOException("Interrupted while storing hosts source items.");
+        }
     }
 
     private static class SourceReader implements Runnable {
         private final BufferedReader reader;
         private final BlockingQueue<String> queue;
         private final int parserCount;
+        /**
+         * The read failure, {@code null} if the source was completely read.
+         */
+        private volatile Throwable failure;
 
         private SourceReader(BufferedReader reader, BlockingQueue<String> queue, int parserCount) {
             this.reader = reader;
@@ -98,6 +118,7 @@ class SourceLoader {
                 this.reader.lines().forEach(this.queue::add);
             } catch (Throwable t) {
                 Timber.w(t, "Failed to read hosts source.");
+                this.failure = t;
             } finally {
                 // Send end of queue marker to parsers
                 for (int i = 0; i < this.parserCount; i++) {
@@ -300,6 +321,10 @@ class SourceLoader {
         private final BlockingQueue<HostListItem> hostListItemQueue;
         private final HostListItemDao hostListItemDao;
         private final int parserCount;
+        /**
+         * Whether the insertion was interrupted before the end of the source.
+         */
+        private volatile boolean interrupted;
 
         private ItemInserter(BlockingQueue<HostListItem> itemQueue, HostListItemDao hostListItemDao, int parserCount) {
             this.hostListItemQueue = itemQueue;
@@ -334,6 +359,7 @@ class SourceLoader {
                     }
                 } catch (InterruptedException e) {
                     Timber.w(e, "Interrupted while inserted hosts list item.");
+                    this.interrupted = true;
                     queueEmptied = true;
                     Thread.currentThread().interrupt();
                 }

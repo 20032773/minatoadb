@@ -1,15 +1,7 @@
 package org.adaway.ui.update;
 
-import static android.app.DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR;
-import static android.app.DownloadManager.COLUMN_STATUS;
-import static android.app.DownloadManager.COLUMN_TOTAL_SIZE_BYTES;
-import static android.app.DownloadManager.STATUS_FAILED;
-import static android.app.DownloadManager.STATUS_RUNNING;
-import static android.app.DownloadManager.STATUS_SUCCESSFUL;
 
 import android.app.Application;
-import android.app.DownloadManager;
-import android.database.Cursor;
 
 import androidx.annotation.NonNull;
 import androidx.lifecycle.AndroidViewModel;
@@ -77,14 +69,14 @@ public class UpdateViewModel extends AdwareViewModel {
     /**
      * Delete update installers.
      *
-     * @param ids The download identifiers of the installers to delete, all of them if empty.
+     * @param files The installers to delete, all of them if empty.
      */
-    public void deleteDownloads(long... ids) {
+    public void deleteDownloads(java.io.File... files) {
         AppExecutors.getInstance().diskIO().execute(() -> {
-            if (ids.length == 0) {
+            if (files.length == 0) {
                 org.adaway.model.update.ApkDownloads.removeAll(getApplication());
             } else {
-                org.adaway.model.update.ApkDownloads.remove(getApplication(), ids);
+                org.adaway.model.update.ApkDownloads.remove(files);
             }
             this.downloads.postValue(org.adaway.model.update.ApkDownloads.list(getApplication()));
         });
@@ -128,65 +120,44 @@ public class UpdateViewModel extends AdwareViewModel {
         return this.updateModel.getManifest();
     }
 
+    /**
+     * Download the latest version and open it with the package installer.
+     */
     public void update() {
-        long downloadId = this.updateModel.update();
-        if (downloadId == -1) {
-            // No release to download: report a failed download instead of polling forever
+        Manifest manifest = this.updateModel.getManifest().getValue();
+        if (manifest == null || !manifest.updateAvailable) {
             this.downloadProgress.setValue(null);
             return;
         }
-        NETWORK_IO.execute(() -> trackProgress(downloadId));
-    }
-
-    public MutableLiveData<DownloadStatus> getDownloadProgress() {
-        return this.downloadProgress;
-    }
-
-    private void trackProgress(long downloadId) {
-        DownloadManager downloadManager = getApplication().getSystemService(DownloadManager.class);
-        DownloadManager.Query query = new DownloadManager.Query().setFilterById(downloadId);
-        boolean finishDownload = false;
-        while (!finishDownload) {
-            // Add wait before querying download manager
+        this.downloadProgress.setValue(new PendingDownloadStatus(0, 0));
+        NETWORK_IO.execute(() -> {
             try {
-                Thread.sleep(100);
-            } catch (InterruptedException e) {
-                Timber.d(e, "Failed to wait before querying download manager.");
-                Thread.currentThread().interrupt();
+                java.io.File installer = this.updateModel.download(manifest, (downloaded, total) ->
+                        this.downloadProgress.postValue(new PendingDownloadStatus(downloaded, total)));
+                this.downloadProgress.postValue(new CompleteDownloadStatus());
+                this.downloads.postValue(org.adaway.model.update.ApkDownloads.list(getApplication()));
+                AppExecutors.getInstance().mainThread().execute(() -> installDownload(installer));
+            } catch (java.io.IOException exception) {
+                Timber.w(exception, "Failed to download the update.");
                 this.downloadProgress.postValue(null);
-                return;
             }
-            // Query download manager
-            try (Cursor cursor = downloadManager.query(query)) {
-                if (!cursor.moveToFirst()) {
-                    Timber.d("Download item was not found");
-                    continue;
-                }
-                // Check download status
-                int statusColumnIndex = cursor.getColumnIndex(COLUMN_STATUS);
-                int status = cursor.getInt(statusColumnIndex);
-                switch (status) {
-                    case STATUS_FAILED:
-                        finishDownload = true;
-                        this.downloadProgress.postValue(null);
-                        break;
-                    case STATUS_RUNNING:
-                        int totalSizeColumnIndex = cursor.getColumnIndex(COLUMN_TOTAL_SIZE_BYTES);
-                        long total = cursor.getLong(totalSizeColumnIndex);
-                        if (total > 0) {
-                            int bytesDownloadedColumnIndex = cursor.getColumnIndex(COLUMN_BYTES_DOWNLOADED_SO_FAR);
-                            long downloaded = cursor.getLong(bytesDownloadedColumnIndex);
-                            this.downloadProgress.postValue(new PendingDownloadStatus(downloaded, total));
-                        }
-                        break;
-                    case STATUS_SUCCESSFUL:
-                        this.downloadProgress.postValue(new CompleteDownloadStatus());
-                        finishDownload = true;
-                        break;
-                    default:
-                        break;
-                }
-            }
+        });
+    }
+
+    /**
+     * Open a downloaded installer with the package installer.
+     *
+     * @param installer The installer to install.
+     */
+    public void installDownload(java.io.File installer) {
+        try {
+            org.adaway.model.update.ApkDownloads.install(getApplication(), installer);
+        } catch (RuntimeException exception) {
+            Timber.w(exception, "Failed to open the package installer.");
         }
+    }
+
+    public LiveData<DownloadStatus> getDownloadProgress() {
+        return this.downloadProgress;
     }
 }

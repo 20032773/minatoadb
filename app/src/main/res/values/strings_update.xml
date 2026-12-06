@@ -14,6 +14,7 @@
     <string name="update_checking_button">Checking…</string>
     <string name="update_check_failed_header">Could not check for updates</string>
     <string name="update_check_failed">Could not reach GitHub. Check your connection and try again.</string>
+    <string name="update_download_failed">Could not download the update. Check your connection and try again.</string>
     <string name="update_versions_title">Versions and installers</string>
     <string name="update_versions_summary">Releases on GitHub and update installers left on this device. Installers are deleted after each update.</string>
     <string name="update_version_current">In use</string>

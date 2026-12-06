@@ -33,7 +33,7 @@ public class PendingDownloadStatus implements DownloadStatus {
     PendingDownloadStatus(long downloaded, long total) {
         this.downloaded = downloaded;
         this.total = total;
-        this.progress = (int) (downloaded * 100L / total);
+        this.progress = total > 0 ? (int) (downloaded * 100L / total) : 0;
     }
 
     @Override
@@ -43,6 +43,9 @@ public class PendingDownloadStatus implements DownloadStatus {
 
     @Override
     public String format(Context context) {
+        if (this.total <= 0) {
+            return Formatter.formatFileSize(context, this.downloaded);
+        }
         return context.getString(
                 R.string.update_progress_label,
                 Formatter.formatFileSize(context, this.downloaded),

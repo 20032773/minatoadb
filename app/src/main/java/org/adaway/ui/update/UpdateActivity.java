@@ -154,22 +154,22 @@ public class UpdateActivity extends AppCompatActivity {
                 details.add(getString(R.string.update_version_removed));
             }
             long size = 0;
-            long[] ids = new long[row.downloads.size()];
-            for (int i = 0; i < ids.length; i++) {
-                ids[i] = row.downloads.get(i).id;
+            java.io.File[] files = new java.io.File[row.downloads.size()];
+            for (int i = 0; i < files.length; i++) {
+                files[i] = row.downloads.get(i).file;
                 size += row.downloads.get(i).size;
             }
-            if (ids.length > 0) {
+            if (files.length > 0) {
                 details.add(getString(R.string.update_version_installer, android.text.format.Formatter.formatShortFileSize(this, size)));
                 item.versionDeleteButton.setVisibility(VISIBLE);
-                item.versionDeleteButton.setOnClickListener(v -> deleteInstallers(ids));
+                item.versionDeleteButton.setOnClickListener(v -> deleteInstallers(files));
                 androidx.appcompat.widget.TooltipCompat.setTooltipText(item.versionDeleteButton, getString(R.string.update_version_delete));
                 // Only a newer version can be installed over the current one
                 item.versionDeleteButton.setEnabled(!this.downloadInProgress);
                 if (code > currentCode && !this.downloadInProgress) {
-                    long id = ids[0];
+                    java.io.File installer = files[0];
                     item.versionInstallButton.setVisibility(VISIBLE);
-                    item.versionInstallButton.setOnClickListener(v -> installDownload(id));
+                    item.versionInstallButton.setOnClickListener(v -> this.updateViewModel.installDownload(installer));
                 }
             }
             item.versionDetailTextView.setText(android.text.TextUtils.join(" · ", details));
@@ -187,19 +187,10 @@ public class UpdateActivity extends AppCompatActivity {
         }
     }
 
-    private void deleteInstallers(long... ids) {
-        this.updateViewModel.deleteDownloads(ids);
+    private void deleteInstallers(java.io.File... files) {
+        this.updateViewModel.deleteDownloads(files);
         com.google.android.material.snackbar.Snackbar.make(this.binding.getRoot(),
                 R.string.update_versions_deleted, com.google.android.material.snackbar.Snackbar.LENGTH_SHORT).show();
-    }
-
-    private void installDownload(long id) {
-        android.net.Uri uri = org.adaway.model.update.ApkDownloads.getUri(this, id);
-        if (uri == null) {
-            this.updateViewModel.refreshDownloads();
-            return;
-        }
-        org.adaway.model.update.ApkDownloadReceiver.installApk(this, uri);
     }
 
     /**
@@ -272,6 +263,10 @@ public class UpdateActivity extends AppCompatActivity {
         this.updateViewModel.getDownloadProgress().observe(this, progress -> {
             if (progress == null) {
                 // Download failed: allow to retry
+                if (this.downloading) {
+                    com.google.android.material.snackbar.Snackbar.make(this.binding.getRoot(),
+                            R.string.update_download_failed, com.google.android.material.snackbar.Snackbar.LENGTH_LONG).show();
+                }
                 this.downloading = false;
                 this.downloadInProgress = false;
                 this.binding.downloadProgressBar.setVisibility(GONE);

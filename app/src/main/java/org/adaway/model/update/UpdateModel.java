@@ -1,25 +1,23 @@
 package org.adaway.model.update;
 
-import static android.app.DownloadManager.ACTION_DOWNLOAD_COMPLETE;
 import static org.adaway.model.update.UpdateStore.getApkStore;
 
-import android.app.DownloadManager;
 import android.content.Context;
-import android.content.IntentFilter;
 
-import androidx.core.content.ContextCompat;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
-import android.net.Uri;
 
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
-import org.adaway.R;
 import org.adaway.helper.PreferenceHelper;
 import org.json.JSONException;
 
+import java.io.File;
+import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 
 import okhttp3.OkHttpClient;
 import okhttp3.Request;
@@ -42,7 +40,6 @@ public class UpdateModel {
     private final OkHttpClient client;
     private final MutableLiveData<Manifest> manifest;
     private final MutableLiveData<java.util.List<Manifest.Release>> releases;
-    private ApkDownloadReceiver receiver;
 
     /**
      * Constructor.
@@ -156,40 +153,76 @@ public class UpdateModel {
     }
 
     /**
-     * Update the application to the latest version.
-     *
-     * @return The download identifier ({@code -1} if download was not started).
+     * The listener of the update download progress.
      */
-    public long update() {
-        // Check manifest
-        Manifest manifest = this.manifest.getValue();
-        if (manifest == null) {
-            return -1;
-        }
-        // Check previous broadcast receiver
-        if (this.receiver != null) {
-            this.context.unregisterReceiver(this.receiver);
-        }
-        // Delete the installers of previous updates or attempts, then queue download
-        ApkDownloads.removeAll(this.context);
-        long downloadId = download(manifest);
-        // Register new broadcast receiver
-        this.receiver = new ApkDownloadReceiver(downloadId);
-        // Download complete broadcast is sent by the system download provider, another app
-        ContextCompat.registerReceiver(this.context, this.receiver,
-                new IntentFilter(ACTION_DOWNLOAD_COMPLETE), ContextCompat.RECEIVER_EXPORTED);
-        // Return download identifier
-        return downloadId;
+    public interface DownloadListener {
+        /**
+         * Notify the download progress.
+         *
+         * @param downloaded The downloaded bytes.
+         * @param total      The total bytes, {@code -1} if unknown.
+         */
+        void onProgress(long downloaded, long total);
     }
 
-    private long download(Manifest manifest) {
-        Timber.i("Downloading " + manifest.version + ".");
-        Uri uri = Uri.parse(manifest.downloadUrl);
-        DownloadManager.Request request = new DownloadManager.Request(uri)
-                .setTitle(ApkDownloads.TITLE_PREFIX + manifest.version)
-                .setDescription(this.context.getString(R.string.update_notification_description));
-        DownloadManager downloadManager = this.context.getSystemService(DownloadManager.class);
-        return downloadManager.enqueue(request);
+    /**
+     * Download the installer of the latest version, in the application cache.
+     * <p>
+     * The installer is downloaded by the application itself instead of the system download manager
+     * which could not resolve any host name while the VPN ad blocking was running on some devices.
+     *
+     * @param manifest The version to download.
+     * @param listener The download progress listener.
+     * @return The downloaded installer.
+     * @throws IOException If the installer could not be downloaded or is not a valid update.
+     */
+    public File download(Manifest manifest, DownloadListener listener) throws IOException {
+        Timber.i("Downloading %s.", manifest.version);
+        // Delete the installers of previous updates or attempts
+        ApkDownloads.removeAll(this.context);
+        File target = ApkDownloads.getFile(this.context, manifest.version);
+        File partial = new File(target.getPath() + ApkDownloads.PARTIAL_SUFFIX);
+        Request request = new Request.Builder().url(manifest.downloadUrl).build();
+        try (Response response = this.client.newCall(request).execute();
+             ResponseBody body = response.body()) {
+            if (!response.isSuccessful() || body == null) {
+                throw new IOException("Failed to download " + manifest.downloadUrl + ": HTTP " + response.code());
+            }
+            long total = body.contentLength();
+            try (InputStream input = body.byteStream();
+                 OutputStream output = new FileOutputStream(partial)) {
+                byte[] buffer = new byte[64 * 1024];
+                long downloaded = 0;
+                long notified = 0;
+                int read;
+                while ((read = input.read(buffer)) != -1) {
+                    output.write(buffer, 0, read);
+                    downloaded += read;
+                    if (downloaded - notified >= 256 * 1024) {
+                        listener.onProgress(downloaded, total);
+                        notified = downloaded;
+                    }
+                }
+                listener.onProgress(downloaded, total);
+            }
+        } catch (IOException exception) {
+            ApkDownloads.remove(partial);
+            throw exception;
+        }
+        // Check this is an update of this application before installing it
+        android.content.pm.PackageInfo archiveInfo = this.context.getPackageManager()
+                .getPackageArchiveInfo(partial.getPath(), 0);
+        if (archiveInfo == null || !this.context.getPackageName().equals(archiveInfo.packageName)
+                || androidx.core.content.pm.PackageInfoCompat.getLongVersionCode(archiveInfo) != manifest.versionCode) {
+            ApkDownloads.remove(partial);
+            throw new IOException("The downloaded file is not the expected AdAway version.");
+        }
+        if (!partial.renameTo(target)) {
+            ApkDownloads.remove(partial);
+            throw new IOException("Failed to save the installer " + target);
+        }
+        Timber.i("Downloaded %s.", target);
+        return target;
     }
 
     private static class VersionInfo {

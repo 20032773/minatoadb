@@ -14,6 +14,7 @@
     <string name="update_checking_button">檢查中…</string>
     <string name="update_check_failed_header">無法檢查更新</string>
     <string name="update_check_failed">無法連線到 GitHub，請確認網路後再試一次。</string>
+    <string name="update_download_failed">無法下載更新，請確認網路後再試一次。</string>
     <string name="update_versions_title">版本與安裝檔</string>
     <string name="update_versions_summary">GitHub 上的版本，以及留在手機上的更新安裝檔。每次更新完成後會自動刪除安裝檔。</string>
     <string name="update_version_current">目前使用</string>

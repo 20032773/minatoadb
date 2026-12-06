@@ -27,4 +27,5 @@
     <string name="pref_language_system">跟隨系統</string>
     <string name="pref_ad_block_method">阻擋方式</string>
     <string name="pref_ad_block_method_switched">已切換為 %1$s</string>
+    <string name="pref_ad_block_method_switching">正在切換為 %1$s…</string>
 </resources>

@@ -4,6 +4,7 @@ import android.content.Context;
 import android.os.Bundle;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.preference.Preference;
 
 import com.google.android.material.color.DynamicColors;
@@ -32,6 +33,12 @@ public class PrefsMainFragment extends M3PreferenceFragment {
                             switchMethod(VPN);
                         }
                     });
+    /**
+     * The dialog shown while switching the ad blocking method, {@code null} if not switching.
+     */
+    @Nullable
+    private androidx.appcompat.app.AlertDialog switchingDialog;
+
     @Override
     public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
         // Configure preferences
@@ -69,7 +76,8 @@ public class PrefsMainFragment extends M3PreferenceFragment {
                 }
                 switchMethod(VPN);
             } else {
-                // Root check may block: run it in background
+                // Root check may block (first root shell): run it in background and show progress
+                showSwitchingDialog(ROOT);
                 org.adaway.util.AppExecutors.getInstance().diskIO().execute(() -> {
                     com.topjohnwu.superuser.Shell.getShell();
                     boolean rooted = Boolean.TRUE.equals(com.topjohnwu.superuser.Shell.isAppGrantedRoot());
@@ -80,6 +88,7 @@ public class PrefsMainFragment extends M3PreferenceFragment {
                         if (rooted) {
                             switchMethod(ROOT);
                         } else {
+                            dismissSwitchingDialog();
                             new com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
                                     .setTitle(R.string.welcome_root_missing_title)
                                     .setMessage(R.string.welcome_root_missile_description)
@@ -100,6 +109,7 @@ public class PrefsMainFragment extends M3PreferenceFragment {
      * @param target The ad blocking method to use.
      */
     private void switchMethod(AdBlockMethod target) {
+        showSwitchingDialog(target);
         Context context = requireContext().getApplicationContext();
         org.adaway.AdAwayApplication application = (org.adaway.AdAwayApplication) context;
         org.adaway.util.AppExecutors.getInstance().diskIO().execute(() -> {
@@ -131,11 +141,50 @@ public class PrefsMainFragment extends M3PreferenceFragment {
                 android.widget.Toast.makeText(context, context.getString(R.string.pref_ad_block_method_switched,
                         context.getString(target == ROOT ? R.string.home_method_root : R.string.home_method_vpn)),
                         android.widget.Toast.LENGTH_SHORT).show();
-                if (isAdded()) {
-                    requireActivity().recreate();
+                if (!isAdded()) {
+                    return;
                 }
+                dismissSwitchingDialog();
+                // Update the screen in place: recreating it would restore the previous choice
+                // of the method preference (not persisted, so saved in the instance state)
+                androidx.preference.ListPreference methodPref = findPreference(getString(R.string.pref_ad_block_method_choice_key));
+                if (methodPref != null) {
+                    methodPref.setValue(target.name());
+                }
+                bindAdBlockMethod();
             });
         });
+    }
+
+    /**
+     * Show that the ad blocking method is being switched (it may take a few seconds to build the
+     * hosts file or to get a root shell).
+     */
+    private void showSwitchingDialog(AdBlockMethod target) {
+        if (this.switchingDialog != null && this.switchingDialog.isShowing()) {
+            return;
+        }
+        android.view.View content = getLayoutInflater().inflate(R.layout.dialog_progress, null);
+        android.widget.TextView textView = content.findViewById(R.id.progressTextView);
+        textView.setText(getString(R.string.pref_ad_block_method_switching,
+                getString(target == ROOT ? R.string.home_method_root : R.string.home_method_vpn)));
+        this.switchingDialog = new com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
+                .setView(content)
+                .setCancelable(false)
+                .show();
+    }
+
+    private void dismissSwitchingDialog() {
+        if (this.switchingDialog != null) {
+            this.switchingDialog.dismiss();
+            this.switchingDialog = null;
+        }
+    }
+
+    @Override
+    public void onDestroyView() {
+        dismissSwitchingDialog();
+        super.onDestroyView();
     }
 
     @Override

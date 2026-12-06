@@ -11,6 +11,18 @@ MinatoADB 是以 [AdAway](https://github.com/AdAway/AdAway) 為基礎的個人�
 
 ---
 
+## 7.2.1：轉場動畫、HomeViewModel、Type-Safe Navigation 與底層串流/協程優化
+- **消除二級頁面返回主頁動畫跳動**：
+  - 新增 `HomeViewModel` 以 `SharingStarted.Eagerly` 快取阻擋/允許/導向統計數、來源狀態與私人 DNS 偵測，返回主頁第一幀即呈現正確數值與版面。
+  - `MinatoApp` 改為對稱 Material 3 Shared-Axis X 轉場動畫（相容 Android 15–17 預測性返回），並在 `HomeActivity` 外層加上純色 `Surface` 托底消除閃爍。
+- **Type-Safe Navigation 與響應式設定**：
+  - 全部路由遷移至 `@Serializable` 強型別 `AppRoute`，`PreferenceHelper` 新增 `observeAdBlockMethod`（`callbackFlow`）。
+- **底層效能優化與隱患修復**：
+  - `SourceLoader` 改以 256 KB 原始 UTF-8 `InputStream` 直接串流進 Rust，消除 UTF-16 轉碼與中間拷貝；`RootModel` 改用 64 KB 緩衝區且消除逐行字串分配，並修正 `revertHostFile()` 串流未關閉即複製檔案的隱患。
+  - 移除 `AdBlockModel`、`VpnService`（業務排程）與 `DiagnosticLog` 殘留的 `Handler` / `ExecutorService`，統一改為 Coroutines 並修正診斷紀錄停用時的執行緒洩漏與模型切換生命週期釋放。
+
+---
+
 ## 7.2.0：全面現代化 — Rust 核心擴充 + 純 Kotlin + Jetpack Compose + Kotlin DSL
 - **Rust 核心擴充（`dnscore/`，函式庫 `minato_dns`）**：
   - 補齊 `SERVFAIL`、DNS Bootstrap 查詢建構與 A/AAAA 回應解析，徹底移除 `dnsjava` 與 `slf4j-android`。

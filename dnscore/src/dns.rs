@@ -15,6 +15,7 @@ const TYPE_A: u16 = 1;
 const TYPE_SOA: u16 = 6;
 const TYPE_AAAA: u16 = 28;
 const CLASS_IN: u16 = 1;
+const RCODE_SERVFAIL: u16 = 2;
 
 /// The question of a DNS query.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -141,7 +142,9 @@ pub fn blocked_answer(query: &[u8]) -> Option<Vec<u8>> {
 }
 
 /// Build the answer of a redirected query: an authoritative A or AAAA record of the given
-/// address (4 or 16 bytes).
+/// address (4 or 16 bytes). If the query asks for a different record type (e.g. AAAA when
+/// redirecting to an IPv4 address), return NODATA (NOERROR with SOA) so strict resolvers do not
+/// reject a type-mismatched answer.
 pub fn redirected_answer(query: &[u8], address: &[u8]) -> Option<Vec<u8>> {
     let record_type = match address.len() {
         4 => TYPE_A,
@@ -149,6 +152,9 @@ pub fn redirected_answer(query: &[u8], address: &[u8]) -> Option<Vec<u8>> {
         _ => return None,
     };
     let question = read_question(query)?;
+    if question.record_type != record_type {
+        return blocked_answer(query);
+    }
     // QR, kept opcode, AA (recursion desired is not kept for an authoritative answer)
     let flags = 0x8000 | (query_flags(query) & 0x7800) | 0x0400;
     let mut message = answer_header(query, flags, 1, 0);
@@ -161,6 +167,109 @@ pub fn redirected_answer(query: &[u8], address: &[u8]) -> Option<Vec<u8>> {
     message.extend_from_slice(&(address.len() as u16).to_be_bytes());
     message.extend_from_slice(address);
     Some(message)
+}
+
+/// Build a SERVFAIL answer for a wire-format DNS query.
+pub fn servfail_answer(query: &[u8]) -> Option<Vec<u8>> {
+    let question = read_question(query)?;
+    // QR, kept opcode and RD, RA, RCODE=SERVFAIL
+    let flags = 0x8000 | query_flags(query) | 0x0080 | RCODE_SERVFAIL;
+    let mut message = answer_header(query, flags, 0, 0);
+    message.extend_from_slice(&query[HEADER_LENGTH..question.end]);
+    Some(message)
+}
+
+/// Build a standard DNS query (A or AAAA, class IN, RD=1) for a hostname.
+pub fn build_query(id: u16, hostname: &str, record_type: u16) -> Option<Vec<u8>> {
+    let trimmed = hostname.trim().trim_end_matches('.');
+    if trimmed.is_empty() || trimmed.len() > 253 {
+        return None;
+    }
+    let mut message = Vec::with_capacity(HEADER_LENGTH + trimmed.len() + 6);
+    message.extend_from_slice(&id.to_be_bytes());
+    // Standard query, RD=1
+    message.extend_from_slice(&[0x01, 0x00, 0, 1, 0, 0, 0, 0, 0, 0]);
+    for label in trimmed.split('.') {
+        if label.is_empty() || label.len() > 63 || !label.is_ascii() {
+            return None;
+        }
+        message.push(label.len() as u8);
+        message.extend_from_slice(label.to_ascii_lowercase().as_bytes());
+    }
+    message.push(0);
+    message.extend_from_slice(&record_type.to_be_bytes());
+    message.extend_from_slice(&CLASS_IN.to_be_bytes());
+    Some(message)
+}
+
+/// Skip a DNS name (supporting compression pointers) and return the offset immediately after it.
+fn skip_name(message: &[u8], start: usize) -> Option<usize> {
+    let mut offset = start;
+    for _ in 0..MAX_LABELS {
+        let length = *message.get(offset)?;
+        match length & 0xC0 {
+            0x00 => {
+                if length == 0 {
+                    return Some(offset + 1);
+                }
+                let next = offset.checked_add(1)?.checked_add(usize::from(length))?;
+                if next > message.len() {
+                    return None;
+                }
+                offset = next;
+            }
+            0xC0 => {
+                let next = offset.checked_add(2)?;
+                if next > message.len() {
+                    return None;
+                }
+                return Some(next);
+            }
+            _ => return None,
+        }
+    }
+    None
+}
+
+/// Parse A (4-byte) and AAAA (16-byte) IP addresses from the ANSWER section of a DNS response.
+pub fn parse_ip_answers(response: &[u8], expected_id: u16) -> Option<Vec<Vec<u8>>> {
+    if response.len() < HEADER_LENGTH {
+        return None;
+    }
+    if read_u16(response, 0)? != expected_id {
+        return None;
+    }
+    // Must be a response (QR=1)
+    if response[2] & 0x80 == 0 {
+        return None;
+    }
+    let qdcount = usize::from(read_u16(response, 4)?);
+    let ancount = usize::from(read_u16(response, 6)?);
+    let mut offset = HEADER_LENGTH;
+    for _ in 0..qdcount {
+        offset = skip_name(response, offset)?;
+        offset = offset.checked_add(4)?;
+        if offset > response.len() {
+            return None;
+        }
+    }
+    let mut addresses = Vec::new();
+    for _ in 0..ancount {
+        offset = skip_name(response, offset)?;
+        let rtype = read_u16(response, offset)?;
+        let rclass = read_u16(response, offset + 2)?;
+        let rdlength = usize::from(read_u16(response, offset + 8)?);
+        let rdata_start = offset.checked_add(10)?;
+        let rdata_end = rdata_start.checked_add(rdlength)?;
+        let rdata = response.get(rdata_start..rdata_end)?;
+        if rclass == CLASS_IN
+            && ((rtype == TYPE_A && rdata.len() == 4) || (rtype == TYPE_AAAA && rdata.len() == 16))
+        {
+            addresses.push(rdata.to_vec());
+        }
+        offset = rdata_end;
+    }
+    Some(addresses)
 }
 
 #[cfg(test)]
@@ -250,8 +359,31 @@ pub(crate) mod tests {
         assert_eq!(answer[2] & 0x01, 0, "recursion desired not kept");
         assert_eq!(&answer[4..12], &[0, 1, 0, 1, 0, 0, 0, 0]);
         assert!(answer.ends_with(&[0, 4, 10, 0, 0, 1]));
-        let ipv6 = redirected_answer(&message, &[0; 16]).unwrap();
+        let ipv6_query = query(8, "redirect.example.com", TYPE_AAAA);
+        let ipv6 = redirected_answer(&ipv6_query, &[0; 16]).unwrap();
         assert_eq!(ipv6.len(), answer.len() + 12);
+        // Mismatched query type (AAAA query with IPv4 redirect) returns NODATA (0 answers, 1 SOA)
+        let mismatch = redirected_answer(&ipv6_query, &[10, 0, 0, 1]).unwrap();
+        assert_eq!(&mismatch[4..12], &[0, 1, 0, 0, 0, 1, 0, 0]);
         assert!(redirected_answer(&message, &[1, 2, 3]).is_none());
+    }
+
+    #[test]
+    fn builds_servfail_and_parses_ip_answers() {
+        let q = build_query(0x4321, "Cloudflare-DNS.com", TYPE_A).unwrap();
+        let parsed = read_question(&q).unwrap();
+        assert_eq!(parsed.name, "cloudflare-dns.com");
+        assert_eq!(parsed.record_type, TYPE_A);
+
+        let sf = servfail_answer(&q).unwrap();
+        assert_eq!(&sf[0..2], &[0x43, 0x21]);
+        assert_eq!(sf[2] & 0x80, 0x80);
+        assert_eq!(sf[3] & 0x0F, RCODE_SERVFAIL as u8);
+        assert!(servfail_answer(&[1, 2, 3]).is_none());
+
+        let resp = redirected_answer(&q, &[1, 1, 1, 1]).unwrap();
+        let ips = parse_ip_answers(&resp, 0x4321).unwrap();
+        assert_eq!(ips, vec![vec![1, 1, 1, 1]]);
+        assert!(parse_ip_answers(&resp, 0x9999).is_none());
     }
 }

@@ -37,4 +37,24 @@
     <string name="pref_diagnostic_log_share_button">分享</string>
     <string name="pref_diagnostic_log_clear">清除</string>
     <string name="pref_diagnostic_log_empty">診斷紀錄是空的：請先打開它，再重現問題。</string>
+
+    <string name="stats_period_30_days">近 30 天</string>
+    <string name="lists_showing_partial">顯示前 %1$d 筆（共 %2$d 筆），請輸入關鍵字縮小搜尋範圍</string>
+    <string name="help_topic_how_title">MinatoADB 運作原理</string>
+    <string name="help_topic_how_body">MinatoADB 透過開源的 hosts 與網域封鎖清單，在 DNS 層級攔截廣告與追蹤器。你可以啟用額外內建來源、新增自訂清單網址，並透過「已阻擋 / 已允許 / 重新導向」清單微調個別網域。</string>
+    <string name="help_topic_modes_title">Root 模式與 VPN 模式比較</string>
+    <string name="help_topic_modes_body">• VPN 模式：不需 Root，透過本機 VPN 搭配高效能 Rust 引擎過濾 DNS 封包。支援即時 DNS 查詢紀錄、個別 App 排除、DoH / 自訂上游 DNS 與阻擋統計。\n\n• Root 模式：將合併後的規則直接寫入系統 hosts 檔（需搭配 Magisk / KernelSU 無系統 hosts 模組）。背景零耗電，且不佔用 Android 的 VPN 通道。</string>
+    <string name="help_topic_private_dns_title">私人 DNS 與 VPN 阻擋</string>
+    <string name="help_topic_private_dns_body">當 Android 的「私人 DNS」設為指定主機名稱（嚴格模式）時，系統會直接將加密 DNS 查詢送往該服務商，完全繞過本機 VPN。\n\n使用 VPN 模式時，請在 Android 網路與網際網路設定中將私人 DNS 設為「關閉」或「自動」；若需要加密 DNS，可在 MinatoADB 的 VPN 設定中直接啟用 DNS over HTTPS（DoH）。</string>
+    <string name="help_topic_troubleshoot_title">常見問題排除</string>
+    <string name="help_topic_troubleshoot_body">• 瀏覽器仍出現廣告：請在 Chrome / Edge / Firefox 設定中關閉「使用安全 DNS」，讓查詢改走 MinatoADB。\n\n• VPN 在背景被關閉：請關閉 MinatoADB 的電池最佳化，並在手機耗電管理中允許背景執行與自動啟動。\n\n• 正常網站或 App 無法開啟：透過「網域檢查」或「DNS 請求紀錄」找出被攔截的網域，加入允許清單即可。\n\n• 同步失敗：請檢查網路連線，或在「Hosts 來源」中暫時停用無法連線的來源。</string>
+    <string name="support_minatoadb_description">MinatoADB 是基於 AdAway 的免費開源 GPL-3.0 分支版本，採用 Jetpack Compose Material 3 Expressive 介面與原生 Rust DNS 引擎。</string>
+    <string name="support_visit_adaway">前往 adaway.org</string>
+    <string name="support_license_title">授權條款</string>
+    <string name="support_license_body">本軟體依據 GNU 通用公共授權條款第 3 版（GPL-3.0）釋出，完整原始碼公開於 GitHub。</string>
+    <string name="welcome_step_progress">步驟 %1$d / %2$d</string>
+    <string name="welcome_skip">略過</string>
+    <string name="welcome_open_app_info">開啟應用程式資訊</string>
+    <string name="welcome_done_title">設定完成！</string>
+    <string name="welcome_done_root_summary">MinatoADB 已完成 Root 模式設定並可開始阻擋廣告。你可以隨時從首頁管理 Hosts 來源、自訂清單與各項偏好設定。</string>
 </resources>

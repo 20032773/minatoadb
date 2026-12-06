@@ -27,19 +27,19 @@
             "notNull": true
           },
           {
-            "fieldPath": "enabled",
+            "fieldPath": "isEnabled",
             "columnName": "enabled",
             "affinity": "INTEGER",
             "notNull": true
           },
           {
-            "fieldPath": "allowEnabled",
+            "fieldPath": "isAllowEnabled",
             "columnName": "allowEnabled",
             "affinity": "INTEGER",
             "notNull": true
           },
           {
-            "fieldPath": "redirectEnabled",
+            "fieldPath": "isRedirectEnabled",
             "columnName": "redirectEnabled",
             "affinity": "INTEGER",
             "notNull": true
@@ -107,7 +107,7 @@
             "notNull": true
           },
           {
-            "fieldPath": "enabled",
+            "fieldPath": "isEnabled",
             "columnName": "enabled",
             "affinity": "INTEGER",
             "notNull": true

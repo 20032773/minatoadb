@@ -8,8 +8,9 @@
         android:shortcutShortLabel="@string/shortcut_preferences">
         <intent
             android:action="android.intent.action.VIEW"
-            android:targetClass="org.adaway.ui.prefs.PrefsActivity"
+            android:targetClass="org.adaway.ui.home.HomeActivity"
             android:targetPackage="com.minatoadb">
+            <extra android:name="route" android:value="prefs" />
         </intent>
     </shortcut>
     <shortcut
@@ -21,8 +22,9 @@
         android:shortcutShortLabel="@string/shortcut_dns_requests">
         <intent
             android:action="android.intent.action.VIEW"
-            android:targetClass="org.adaway.ui.log.LogActivity"
+            android:targetClass="org.adaway.ui.home.HomeActivity"
             android:targetPackage="com.minatoadb">
+            <extra android:name="route" android:value="log" />
         </intent>
     </shortcut>
     <shortcut
@@ -34,8 +36,9 @@
         android:shortcutShortLabel="@string/shortcut_your_lists">
         <intent
             android:action="android.intent.action.VIEW"
-            android:targetClass="org.adaway.ui.lists.ListsActivity"
+            android:targetClass="org.adaway.ui.home.HomeActivity"
             android:targetPackage="com.minatoadb">
+            <extra android:name="route" android:value="lists/0" />
         </intent>
     </shortcut>
 </shortcuts>

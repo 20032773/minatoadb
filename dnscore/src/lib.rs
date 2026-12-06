@@ -6,17 +6,26 @@
 //! Deciding what to block stays in Java.
 
 pub mod dns;
+pub mod hosts;
+pub mod matcher;
 pub mod packet;
 
+use std::ffi::CStr;
 use std::panic::{self, AssertUnwindSafe};
 use std::ptr;
 
-use jni_sys::{jbyte, jbyteArray, jclass, jsize, JNIEnv};
+use jni_sys::{jboolean, jbyte, jbyteArray, jclass, jint, jsize, jstring, JNIEnv, JNI_FALSE, JNI_TRUE};
 
 /// A UDP packet with a DNS query.
 pub const KIND_QUERY: u8 = 1;
 /// A UDP packet without payload (sent by some browsers to warm up the route).
 pub const KIND_EMPTY: u8 = 2;
+
+/// Single-call VPN packet decision actions.
+pub const ACTION_EMPTY: u8 = 0;
+pub const ACTION_FORWARD: u8 = 1;
+pub const ACTION_BLOCKED: u8 = 2;
+pub const ACTION_REDIRECTED: u8 = 3;
 
 /// Read a DNS query from a packet written into the tunnel.
 ///
@@ -66,6 +75,73 @@ pub fn wrap_response(request: &[u8], answer: &[u8]) -> Option<Vec<u8>> {
     packet::build_response(&udp, answer)
 }
 
+/// Single-call VPN hot path: parse IP/UDP/DNS, match against the in-memory `RuleEngine` (unless
+/// `paused` or rules are not loaded), and build the complete blocked/redirected response packet
+/// in one crossing.
+///
+/// Binary layout (big endian):
+/// `[action: u8][ip_version: 4|6][src_ip][src_port: u16][dst_ip][dst_port: u16]`
+/// - For `ACTION_EMPTY`: ends here.
+/// - For `ACTION_FORWARD`: `[payload_offset: u16][payload_len: u16][name_len: u16][name_bytes]`
+/// - For `ACTION_BLOCKED` / `ACTION_REDIRECTED`: `[name_len: u16][name_bytes][resp_len: u16][resp_packet]`
+pub fn process_vpn_packet(packet: &[u8], paused: bool) -> Option<Vec<u8>> {
+    let udp = packet::parse_udp(packet)?;
+    let mut out = Vec::with_capacity(128);
+    if udp.payload.is_empty() {
+        out.push(ACTION_EMPTY);
+        out.push(if udp.is_ipv6() { 6 } else { 4 });
+        out.extend_from_slice(udp.source);
+        out.extend_from_slice(&udp.source_port.to_be_bytes());
+        out.extend_from_slice(udp.destination);
+        out.extend_from_slice(&udp.destination_port.to_be_bytes());
+        return Some(out);
+    }
+    let question = dns::read_question(udp.payload)?;
+    let decision = if paused {
+        matcher::MatchDecision::Allowed
+    } else {
+        matcher::global_engine()
+            .read()
+            .ok()
+            .filter(|engine| engine.is_loaded())
+            .map(|engine| engine.match_host(&question.name))
+            .unwrap_or(matcher::MatchDecision::Allowed)
+    };
+
+    let (action, response) = match decision {
+        matcher::MatchDecision::Allowed => (ACTION_FORWARD, None),
+        matcher::MatchDecision::Blocked => {
+            let answer = dns::blocked_answer(udp.payload)?;
+            let resp = packet::build_response(&udp, &answer)?;
+            (ACTION_BLOCKED, Some(resp))
+        }
+        matcher::MatchDecision::Redirected(ip) => {
+            let answer = dns::redirected_answer(udp.payload, &ip)?;
+            let resp = packet::build_response(&udp, &answer)?;
+            (ACTION_REDIRECTED, Some(resp))
+        }
+    };
+
+    out.push(action);
+    out.push(if udp.is_ipv6() { 6 } else { 4 });
+    out.extend_from_slice(udp.source);
+    out.extend_from_slice(&udp.source_port.to_be_bytes());
+    out.extend_from_slice(udp.destination);
+    out.extend_from_slice(&udp.destination_port.to_be_bytes());
+    if let Some(resp) = response {
+        out.extend_from_slice(&u16::try_from(question.name.len()).ok()?.to_be_bytes());
+        out.extend_from_slice(question.name.as_bytes());
+        out.extend_from_slice(&u16::try_from(resp.len()).ok()?.to_be_bytes());
+        out.extend_from_slice(&resp);
+    } else {
+        out.extend_from_slice(&u16::try_from(udp.payload_offset).ok()?.to_be_bytes());
+        out.extend_from_slice(&u16::try_from(udp.payload.len()).ok()?.to_be_bytes());
+        out.extend_from_slice(&u16::try_from(question.name.len()).ok()?.to_be_bytes());
+        out.extend_from_slice(question.name.as_bytes());
+    }
+    Some(out)
+}
+
 /*
  * JNI
  */
@@ -113,6 +189,23 @@ fn call(env: *mut JNIEnv, body: impl FnOnce() -> Option<Vec<u8>>) -> jbyteArray 
         // SAFETY: env is the JNI environment of the calling thread
         Ok(Some(result)) => unsafe { new_array(env, &result) },
         _ => ptr::null_mut(),
+    }
+}
+
+unsafe fn read_string(env: *mut JNIEnv, string: jstring) -> Option<String> {
+    if string.is_null() {
+        return None;
+    }
+    // SAFETY: env is the JNI environment of the calling thread and string is a live jstring
+    unsafe {
+        let functions = &(**env).v1_2;
+        let chars = (functions.GetStringUTFChars)(env, string, ptr::null_mut());
+        if chars.is_null() {
+            return None;
+        }
+        let result = CStr::from_ptr(chars).to_str().ok().map(str::to_owned);
+        (functions.ReleaseStringUTFChars)(env, string, chars);
+        result
     }
 }
 
@@ -180,6 +273,228 @@ pub unsafe extern "system" fn Java_org_adaway_vpn_dns_NativeDns_wrapResponse(
     // SAFETY: called by the JVM with valid references
     let (request, answer) = unsafe { (read_array(env, request), read_array(env, answer)) };
     call(env, || wrap_response(&request?, &answer?))
+}
+
+/// `static native byte[] servfailAnswer(byte[] query)`
+///
+/// # Safety
+///
+/// Only called by the JVM with valid references.
+#[unsafe(no_mangle)]
+pub unsafe extern "system" fn Java_org_adaway_vpn_dns_NativeDns_servfailAnswer(
+    env: *mut JNIEnv,
+    _class: jclass,
+    query: jbyteArray,
+) -> jbyteArray {
+    let query = unsafe { read_array(env, query) };
+    call(env, || dns::servfail_answer(&query?))
+}
+
+/// `static native byte[] buildDnsQuery(int id, String name, int recordType)`
+///
+/// # Safety
+///
+/// Only called by the JVM with valid references.
+#[unsafe(no_mangle)]
+pub unsafe extern "system" fn Java_org_adaway_vpn_dns_NativeDns_buildDnsQuery(
+    env: *mut JNIEnv,
+    _class: jclass,
+    id: jint,
+    name: jstring,
+    record_type: jint,
+) -> jbyteArray {
+    let name = unsafe { read_string(env, name) };
+    call(env, || {
+        let id = u16::try_from(id).ok()?;
+        let rtype = u16::try_from(record_type).ok()?;
+        dns::build_query(id, &name?, rtype)
+    })
+}
+
+/// `static native byte[] parseIpAnswers(byte[] response, int expectedId)`
+///
+/// Returns concatenated `[len: u8 (4 or 16)][ip_bytes]`.
+///
+/// # Safety
+///
+/// Only called by the JVM with valid references.
+#[unsafe(no_mangle)]
+pub unsafe extern "system" fn Java_org_adaway_vpn_dns_NativeDns_parseIpAnswers(
+    env: *mut JNIEnv,
+    _class: jclass,
+    response: jbyteArray,
+    expected_id: jint,
+) -> jbyteArray {
+    let response = unsafe { read_array(env, response) };
+    call(env, || {
+        let expected_id = u16::try_from(expected_id).ok()?;
+        let ips = dns::parse_ip_answers(&response?, expected_id)?;
+        let mut out = Vec::new();
+        for ip in ips {
+            out.push(ip.len() as u8);
+            out.extend_from_slice(&ip);
+        }
+        Some(out)
+    })
+}
+
+/// `static native boolean isValidHostname(String hostname)`
+///
+/// # Safety
+///
+/// Only called by the JVM with valid references.
+#[unsafe(no_mangle)]
+pub unsafe extern "system" fn Java_org_adaway_vpn_dns_NativeDns_isValidHostname(
+    env: *mut JNIEnv,
+    _class: jclass,
+    hostname: jstring,
+) -> jboolean {
+    let hostname = unsafe { read_string(env, hostname) };
+    match panic::catch_unwind(AssertUnwindSafe(|| {
+        hostname.as_deref().is_some_and(hosts::is_valid_hostname)
+    })) {
+        Ok(true) => JNI_TRUE,
+        _ => JNI_FALSE,
+    }
+}
+
+/// `static native boolean isValidWildcardHostname(String hostname)`
+///
+/// # Safety
+///
+/// Only called by the JVM with valid references.
+#[unsafe(no_mangle)]
+pub unsafe extern "system" fn Java_org_adaway_vpn_dns_NativeDns_isValidWildcardHostname(
+    env: *mut JNIEnv,
+    _class: jclass,
+    hostname: jstring,
+) -> jboolean {
+    let hostname = unsafe { read_string(env, hostname) };
+    match panic::catch_unwind(AssertUnwindSafe(|| {
+        hostname
+            .as_deref()
+            .is_some_and(hosts::is_valid_wildcard_hostname)
+    })) {
+        Ok(true) => JNI_TRUE,
+        _ => JNI_FALSE,
+    }
+}
+
+/// `static native byte[] parseIpAddress(String ip)`
+///
+/// # Safety
+///
+/// Only called by the JVM with valid references.
+#[unsafe(no_mangle)]
+pub unsafe extern "system" fn Java_org_adaway_vpn_dns_NativeDns_parseIpAddress(
+    env: *mut JNIEnv,
+    _class: jclass,
+    ip: jstring,
+) -> jbyteArray {
+    let ip = unsafe { read_string(env, ip) };
+    call(env, || hosts::parse_ip(&ip?))
+}
+
+/// `static native byte[] parseHostsChunk(byte[] chunk, boolean allowEnabled, boolean redirectEnabled)`
+///
+/// # Safety
+///
+/// Only called by the JVM with valid references.
+#[unsafe(no_mangle)]
+pub unsafe extern "system" fn Java_org_adaway_vpn_dns_NativeDns_parseHostsChunk(
+    env: *mut JNIEnv,
+    _class: jclass,
+    chunk: jbyteArray,
+    allow_enabled: jboolean,
+    redirect_enabled: jboolean,
+) -> jbyteArray {
+    let chunk = unsafe { read_array(env, chunk) };
+    call(env, || {
+        Some(hosts::parse_hosts_chunk(
+            &chunk?,
+            allow_enabled != JNI_FALSE,
+            redirect_enabled != JNI_FALSE,
+        ))
+    })
+}
+
+/// `static native int loadRules(byte[] encodedRules)`
+///
+/// # Safety
+///
+/// Only called by the JVM with valid references.
+#[unsafe(no_mangle)]
+pub unsafe extern "system" fn Java_org_adaway_vpn_dns_NativeDns_loadRules(
+    env: *mut JNIEnv,
+    _class: jclass,
+    encoded: jbyteArray,
+) -> jint {
+    let encoded = unsafe { read_array(env, encoded) };
+    panic::catch_unwind(AssertUnwindSafe(|| {
+        encoded
+            .as_deref()
+            .and_then(matcher::replace_global_rules)
+            .and_then(|n| jint::try_from(n).ok())
+            .unwrap_or(-1)
+    }))
+    .unwrap_or(-1)
+}
+
+/// `static native void clearRules()`
+///
+/// # Safety
+///
+/// Only called by the JVM.
+#[unsafe(no_mangle)]
+pub unsafe extern "system" fn Java_org_adaway_vpn_dns_NativeDns_clearRules(
+    _env: *mut JNIEnv,
+    _class: jclass,
+) {
+    let _ = panic::catch_unwind(AssertUnwindSafe(matcher::clear_global_rules));
+}
+
+/// `static native byte[] matchHost(String host)`
+///
+/// Returns `null` if allowed, empty `byte[0]` if blocked, or 4/16-byte IP if redirected.
+///
+/// # Safety
+///
+/// Only called by the JVM with valid references.
+#[unsafe(no_mangle)]
+pub unsafe extern "system" fn Java_org_adaway_vpn_dns_NativeDns_matchHost(
+    env: *mut JNIEnv,
+    _class: jclass,
+    host: jstring,
+) -> jbyteArray {
+    let host = unsafe { read_string(env, host) };
+    call(env, || {
+        let host = host?;
+        let guard = matcher::global_engine().read().ok()?;
+        if !guard.is_loaded() {
+            return None;
+        }
+        match guard.match_host(&host) {
+            matcher::MatchDecision::Allowed => None,
+            matcher::MatchDecision::Blocked => Some(Vec::new()),
+            matcher::MatchDecision::Redirected(ip) => Some(ip),
+        }
+    })
+}
+
+/// `static native byte[] processPacket(byte[] packet, boolean paused)`
+///
+/// # Safety
+///
+/// Only called by the JVM with valid references.
+#[unsafe(no_mangle)]
+pub unsafe extern "system" fn Java_org_adaway_vpn_dns_NativeDns_processPacket(
+    env: *mut JNIEnv,
+    _class: jclass,
+    packet: jbyteArray,
+    paused: jboolean,
+) -> jbyteArray {
+    let packet = unsafe { read_array(env, packet) };
+    call(env, || process_vpn_packet(&packet?, paused != JNI_FALSE))
 }
 
 #[cfg(test)]

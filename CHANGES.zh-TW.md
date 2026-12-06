@@ -11,6 +11,26 @@ MinatoADB 是以 [AdAway](https://github.com/AdAway/AdAway) 為基礎的個人�
 
 ---
 
+## 7.2.0：全面現代化 — Rust 核心擴充 + 純 Kotlin + Jetpack Compose + Kotlin DSL
+- **Rust 核心擴充（`dnscore/`，函式庫 `minato_dns`）**：
+  - 補齊 `SERVFAIL`、DNS Bootstrap 查詢建構與 A/AAAA 回應解析，徹底移除 `dnsjava` 與 `slf4j-android`。
+  - 新增高速串流 Hosts / AdBlock / 白名單解析與網域/IP 驗證（`hosts.rs`），取代原本多執行緒無界佇列 `SourceLoader`、`RegexUtils` 與 `Guava`，消除大清單 OOM 風險。
+  - 新增記憶體內高速規則比對引擎（`matcher.rs`）與單次呼叫快速路徑 `process_vpn_packet`，每個封包僅需 1 次 JNI 往返即完成解析、規則比對與回應建構，不再逐次查詢 SQLite。
+  - 修正 `redirected_answer` 在 A/AAAA 查詢型別與導向 IP 家族不符時改回傳 NODATA（NOERROR + SOA）。
+- **VPN 與既有 Bug 修正**：
+  - 移除 `DohClient` 每次查詢開兩個 loopback `DatagramSocket` 的舊作法，改用非阻塞喚醒管線直接回寫 `VpnWorker`。
+  - 補齊 `proguard-rules.pro` 的 JNI `-keep` 規則，避免 Release R8 最佳化導致 `UnsatisfiedLinkError`。
+  - 修正 `AdAwayApplication.adBlockModel` 執行緒安全、`VpnModel` observer 洩漏、`AppDatabase` 首次初始化競態，以及 `NotificationHelper` 的通知頻道描述與通知 ID 錯誤。
+  - 移除 `sentrystub` 模組與 `AndroidManifest.xml` 中殘留的上游 Sentry DSN。
+- **全面轉為純 Kotlin + Jetpack Compose（Material 3）**：
+  - `app/src/main/java` 下所有約 150 支 Java 檔案全數遷移或以 Kotlin + Compose 取代（0 個 Java 主程式檔）。
+  - Room 全面切換為 **KSP** 並新增 `Flow` 查詢，完整保留既有資料庫與 `SharedPreferences` 相容性（可自 7.1.0 無痛升級）。
+  - 全部 12 個舊 Activity、43 個 XML layout、5 個 Preference XML 全數移除，改為單一 `HomeActivity` + Navigation Compose + Material 3（支援動態配色與 AdAway Red 備援主題、Edge-to-Edge）。
+  - 移除 `viewBinding`、`constraintlayout`、`fragment`、`preference`、`recyclerview`、`swiperefreshlayout`、`guava`、`dnsjava`、`slf4j-android`、`sentrystub` 依賴。
+  - 支援 `-PrustAbis=arm64-v8a` 參數加速本機開發編譯；預設與 Release 建置維持全 4 種 ABI 16 KB 對齊編譯。
+
+---
+
 ## 7.1.0：DNS 封包處理改用 Rust
 - VPN 模式的 DNS 封包處理改用 **Rust**（`dnscore/`，函式庫 `minato_dns`，Rust 1.100）：讀取 App 送進通道的 DNS 查詢、
   產生阻擋 / 重新導向的回應、把上游回應包回 IP / UDP 封包，都由 Rust 處理，透過 JNI（`NativeDns`）呼叫；

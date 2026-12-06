@@ -1,23 +1,14 @@
 -keep public class * extends android.content.ContentProvider
 
-# Temporary fix for androidx preference fragement reference
-# See https://issuetracker.google.com/issues/145316223
--keep public class org.adaway.ui.prefs.PrefsBackupRestoreFragment
--keep public class org.adaway.ui.prefs.PrefsRootFragment
--keep public class org.adaway.ui.prefs.PrefsUpdateFragment
--keep public class org.adaway.ui.prefs.PrefsVpnFragment
-
--keepclassmembers class io.sentry.Sentry {
-    public static final boolean STUB;
+# Keep JNI native bridge classes and methods called from Rust (libminato_dns.so)
+-keep class org.adaway.vpn.dns.NativeDns {
+    native <methods>;
 }
 
 -dontobfuscate
 
 ### Android Jetpack ###
 -dontwarn com.google.**
-
-### Sentry ###
--dontwarn io.sentry.**
 
 ### OkHttp ###
 # JSR 305 annotations are for embedding nullability information.
@@ -32,7 +23,3 @@
 -dontwarn org.bouncycastle.jsse.**
 -dontwarn org.conscrypt.**
 -dontwarn org.openjsse.**
-
-### dnsjava ###
--dontwarn lombok.Generated
--dontwarn sun.net.spi.nameservice.NameServiceDescriptor

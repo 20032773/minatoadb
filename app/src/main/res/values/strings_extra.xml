@@ -40,4 +40,25 @@
     <string name="pref_diagnostic_log_share_button">Share</string>
     <string name="pref_diagnostic_log_clear">Clear</string>
     <string name="pref_diagnostic_log_empty">The diagnostic log is empty: turn it on and reproduce the issue first.</string>
+
+    <!-- Localized Compose UI strings -->
+    <string name="stats_period_30_days">Last 30 days</string>
+    <string name="lists_showing_partial">Showing %1$d of %2$d — refine search</string>
+    <string name="help_topic_how_title">How MinatoADB Works</string>
+    <string name="help_topic_how_body">MinatoADB blocks ads and trackers at the DNS level using open-source hosts and domain blocklists. You can enable additional built-in sources, add your own list URLs, and override individual domains via Blocked, Allowed, or Redirected lists.</string>
+    <string name="help_topic_modes_title">Root Mode vs VPN Mode</string>
+    <string name="help_topic_modes_body">• VPN Mode: Works without root by running a local on-device VPN that filters DNS traffic using a fast Rust engine. Supports real-time DNS request logging, per-app exclusions, DoH/custom DNS, and blocking statistics.\n\n• Root Mode: Writes merged blocklists directly to the system hosts file (requires Magisk/KernelSU or systemless hosts). Zero background battery overhead and leaves the Android VPN slot free for another VPN.</string>
+    <string name="help_topic_private_dns_title">Private DNS &amp; VPN Blocking</string>
+    <string name="help_topic_private_dns_body">When Android\'s \"Private DNS\" is set to a specific hostname (strict mode), Android sends encrypted DNS queries directly to that provider, bypassing the local VPN completely.\n\nIf you use VPN mode, set Private DNS to \"Off\" or \"Automatic\" in Android Network &amp; Internet settings. You can still use encrypted DNS by configuring DNS-over-HTTPS (DoH) directly inside MinatoADB\'s VPN preferences.</string>
+    <string name="help_topic_troubleshoot_title">Troubleshooting</string>
+    <string name="help_topic_troubleshoot_body">• Ads still appear in browsers: Disable \"Secure DNS\" inside Chrome/Edge/Firefox settings so queries go through MinatoADB.\n\n• VPN stops in background: Disable battery optimization for MinatoADB and allow background execution in your device\'s battery manager.\n\n• A legitimate site or app breaks: Use \"Domain Check\" or \"DNS Request Log\" to find which domain was blocked, then add it to your Allowed list.\n\n• Sync fails: Check your internet connection or temporarily disable unreachable sources in Hosts Sources.</string>
+    <string name="support_minatoadb_description">MinatoADB is a free, open-source GPL-3.0 fork of AdAway featuring a Jetpack Compose Material 3 Expressive interface and a native Rust DNS engine.</string>
+    <string name="support_visit_adaway">Visit adaway.org</string>
+    <string name="support_license_title">License</string>
+    <string name="support_license_body">Licensed under the GNU General Public License v3.0 (GPL-3.0). Source code is publicly available on GitHub.</string>
+    <string name="welcome_step_progress">Step %1$d of %2$d</string>
+    <string name="welcome_skip">Skip</string>
+    <string name="welcome_open_app_info">Open app info</string>
+    <string name="welcome_done_title">You\'re all set!</string>
+    <string name="welcome_done_root_summary">MinatoADB is configured and ready to block ads using Root mode. You can manage hosts sources, custom lists, and settings anytime from the dashboard.</string>
 </resources>

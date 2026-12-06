@@ -46,7 +46,6 @@
         <item name="materialCardViewStyle">@style/Widget.AdAway.CardView</item>
         <item name="toolbarStyle">@style/Widget.Material3Expressive.Toolbar.Surface</item>
         <item name="actionBarStyle">@style/Widget.AdAway.ActionBar</item>
-        <item name="preferenceTheme">@style/AdAway.PreferenceTheme</item>
         <item name="textInputStyle">@style/Widget.AdAway.TextInputLayout</item>
         <item name="materialButtonOutlinedStyle">@style/Widget.AdAway.SegmentedButton</item>
         <item name="floatingActionButtonStyle">@style/Widget.Material3Expressive.FloatingActionButton</item>
@@ -57,15 +56,6 @@
     <style name="Widget.AdAway.ActionBar" parent="Widget.Material3.ActionBar.Solid">
         <item name="background">?attr/colorSurface</item>
         <item name="elevation">0dp</item>
-    </style>
-
-    <!-- Preferences with Material 3 switches -->
-    <style name="AdAway.PreferenceTheme" parent="PreferenceThemeOverlay">
-        <item name="switchPreferenceCompatStyle">@style/AdAway.SwitchPreference</item>
-    </style>
-
-    <style name="AdAway.SwitchPreference" parent="Preference.SwitchPreferenceCompat.Material">
-        <item name="android:widgetLayout">@layout/preference_material_switch</item>
     </style>
 
     <style name="Theme.AdAway" parent="Base.AdAway" />

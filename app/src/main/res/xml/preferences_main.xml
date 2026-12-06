@@ -69,6 +69,17 @@
             app:key="@string/pref_enable_debug_key"
             app:summary="@string/pref_enable_debug_summary"
             app:title="@string/pref_enable_debug" />
+        <SwitchPreferenceCompat
+            app:defaultValue="@bool/pref_diagnostic_log_def"
+            app:icon="@drawable/ic_description_24dp"
+            app:key="@string/pref_diagnostic_log_key"
+            app:summary="@string/pref_diagnostic_log_summary"
+            app:title="@string/pref_diagnostic_log" />
+        <Preference
+            app:icon="@drawable/baseline_share_24"
+            app:key="@string/pref_diagnostic_log_share_key"
+            app:persistent="false"
+            app:title="@string/pref_diagnostic_log_share" />
     </PreferenceCategory>
 
 </PreferenceScreen>

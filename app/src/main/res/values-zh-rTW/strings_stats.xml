@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_unknown">不明的 App</string>
+    <string name="app_system">Android 系統</string>
+
+    <string name="stats_title">統計</string>
+    <string name="stats_vpn_only">統計只在 VPN 模式下記錄：Root 模式由系統自己擋掉查詢，AdAway 看不到。</string>
+    <string name="stats_today">今天已阻擋</string>
+    <string name="stats_today_summary">共 %1$s 次查詢（%2$s）</string>
+    <string name="stats_period_summary">近 30 天：%2$s 次查詢中阻擋了 %1$s 次（%3$s）</string>
+    <string name="stats_last_days">近 7 天</string>
+    <string name="stats_legend_blocked">已阻擋</string>
+    <string name="stats_legend_total">查詢</string>
+    <string name="stats_top_hosts">最常被阻擋的網域</string>
+    <string name="stats_top_hosts_summary">點網域可以查看是哪些規則擋掉它。</string>
+    <string name="stats_top_apps">被阻擋最多次的 App</string>
+    <string name="stats_app_requests">共 %1$s 次查詢</string>
+    <string name="stats_empty">還沒有任何紀錄</string>
+    <string name="stats_since">從 %1$s 開始計算。手機上只保存次數，不保存查詢紀錄。</string>
+    <string name="stats_reset">重設統計</string>
+    <string name="stats_reset_message">所有次數都會歸零。</string>
+    <string name="stats_reset_confirm">重設</string>
+
+    <string name="domain_check_title">網域檢查</string>
+    <string name="domain_check_summary">檢查一個網域是被阻擋、允許還是重新導向，以及符合哪些來源的哪些規則。</string>
+    <string name="domain_check_hint">網域或網址</string>
+    <string name="domain_check_button">檢查</string>
+    <string name="domain_check_invalid">這不是有效的網域</string>
+    <string name="domain_check_blocked">已阻擋</string>
+    <string name="domain_check_blocked_detail">這個網域在阻擋清單裡。</string>
+    <string name="domain_check_blocked_by_wildcard">被規則 %1$s 連同所有子網域一起阻擋。</string>
+    <string name="domain_check_redirected">重新導向</string>
+    <string name="domain_check_redirected_detail">這個網域會被導向 %1$s。</string>
+    <string name="domain_check_allowed">允許</string>
+    <string name="domain_check_allowed_detail">這個網域沒有被阻擋：有允許規則，或符合的規則已停用。</string>
+    <string name="domain_check_not_listed">這個網域不在任何已啟用的清單裡。</string>
+    <string name="domain_check_allow">允許這個網域</string>
+    <string name="domain_check_block">阻擋這個網域</string>
+    <string name="domain_check_remove_user_rule">移除我的規則</string>
+    <string name="domain_check_rules_title">符合的規則</string>
+    <string name="domain_check_rule_blocked">阻擋</string>
+    <string name="domain_check_rule_allowed">允許</string>
+    <string name="domain_check_rule_redirected">重新導向</string>
+    <string name="domain_check_rule_disabled">已停用</string>
+</resources>

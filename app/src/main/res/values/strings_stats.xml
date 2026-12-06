@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Applications making DNS requests -->
+    <string name="app_unknown">Unknown app</string>
+    <string name="app_system">Android system</string>
+
+    <!-- Statistics -->
+    <string name="stats_title">Statistics</string>
+    <string name="stats_vpn_only">Statistics are only counted in VPN mode: in root mode, the system blocks the requests itself and AdAway does not see them.</string>
+    <string name="stats_today">Blocked today</string>
+    <string name="stats_today_summary">of %1$s requests (%2$s)</string>
+    <string name="stats_period_summary">Last 30 days: %1$s blocked of %2$s requests (%3$s)</string>
+    <string name="stats_last_days">Last 7 days</string>
+    <string name="stats_legend_blocked">Blocked</string>
+    <string name="stats_legend_total">Requests</string>
+    <string name="stats_top_hosts">Most blocked domains</string>
+    <string name="stats_top_hosts_summary">Tap a domain to see which rules block it.</string>
+    <string name="stats_top_apps">Apps with the most blocked requests</string>
+    <string name="stats_app_requests">%1$s requests</string>
+    <string name="stats_empty">Nothing counted yet</string>
+    <string name="stats_since">Counted since %1$s. Only counters are kept on the device, not the request history.</string>
+    <string name="stats_reset">Reset statistics</string>
+    <string name="stats_reset_message">All the counters will be set back to zero.</string>
+    <string name="stats_reset_confirm">Reset</string>
+
+    <!-- Domain check -->
+    <string name="domain_check_title">Domain check</string>
+    <string name="domain_check_summary">Check whether a domain is blocked, allowed or redirected, and which rules of which sources match it.</string>
+    <string name="domain_check_hint">Domain or link</string>
+    <string name="domain_check_button">Check</string>
+    <string name="domain_check_invalid">This is not a valid domain</string>
+    <string name="domain_check_blocked">Blocked</string>
+    <string name="domain_check_blocked_detail">This domain is in a block list.</string>
+    <string name="domain_check_blocked_by_wildcard">Blocked with all its subdomains by the rule %1$s.</string>
+    <string name="domain_check_redirected">Redirected</string>
+    <string name="domain_check_redirected_detail">This domain is redirected to %1$s.</string>
+    <string name="domain_check_allowed">Allowed</string>
+    <string name="domain_check_allowed_detail">This domain is not blocked: an allow rule or a disabled rule matches it.</string>
+    <string name="domain_check_not_listed">This domain is not in any enabled list.</string>
+    <string name="domain_check_allow">Allow this domain</string>
+    <string name="domain_check_block">Block this domain</string>
+    <string name="domain_check_remove_user_rule">Remove my rule</string>
+    <string name="domain_check_rules_title">Matching rules</string>
+    <string name="domain_check_rule_blocked">Block</string>
+    <string name="domain_check_rule_allowed">Allow</string>
+    <string name="domain_check_rule_redirected">Redirect</string>
+    <string name="domain_check_rule_disabled">disabled</string>
+</resources>

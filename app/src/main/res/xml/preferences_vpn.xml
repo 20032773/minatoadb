@@ -17,6 +17,40 @@
             app:summary="@string/pref_vpn_service_monitor_description"/>
     </PreferenceCategory>
 
+    <!-- Run in background -->
+    <PreferenceCategory app:title="@string/pref_background_category">
+        <Preference
+            app:icon="@drawable/ic_battery_24dp"
+            app:key="@string/pref_battery_optimization_key"
+            app:persistent="false"
+            app:title="@string/pref_battery_optimization" />
+        <Preference
+            app:icon="@drawable/ic_settings_24dp"
+            app:key="@string/pref_background_restrictions_key"
+            app:persistent="false"
+            app:summary="@string/pref_background_restrictions_summary"
+            app:title="@string/pref_background_restrictions" />
+    </PreferenceCategory>
+
+    <!-- Pause on Wi-Fi networks -->
+    <PreferenceCategory app:title="@string/pref_vpn_wifi_pause_category">
+        <SwitchPreferenceCompat
+            app:defaultValue="@bool/pref_vpn_wifi_pause_def"
+            app:icon="@drawable/ic_wifi_off_24dp"
+            app:key="@string/pref_vpn_wifi_pause_key"
+            app:title="@string/pref_vpn_wifi_pause" />
+        <EditTextPreference
+            app:dialogMessage="@string/pref_vpn_wifi_pause_ssids_description"
+            app:icon="@drawable/ic_wifi_24dp"
+            app:key="@string/pref_vpn_wifi_pause_ssids_key"
+            app:title="@string/pref_vpn_wifi_pause_ssids" />
+        <Preference
+            app:icon="@drawable/ic_add_circle_outline_24dp"
+            app:key="@string/pref_vpn_wifi_pause_add_key"
+            app:persistent="false"
+            app:title="@string/pref_vpn_wifi_pause_add" />
+    </PreferenceCategory>
+
     <!-- App bypass-->
     <PreferenceCategory app:title="@string/pref_vpn_excluded_apps">
         <Preference

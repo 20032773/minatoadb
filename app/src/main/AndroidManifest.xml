@@ -28,6 +28,12 @@
         android:smallScreens="true"
         android:xlargeScreens="true" />
 
+    <!-- Read the Wi-Fi network name, only if the pause on Wi-Fi networks is enabled -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
@@ -116,6 +122,19 @@
             android:name=".ui.prefs.exclusion.PrefsVpnExcludedAppsActivity"
             android:exported="false"
             android:label="@string/pref_vpn_exclude_user_apps_activity" />
+        <activity
+            android:name=".ui.stats.StatsActivity"
+            android:exported="false"
+            android:label="@string/stats_title"
+            android:parentActivityName=".ui.home.HomeActivity"
+            android:theme="@style/Theme.AdAway.NoActionBar" />
+        <activity
+            android:name=".ui.check.DomainCheckActivity"
+            android:exported="false"
+            android:label="@string/domain_check_title"
+            android:parentActivityName=".ui.home.HomeActivity"
+            android:theme="@style/Theme.AdAway.NoActionBar"
+            android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".ui.update.UpdateActivity"
             android:exported="false"

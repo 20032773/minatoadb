@@ -16,10 +16,46 @@ class LogEntry implements Comparable<LogEntry> {
 
     @Nullable
     private ListType type;
+    /**
+     * The keys of the applications which requested the host (see {@link org.adaway.model.vpn.AppKeys}).
+     */
+    @NonNull
+    private final java.util.List<String> apps;
+    /**
+     * The labels of the applications, lower case, to search them.
+     */
+    @NonNull
+    private final String appLabels;
 
     LogEntry(@NonNull String host, @Nullable ListType type) {
+        this(host, type, java.util.Collections.emptyList(), "");
+    }
+
+    LogEntry(@NonNull String host, @Nullable ListType type, @NonNull java.util.List<String> apps, @NonNull String appLabels) {
         this.host = host;
         this.type = type;
+        this.apps = apps;
+        this.appLabels = appLabels;
+    }
+
+    @NonNull
+    public java.util.List<String> getApps() {
+        return this.apps;
+    }
+
+    @NonNull
+    public String getAppLabels() {
+        return this.appLabels;
+    }
+
+    /**
+     * Get a copy of this entry with another type.
+     *
+     * @param type The new type.
+     * @return The entry copy.
+     */
+    LogEntry withType(@Nullable ListType type) {
+        return new LogEntry(this.host, type, this.apps, this.appLabels);
     }
 
     @NonNull
@@ -44,7 +80,7 @@ class LogEntry implements Comparable<LogEntry> {
         LogEntry that = (LogEntry) o;
 
         if (!host.equals(that.host)) return false;
-        return type == that.type;
+        return type == that.type && apps.equals(that.apps);
     }
 
     @Override

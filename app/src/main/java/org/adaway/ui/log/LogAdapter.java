@@ -69,10 +69,38 @@ class LogAdapter extends ListAdapter<LogEntry, LogAdapter.ViewHolder> {
             this.callback.copyHostToClipboard(entry.getHost());
             return true;
         });
+        // Set the applications which requested the host
+        bindApps(holder, entry);
         // Set type status
         bindImageView(holder.binding.blockImageView, BLOCKED, entry);
         bindImageView(holder.binding.allowImageView, ALLOWED, entry);
         bindImageView(holder.binding.redirectionImageView, REDIRECTED, entry);
+    }
+
+    private void bindApps(ViewHolder holder, LogEntry entry) {
+        android.widget.TextView appsTextView = holder.binding.appsTextView;
+        java.util.List<String> apps = entry.getApps();
+        if (apps.isEmpty()) {
+            appsTextView.setVisibility(android.view.View.GONE);
+            return;
+        }
+        android.content.Context context = appsTextView.getContext();
+        StringBuilder labels = new StringBuilder();
+        for (String app : apps) {
+            if (labels.length() > 0) {
+                labels.append(", ");
+            }
+            labels.append(org.adaway.model.vpn.AppKeys.getLabel(context, app));
+        }
+        appsTextView.setText(labels);
+        android.graphics.drawable.Drawable icon = org.adaway.model.vpn.AppKeys.getIcon(context, apps.get(0));
+        if (icon != null) {
+            int size = (int) (16 * context.getResources().getDisplayMetrics().density);
+            icon = icon.mutate();
+            icon.setBounds(0, 0, size, size);
+        }
+        appsTextView.setCompoundDrawablesRelative(icon, null, null, null);
+        appsTextView.setVisibility(android.view.View.VISIBLE);
     }
 
     private void bindImageView(ImageView imageView, ListType type, LogEntry entry) {

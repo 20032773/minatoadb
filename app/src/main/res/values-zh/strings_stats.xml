@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_unknown">未知的应用</string>
+    <string name="app_system">Android 系统</string>
+
+    <string name="stats_title">统计</string>
+    <string name="stats_vpn_only">统计只在 VPN 模式下记录：Root 模式由系统自己拦截查询，AdAway 看不到。</string>
+    <string name="stats_today">今天已拦截</string>
+    <string name="stats_today_summary">共 %1$s 次查询（%2$s）</string>
+    <string name="stats_period_summary">近 30 天：%2$s 次查询中拦截了 %1$s 次（%3$s）</string>
+    <string name="stats_last_days">近 7 天</string>
+    <string name="stats_legend_blocked">已拦截</string>
+    <string name="stats_legend_total">查询</string>
+    <string name="stats_top_hosts">最常被拦截的域名</string>
+    <string name="stats_top_hosts_summary">点击域名可以查看是哪些规则拦截了它。</string>
+    <string name="stats_top_apps">被拦截最多次的应用</string>
+    <string name="stats_app_requests">共 %1$s 次查询</string>
+    <string name="stats_empty">还没有任何记录</string>
+    <string name="stats_since">从 %1$s 开始计算。手机上只保存次数，不保存查询记录。</string>
+    <string name="stats_reset">重置统计</string>
+    <string name="stats_reset_message">所有次数都会归零。</string>
+    <string name="stats_reset_confirm">重置</string>
+
+    <string name="domain_check_title">域名检查</string>
+    <string name="domain_check_summary">检查一个域名是被拦截、允许还是重定向，以及匹配哪些来源的哪些规则。</string>
+    <string name="domain_check_hint">域名或网址</string>
+    <string name="domain_check_button">检查</string>
+    <string name="domain_check_invalid">这不是有效的域名</string>
+    <string name="domain_check_blocked">已拦截</string>
+    <string name="domain_check_blocked_detail">这个域名在拦截列表里。</string>
+    <string name="domain_check_blocked_by_wildcard">被规则 %1$s 连同所有子域名一起拦截。</string>
+    <string name="domain_check_redirected">重定向</string>
+    <string name="domain_check_redirected_detail">这个域名会被重定向到 %1$s。</string>
+    <string name="domain_check_allowed">允许</string>
+    <string name="domain_check_allowed_detail">这个域名没有被拦截：有允许规则，或匹配的规则已停用。</string>
+    <string name="domain_check_not_listed">这个域名不在任何已启用的列表里。</string>
+    <string name="domain_check_allow">允许这个域名</string>
+    <string name="domain_check_block">拦截这个域名</string>
+    <string name="domain_check_remove_user_rule">移除我的规则</string>
+    <string name="domain_check_rules_title">匹配的规则</string>
+    <string name="domain_check_rule_blocked">拦截</string>
+    <string name="domain_check_rule_allowed">允许</string>
+    <string name="domain_check_rule_redirected">重定向</string>
+    <string name="domain_check_rule_disabled">已停用</string>
+</resources>

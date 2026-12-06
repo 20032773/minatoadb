@@ -49,6 +49,58 @@ public class PrefsMainFragment extends M3PreferenceFragment {
         bindAdBlockMethod();
         bindAdBlockMethodChoice();
         bindTelemetryPrefAction();
+        bindDiagnosticLog();
+    }
+
+    private void bindDiagnosticLog() {
+        Preference enabledPref = findPreference(getString(R.string.pref_diagnostic_log_key));
+        Preference sharePref = findPreference(getString(R.string.pref_diagnostic_log_share_key));
+        assert enabledPref != null && sharePref != null : PREFERENCE_NOT_FOUND;
+        android.content.Context context = requireContext().getApplicationContext();
+        enabledPref.setOnPreferenceChangeListener((preference, newValue) -> {
+            org.adaway.util.log.DiagnosticLog.setEnabled(context, (boolean) newValue);
+            return true;
+        });
+        sharePref.setSummary(getString(R.string.pref_diagnostic_log_share_summary,
+                android.text.format.Formatter.formatShortFileSize(context, org.adaway.util.log.DiagnosticLog.getSize(context))));
+        sharePref.setOnPreferenceClickListener(preference -> {
+            new com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
+                    .setTitle(R.string.pref_diagnostic_log_share)
+                    .setMessage(R.string.pref_diagnostic_log_share_message)
+                    .setPositiveButton(R.string.pref_diagnostic_log_share_button, (dialog, which) -> shareDiagnosticLog())
+                    .setNeutralButton(R.string.pref_diagnostic_log_clear, (dialog, which) -> {
+                        org.adaway.util.log.DiagnosticLog.clear(context);
+                        sharePref.setSummary(getString(R.string.pref_diagnostic_log_share_summary,
+                                android.text.format.Formatter.formatShortFileSize(context, 0)));
+                    })
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .show();
+            return true;
+        });
+    }
+
+    private void shareDiagnosticLog() {
+        android.content.Context context = requireContext().getApplicationContext();
+        org.adaway.util.AppExecutors.getInstance().diskIO().execute(() -> {
+            android.content.Intent intent;
+            try {
+                intent = org.adaway.util.log.DiagnosticLog.createShareIntent(context);
+            } catch (java.io.IOException e) {
+                timber.log.Timber.w(e, "Failed to export the diagnostic log.");
+                intent = null;
+            }
+            android.content.Intent share = intent;
+            org.adaway.util.AppExecutors.getInstance().mainThread().execute(() -> {
+                if (!isAdded()) {
+                    return;
+                }
+                if (share == null) {
+                    android.widget.Toast.makeText(context, R.string.pref_diagnostic_log_empty, android.widget.Toast.LENGTH_LONG).show();
+                } else {
+                    startActivity(share);
+                }
+            });
+        });
     }
 
     /**

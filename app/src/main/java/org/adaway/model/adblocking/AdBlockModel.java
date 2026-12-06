@@ -276,4 +276,24 @@ public abstract class AdBlockModel {
      * Clear logs.
      */
     public abstract void clearLogs();
+
+    /**
+     * Get the applications which requested a logged host.
+     *
+     * @param host The logged host.
+     * @return The application keys (see {@link org.adaway.model.vpn.AppKeys}), empty if unknown.
+     */
+    public java.util.List<String> getLogApps(String host) {
+        return java.util.Collections.emptyList();
+    }
+
+    /**
+     * Get the DNS request statistics.
+     *
+     * @return The statistics, {@code null} if the ad block method does not count requests.
+     */
+    @androidx.annotation.Nullable
+    public org.adaway.model.vpn.DnsStats getStats() {
+        return null;
+    }
 }

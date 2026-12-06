@@ -79,6 +79,10 @@ public class DnsPacketProxy {
     private final DnsServerMapper dnsServerMapper;
     private VpnModel vpnModel;
     /**
+     * The connectivity manager to find the applications making the requests, {@code null} if not available.
+     */
+    private android.net.ConnectivityManager connectivityManager;
+    /**
      * The DNS over HTTPS client, {@code null} if DNS over HTTPS is not enabled.
      */
     private volatile DohClient dohClient;
@@ -95,6 +99,8 @@ public class DnsPacketProxy {
      */
     public void initialize(Context context) {
         this.vpnModel = (VpnModel) ((AdAwayApplication) context.getApplicationContext()).getAdBlockModel();
+        this.connectivityManager = android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q ?
+                context.getSystemService(android.net.ConnectivityManager.class) : null;
         initializeDohClient(context);
     }
 
@@ -245,6 +251,10 @@ public class DnsPacketProxy {
         Name name = dnsMsg.getQuestion().getName();
         String dnsQueryName = name.toString(true);
         HostEntry entry = getHostEntry(dnsQueryName);
+        if (this.vpnModel != null) {
+            int uid = findRequestOwner(ipPacket, updPacket);
+            this.vpnModel.recordRequest(entry.getHost(), uid, entry.getType() == ListType.BLOCKED);
+        }
         switch (entry.getType()) {
             case BLOCKED:
                 Timber.i("handleDnsRequest: DNS Name %s blocked!", dnsQueryName);
@@ -286,6 +296,30 @@ public class DnsPacketProxy {
                 }
                 handleDnsResponse(ipPacket, dnsMsg.toWire());
                 break;
+        }
+    }
+
+    /**
+     * Find the application which sent a DNS request (the system resolver sends the requests from
+     * sockets owned by the requesting application).
+     *
+     * @return The user ID of the application, {@code -1} if unknown.
+     */
+    private int findRequestOwner(IpPacket ipPacket, UdpPacket udpPacket) {
+        android.net.ConnectivityManager manager = this.connectivityManager;
+        if (manager == null || android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.Q) {
+            return -1;
+        }
+        try {
+            return manager.getConnectionOwnerUid(
+                    android.system.OsConstants.IPPROTO_UDP,
+                    new java.net.InetSocketAddress(ipPacket.getHeader().getSrcAddr(), udpPacket.getHeader().getSrcPort().valueAsInt()),
+                    new java.net.InetSocketAddress(ipPacket.getHeader().getDstAddr(), udpPacket.getHeader().getDstPort().valueAsInt())
+            );
+        } catch (RuntimeException e) {
+            // Not the active VPN any more, or the socket is already closed
+            Timber.d(e, "Failed to find the DNS request owner.");
+            return -1;
         }
     }
 

@@ -364,6 +364,10 @@ public class HomeActivity extends AppCompatActivity {
             startHostListActivity(BLOCKED_HOSTS_TAB);
         } else if (actionId == R.id.drawer_dns_log) {
             startDnsLogActivity(this.binding.navigationView);
+        } else if (actionId == R.id.drawer_stats) {
+            startActivity(new Intent(this, org.adaway.ui.stats.StatsActivity.class));
+        } else if (actionId == R.id.drawer_domain_check) {
+            startActivity(new Intent(this, org.adaway.ui.check.DomainCheckActivity.class));
         } else if (actionId == R.id.drawer_preferences) {
             startPrefsActivity();
         } else if (actionId == R.id.drawer_update) {

@@ -36,6 +36,7 @@ public final class ApplicationLog {
             Shell.enableVerboseLogging = false;
             SentryLog.init(application);
         }
+        DiagnosticLog.setEnabled(application, PreferenceHelper.getDiagnosticLogEnabled(application));
     }
 
     private static boolean isApplicationDebuggable(Context context) {

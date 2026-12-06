@@ -58,6 +58,15 @@
     <bool name="pref_vpn_service_on_boot_def">true</bool>
     <string name="pref_vpn_watchdog_enabled_key" translatable="false">vpnWatchdog</string>
     <bool name="pref_vpn_watchdog_enabled_def">false</bool>
+    <string name="pref_vpn_wifi_pause_key" translatable="false">vpnWifiPause</string>
+    <bool name="pref_vpn_wifi_pause_def">false</bool>
+    <string name="pref_vpn_wifi_pause_ssids_key" translatable="false">vpnWifiPauseSsids</string>
+    <string name="pref_vpn_wifi_pause_add_key" translatable="false">vpnWifiPauseAdd</string>
+    <string name="pref_battery_optimization_key" translatable="false">batteryOptimization</string>
+    <string name="pref_background_restrictions_key" translatable="false">backgroundRestrictions</string>
+    <string name="pref_diagnostic_log_key" translatable="false">diagnosticLog</string>
+    <bool name="pref_diagnostic_log_def">false</bool>
+    <string name="pref_diagnostic_log_share_key" translatable="false">diagnosticLogShare</string>
     <string name="pref_enable_debug_key" translatable="false">debugEnabled</string>
     <bool name="pref_enable_debug_def">false</bool>
     <string name="pref_enable_telemetry_key" translatable="false">enableTelemetry</string>

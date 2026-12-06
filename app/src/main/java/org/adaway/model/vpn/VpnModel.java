@@ -22,9 +22,13 @@ import org.adaway.vpn.VpnServiceControls;
 import org.adaway.util.AppExecutors;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Iterator;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 import timber.log.Timber;
 
@@ -38,6 +42,10 @@ public class VpnModel extends AdBlockModel {
      * The maximum number of distinct hosts kept in the DNS request logs.
      */
     private static final int MAX_LOG_SIZE = 5000;
+    /**
+     * The maximum number of applications kept per host in the DNS request logs.
+     */
+    private static final int MAX_LOG_APPS = 5;
     private final HostEntryDao hostEntryDao;
     private final LruCache<String, HostEntry> blockCache;
     /**
@@ -45,9 +53,18 @@ public class VpnModel extends AdBlockModel {
      */
     private volatile Boolean hasWildcardEntries;
     /**
-     * The DNS request logs, written by the VPN worker and read by the UI (guarded by itself).
+     * The DNS request logs with the requesting applications, written by the VPN worker and read by
+     * the UI (guarded by itself).
      */
-    private final LinkedHashSet<String> logs;
+    private final LinkedHashMap<String, Set<String>> logs;
+    /**
+     * The DNS request statistics.
+     */
+    private final DnsStats stats;
+    /**
+     * Whether the blocking is paused by the network (a Wi-Fi network chosen by the user).
+     */
+    private volatile boolean networkPaused;
     private volatile boolean recordingLogs;
     private int requestCount;
 
@@ -77,7 +94,9 @@ public class VpnModel extends AdBlockModel {
                 return entry;
             }
         };
-        this.logs = new LinkedHashSet<>();
+        this.logs = new LinkedHashMap<>();
+        this.stats = DnsStats.create(context);
+        this.networkPaused = false;
         this.recordingLogs = false;
         this.requestCount = 0;
         this.applied.postValue(VpnServiceControls.isRunning(context));
@@ -140,7 +159,67 @@ public class VpnModel extends AdBlockModel {
     @Override
     public List<String> getLogs() {
         synchronized (this.logs) {
-            return new ArrayList<>(this.logs);
+            return new ArrayList<>(this.logs.keySet());
+        }
+    }
+
+    @Override
+    public List<String> getLogApps(String host) {
+        synchronized (this.logs) {
+            Set<String> apps = this.logs.get(host);
+            return apps == null ? Collections.emptyList() : new ArrayList<>(apps);
+        }
+    }
+
+    @Override
+    public DnsStats getStats() {
+        return this.stats;
+    }
+
+    /**
+     * Check whether the blocking is paused by the network.
+     *
+     * @return {@code true} if connected to a Wi-Fi network where the blocking is paused.
+     */
+    public boolean isNetworkPaused() {
+        return this.networkPaused;
+    }
+
+    /**
+     * Pause or resume the blocking for the current network.
+     *
+     * @param paused {@code true} to pause the blocking (on a Wi-Fi network chosen by the user).
+     */
+    public void setNetworkPaused(boolean paused) {
+        this.networkPaused = paused;
+    }
+
+    /**
+     * Record a handled DNS request, in the logs and statistics.
+     *
+     * @param host    The requested host.
+     * @param uid     The user ID of the requesting application, {@code -1} if unknown.
+     * @param blocked Whether the request was blocked.
+     */
+    public void recordRequest(String host, int uid, boolean blocked) {
+        String app = AppKeys.forUid(this.context, uid);
+        this.stats.record(host, app, blocked);
+        if (this.recordingLogs) {
+            synchronized (this.logs) {
+                Set<String> apps = this.logs.get(host);
+                if (apps == null) {
+                    apps = new LinkedHashSet<>();
+                    this.logs.put(host, apps);
+                    if (this.logs.size() > MAX_LOG_SIZE) {
+                        Iterator<String> iterator = this.logs.keySet().iterator();
+                        iterator.next();
+                        iterator.remove();
+                    }
+                }
+                if (apps.size() < MAX_LOG_APPS) {
+                    apps.add(app);
+                }
+            }
         }
     }
 
@@ -190,6 +269,18 @@ public class VpnModel extends AdBlockModel {
     }
 
     /**
+     * Check how a host is handled, regardless of a pause (see the domain check).
+     *
+     * @param host The host to check.
+     * @return The blocking or redirecting entry, {@code null} if the host is allowed.
+     */
+    @Nullable
+    public HostEntry checkHost(String host) {
+        HostEntry entry = this.hostEntryDao.getEntry(host);
+        return entry != null ? entry : findWildcardEntry(host);
+    }
+
+    /**
      * Checks host entry related to an host name.
      *
      * @param host A hostname to check.
@@ -205,18 +296,8 @@ public class VpnModel extends AdBlockModel {
             Timber.d("Host cache miss rate: %.1f%%.", missRate);
             this.requestCount = 0;
         }
-        // Add host to logs
-        if (this.recordingLogs) {
-            synchronized (this.logs) {
-                if (this.logs.add(host) && this.logs.size() > MAX_LOG_SIZE) {
-                    Iterator<String> iterator = this.logs.iterator();
-                    iterator.next();
-                    iterator.remove();
-                }
-            }
-        }
         // Do not block anything while paused
-        if (isPaused()) {
+        if (isPaused() || this.networkPaused) {
             return null;
         }
         // Check cache

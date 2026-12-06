@@ -152,6 +152,10 @@ public class VpnService extends android.net.VpnService implements Handler.Callba
     private int reconcileRetries;
     private final VpnWorker vpnWorker;
     /**
+     * The tracker of the Wi-Fi networks where the blocking is paused.
+     */
+    private WifiPauseTracker wifiPauseTracker;
+    /**
      * Delay to coalesce network change events before reconciling the tunnel (in milliseconds).
      */
     private static final long RECONCILE_DEBOUNCE_DELAY_MS = 1500;
@@ -178,6 +182,8 @@ public class VpnService extends android.net.VpnService implements Handler.Callba
         Timber.d("Creating VPN service…");
         alive = true;
         registerNetworkCallback();
+        this.wifiPauseTracker = new WifiPauseTracker(this, this.handler, this::onWifiPauseChanged);
+        this.wifiPauseTracker.start();
     }
 
     @Override
@@ -195,6 +201,7 @@ public class VpnService extends android.net.VpnService implements Handler.Callba
             if (PreferenceHelper.getVpnServiceStatus(this).isStarted()) {
                 Timber.i("Restarting VPN to apply new settings.");
                 cancelReconcile();
+                this.wifiPauseTracker.start();
                 if (this.waitingForNetwork) {
                     updateVpnStatus(this.lastStatus);
                 } else {
@@ -246,6 +253,14 @@ public class VpnService extends android.net.VpnService implements Handler.Callba
     public void onDestroy() {
         Timber.d("Destroying VPN service…");
         alive = false;
+        if (this.wifiPauseTracker != null) {
+            this.wifiPauseTracker.stop();
+            onWifiPauseChanged(null);
+        }
+        org.adaway.model.vpn.DnsStats stats = ((org.adaway.AdAwayApplication) getApplication()).getAdBlockModel().getStats();
+        if (stats != null) {
+            stats.saveLater();
+        }
         cancelReconcile();
         unregisterNetworkCallback();
         this.vpnWorker.stop();
@@ -283,6 +298,8 @@ public class VpnService extends android.net.VpnService implements Handler.Callba
             PreferenceHelper.setVpnStartedAt(this, System.currentTimeMillis());
         }
         PreferenceHelper.setVpnServiceStatus(this, RUNNING);
+        // Applications may have been installed or removed since the last start
+        org.adaway.model.vpn.AppKeys.clearCache();
         if (this.availableNetworks.isEmpty()) {
             waitForNetVpn();
             return;
@@ -304,6 +321,16 @@ public class VpnService extends android.net.VpnService implements Handler.Callba
         stopSelf();
         updateVpnStatus(STOPPED);
         Timber.i("VPN service stopped.");
+    }
+
+    private void onWifiPauseChanged(@Nullable String pausedOn) {
+        org.adaway.model.adblocking.AdBlockModel model = ((org.adaway.AdAwayApplication) getApplication()).getAdBlockModel();
+        if (model instanceof org.adaway.model.vpn.VpnModel) {
+            ((org.adaway.model.vpn.VpnModel) model).setNetworkPaused(pausedOn != null);
+        }
+        if (alive && PreferenceHelper.getVpnServiceStatus(this).isStarted()) {
+            updateVpnStatus(this.lastStatus);
+        }
     }
 
     private void waitForNetVpn() {
@@ -419,6 +446,10 @@ public class VpnService extends android.net.VpnService implements Handler.Callba
                     .setChronometerCountDown(true)
                     .setShowWhen(true)
                     .setWhen(pausedUntil);
+        } else if (status == RUNNING && this.wifiPauseTracker != null && this.wifiPauseTracker.getPausedOn() != null) {
+            // Paused on a Wi-Fi network chosen by the user
+            builder.setContentTitle(getString(R.string.vpn_notification_title,
+                    getString(R.string.vpn_notification_wifi_paused, this.wifiPauseTracker.getPausedOn())));
         } else if (status == RUNNING) {
             // Running: show for how long, drawn by the system (no work for the app)
             long startedAt = PreferenceHelper.getVpnStartedAt(this);

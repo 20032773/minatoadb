@@ -91,8 +91,12 @@ public class LogViewModel extends AndroidViewModel {
         StringBuilder builder = new StringBuilder();
         for (LogEntry entry : entries) {
             builder.append(entry.getHost());
+            builder.append('\t');
             if (entry.getType() != null) {
-                builder.append('\t').append(entry.getType().name().toLowerCase(java.util.Locale.ROOT));
+                builder.append(entry.getType().name().toLowerCase(java.util.Locale.ROOT));
+            }
+            if (!entry.getApps().isEmpty()) {
+                builder.append('\t').append(String.join(",", entry.getApps()));
             }
             builder.append('\n');
         }
@@ -106,7 +110,8 @@ public class LogViewModel extends AndroidViewModel {
             this.logEntries.postValue(entries);
         } else {
             this.logEntries.postValue(entries.stream()
-                    .filter(entry -> entry.getHost().contains(currentQuery))
+                    .filter(entry -> entry.getHost().contains(currentQuery)
+                            || entry.getAppLabels().contains(currentQuery))
                     .collect(Collectors.toList()));
         }
     }
@@ -119,7 +124,12 @@ public class LogViewModel extends AndroidViewModel {
                             .parallelStream()
                             .map(log -> {
                                 ListType type = this.hostEntryDao.getTypeOfHost(log);
-                                return new LogEntry(log, type);
+                                List<String> apps = this.adBlockModel.getLogApps(log);
+                                String labels = apps.stream()
+                                        .map(app -> org.adaway.model.vpn.AppKeys.getLabel(getApplication(), app))
+                                        .collect(Collectors.joining(", "))
+                                        .toLowerCase(java.util.Locale.ROOT);
+                                return new LogEntry(log, type, apps, labels);
                             })
                             .sorted(this.sort.comparator())
                             .collect(Collectors.toList());
@@ -170,7 +180,7 @@ public class LogViewModel extends AndroidViewModel {
     private void updateLogEntryType(@NonNull String host, ListType type) {
         // Update entry type
         List<LogEntry> updatedEntries = this.allEntries.stream()
-                .map(entry -> entry.getHost().equals(host) ? new LogEntry(host, type) : entry)
+                .map(entry -> entry.getHost().equals(host) ? entry.withType(type) : entry)
                 .collect(Collectors.toList());
         // Post new values
         publish(updatedEntries);

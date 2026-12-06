@@ -60,4 +60,17 @@ public interface HostListItemDao {
 
     @Query("DELETE FROM hosts_lists WHERE source_id = :sourceId")
     void clearSourceHosts(int sourceId);
+
+    /**
+     * Find the list items of some hosts, with their source.
+     *
+     * @param hosts The hosts to find (exact names or subdomain wildcards).
+     * @return The matching list items, the user ones first.
+     */
+    @Query("SELECT hosts_lists.host AS host, hosts_lists.type AS type, hosts_lists.redirection AS redirection, " +
+            "hosts_lists.enabled AS enabled, hosts_lists.source_id AS sourceId, hosts_sources.label AS sourceLabel, " +
+            "hosts_sources.enabled AS sourceEnabled FROM hosts_lists " +
+            "INNER JOIN hosts_sources ON hosts_lists.source_id = hosts_sources.id " +
+            "WHERE hosts_lists.host IN (:hosts) ORDER BY hosts_lists.source_id ASC, hosts_lists.host ASC")
+    java.util.List<org.adaway.db.entity.HostRuleMatch> findRules(java.util.List<String> hosts);
 }

@@ -46,6 +46,8 @@ public class WelcomeSyncFragment extends WelcomeFragment {
         this.activityResultLauncher = registerForActivityResult(new ActivityResultContracts.RequestPermission(), isGranted -> {});
         bindRetry();
         bindNotifications();
+        this.binding.batteryButton.setOnClickListener(v ->
+                org.adaway.helper.BatteryOptimizationHelper.requestIgnoreBatteryOptimizations(requireContext()));
 
         this.homeViewModel = new ViewModelProvider(this).get(HomeViewModel.class);
         LifecycleOwner lifecycleOwner = getViewLifecycleOwner();
@@ -58,6 +60,16 @@ public class WelcomeSyncFragment extends WelcomeFragment {
         this.homeViewModel.sync();
 
         return this.binding.getRoot();
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        // The VPN must keep running in background: ask to exempt it from battery optimizations
+        boolean vpn = org.adaway.helper.PreferenceHelper.getAdBlockMethod(requireContext())
+                == org.adaway.model.adblocking.AdBlockMethod.VPN;
+        boolean restricted = !org.adaway.helper.BatteryOptimizationHelper.isIgnoringBatteryOptimizations(requireContext());
+        this.binding.batteryCardView.setVisibility(vpn && restricted ? VISIBLE : android.view.View.GONE);
     }
 
     private void bindRetry() {

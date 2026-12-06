@@ -4,4 +4,8 @@
     <cache-path
         name="updates"
         path="updates/" />
+    <!-- The diagnostic log export (see DiagnosticLog) -->
+    <files-path
+        name="diagnostic"
+        path="diagnostic/" />
 </paths>

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Run in background -->
+    <string name="welcome_battery_title">Keep the VPN running</string>
+    <string name="welcome_battery_summary">The battery optimizations of some devices stop the VPN in background. Allow AdAway to run in background so ads stay blocked.</string>
+    <string name="welcome_battery_button">Allow in background</string>
+    <string name="pref_background_category">Run in background</string>
+    <string name="pref_battery_optimization">Battery optimization</string>
+    <string name="pref_battery_optimization_on">Optimized: the system may stop the VPN in background. Tap to allow AdAway to run in background.</string>
+    <string name="pref_battery_optimization_off">Not optimized: the VPN can keep running in background.</string>
+    <string name="pref_background_restrictions">Other background restrictions</string>
+    <string name="pref_background_restrictions_summary">Some devices (like ColorOS, MIUI or One UI) have their own battery manager: allow AdAway to auto launch and run in background in the app info.</string>
+
+    <!-- Pause on Wi-Fi networks -->
+    <string name="pref_vpn_wifi_pause_category">Pause on Wi-Fi networks</string>
+    <string name="pref_vpn_wifi_pause">Pause on chosen Wi-Fi networks</string>
+    <string name="pref_vpn_wifi_pause_summary">Do not block while connected to the chosen networks, like a home network that already blocks ads (Pi-hole, AdGuard Home…).</string>
+    <string name="pref_vpn_wifi_pause_missing_permission">The location permission is needed to read the Wi-Fi network name. Turn it off and on to ask again.</string>
+    <string name="pref_vpn_wifi_pause_missing_background">Allow the location all the time: the VPN reads the Wi-Fi network name in background.</string>
+    <string name="pref_vpn_wifi_pause_location_off">Turn on the location: Android only gives the Wi-Fi network name when it is on.</string>
+    <string name="pref_vpn_wifi_pause_ssids">Wi-Fi networks</string>
+    <string name="pref_vpn_wifi_pause_ssids_description">The Wi-Fi network names, separated by commas.</string>
+    <string name="pref_vpn_wifi_pause_ssids_none">No network chosen</string>
+    <string name="pref_vpn_wifi_pause_add">Add the current Wi-Fi network</string>
+    <string name="pref_vpn_wifi_pause_add_failed">Cannot read the Wi-Fi network name: connect to a Wi-Fi network, turn on the location and allow the location permission.</string>
+    <string name="pref_vpn_wifi_pause_added">%1$s added</string>
+    <string name="pref_vpn_wifi_pause_permission_title">Location permission</string>
+    <string name="pref_vpn_wifi_pause_permission_message">Android only gives the name of the connected Wi-Fi network to the apps with the location permission. AdAway only uses it to compare the network name with your list: the location is never read or sent.</string>
+    <string name="pref_vpn_wifi_pause_background_title">Allow all the time</string>
+    <string name="pref_vpn_wifi_pause_background_message">The VPN runs in background, so it needs the location allowed all the time to read the Wi-Fi network name. Choose \"Allow all the time\" in the next screen.</string>
+    <string name="pref_vpn_wifi_pause_permission_continue">Continue</string>
+    <string name="vpn_notification_wifi_paused">paused on %1$s</string>
+
+    <!-- Diagnostic log -->
+    <string name="pref_diagnostic_log">Diagnostic log</string>
+    <string name="pref_diagnostic_log_summary">Record the app events on the device to share them when reporting an issue. It contains the requested domain names. Off by default.</string>
+    <string name="pref_diagnostic_log_share">Share diagnostic log</string>
+    <string name="pref_diagnostic_log_share_summary">Recorded: %1$s</string>
+    <string name="pref_diagnostic_log_share_message">The diagnostic log contains the app events, with the domain names requested by your apps. Only share it with people you trust.</string>
+    <string name="pref_diagnostic_log_share_button">Share</string>
+    <string name="pref_diagnostic_log_clear">Clear</string>
+    <string name="pref_diagnostic_log_empty">The diagnostic log is empty: turn it on and reproduce the issue first.</string>
+</resources>

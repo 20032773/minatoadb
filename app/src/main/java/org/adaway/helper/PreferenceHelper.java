@@ -307,6 +307,55 @@ public final class PreferenceHelper {
         );
     }
 
+    /**
+     * Check whether the blocking is paused on the chosen Wi-Fi networks.
+     *
+     * @param context The application context.
+     * @return {@code true} if the blocking is paused on the chosen Wi-Fi networks.
+     */
+    public static boolean getVpnWifiPauseEnabled(Context context) {
+        return context.getSharedPreferences(Constants.PREFS_NAME, Context.MODE_PRIVATE).getBoolean(
+                context.getString(R.string.pref_vpn_wifi_pause_key),
+                context.getResources().getBoolean(R.bool.pref_vpn_wifi_pause_def)
+        );
+    }
+
+    /**
+     * Get the Wi-Fi network names where the blocking is paused.
+     *
+     * @param context The application context.
+     * @return The Wi-Fi network names, one per line.
+     */
+    public static String getVpnWifiPauseSsids(Context context) {
+        return context.getSharedPreferences(Constants.PREFS_NAME, Context.MODE_PRIVATE).getString(
+                context.getString(R.string.pref_vpn_wifi_pause_ssids_key), "");
+    }
+
+    /**
+     * Set the Wi-Fi network names where the blocking is paused.
+     *
+     * @param context The application context.
+     * @param ssids   The Wi-Fi network names, one per line.
+     */
+    public static void setVpnWifiPauseSsids(Context context, String ssids) {
+        context.getSharedPreferences(Constants.PREFS_NAME, Context.MODE_PRIVATE).edit()
+                .putString(context.getString(R.string.pref_vpn_wifi_pause_ssids_key), ssids)
+                .apply();
+    }
+
+    /**
+     * Check whether the diagnostic log is recorded.
+     *
+     * @param context The application context.
+     * @return {@code true} if the diagnostic log is recorded.
+     */
+    public static boolean getDiagnosticLogEnabled(Context context) {
+        return context.getSharedPreferences(Constants.PREFS_NAME, Context.MODE_PRIVATE).getBoolean(
+                context.getString(R.string.pref_diagnostic_log_key),
+                context.getResources().getBoolean(R.bool.pref_diagnostic_log_def)
+        );
+    }
+
     public static boolean getVpnWatchdogEnabled(Context context) {
         SharedPreferences prefs = context.getSharedPreferences(
                 Constants.PREFS_NAME,

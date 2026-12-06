@@ -14,6 +14,17 @@
     <string name="update_checking_button">檢查中…</string>
     <string name="update_check_failed_header">無法檢查更新</string>
     <string name="update_check_failed">無法連線到 GitHub，請確認網路後再試一次。</string>
+    <string name="update_versions_title">版本與安裝檔</string>
+    <string name="update_versions_summary">GitHub 上的版本，以及留在手機上的更新安裝檔。每次更新完成後會自動刪除安裝檔。</string>
+    <string name="update_version_current">目前使用</string>
+    <string name="update_version_latest">最新</string>
+    <string name="update_version_removed">已不在 GitHub 上</string>
+    <string name="update_version_installer">安裝檔 %1$s</string>
+    <string name="update_version_install">安裝</string>
+    <string name="update_version_delete">刪除安裝檔</string>
+    <string name="update_versions_delete_all">刪除全部安裝檔（%1$s）</string>
+    <string name="update_versions_no_installer">手機上沒有留下更新安裝檔。</string>
+    <string name="update_versions_deleted">已刪除安裝檔</string>
     <string name="update_progress_label">%1$s / %2$s</string>
     <string name="update_complete_label">完成</string>
     <string name="update_last_changelog_title">最近更改</string>

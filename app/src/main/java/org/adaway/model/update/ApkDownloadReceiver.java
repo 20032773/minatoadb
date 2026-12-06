@@ -37,7 +37,13 @@ public class ApkDownloadReceiver extends BroadcastReceiver {
         }
     }
 
-    private void installApk(Context context, Uri apkUri) {
+    /**
+     * Open a downloaded installer with the package installer.
+     *
+     * @param context The context.
+     * @param apkUri  The installer content URI.
+     */
+    public static void installApk(Context context, Uri apkUri) {
         // ACTION_INSTALL_PACKAGE is deprecated: open the APK with the package installer
         Intent install = new Intent(Intent.ACTION_VIEW)
                 .setDataAndType(apkUri, "application/vnd.android.package-archive")

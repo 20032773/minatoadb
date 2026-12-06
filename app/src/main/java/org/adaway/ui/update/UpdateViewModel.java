@@ -37,6 +37,7 @@ public class UpdateViewModel extends AdwareViewModel {
     private final MutableLiveData<DownloadStatus> downloadProgress;
     private final MutableLiveData<Boolean> checking;
     private final MutableLiveData<Boolean> checkFailed;
+    private final MutableLiveData<java.util.List<org.adaway.model.update.ApkDownloads.Download>> downloads;
 
     public UpdateViewModel(@NonNull Application application) {
         super(application);
@@ -44,6 +45,49 @@ public class UpdateViewModel extends AdwareViewModel {
         this.downloadProgress = new MutableLiveData<>();
         this.checking = new MutableLiveData<>(false);
         this.checkFailed = new MutableLiveData<>(false);
+        this.downloads = new MutableLiveData<>(java.util.Collections.emptyList());
+    }
+
+    /**
+     * Get the releases of the application found at the last check.
+     *
+     * @return The releases, newest version first.
+     */
+    public LiveData<java.util.List<Manifest.Release>> getReleases() {
+        return this.updateModel.getReleases();
+    }
+
+    /**
+     * Get the update installers left on the device (see {@link #refreshDownloads()}).
+     *
+     * @return The update installers.
+     */
+    public LiveData<java.util.List<org.adaway.model.update.ApkDownloads.Download>> getDownloads() {
+        return this.downloads;
+    }
+
+    /**
+     * Read again the update installers left on the device.
+     */
+    public void refreshDownloads() {
+        AppExecutors.getInstance().diskIO().execute(() ->
+                this.downloads.postValue(org.adaway.model.update.ApkDownloads.list(getApplication())));
+    }
+
+    /**
+     * Delete update installers.
+     *
+     * @param ids The download identifiers of the installers to delete, all of them if empty.
+     */
+    public void deleteDownloads(long... ids) {
+        AppExecutors.getInstance().diskIO().execute(() -> {
+            if (ids.length == 0) {
+                org.adaway.model.update.ApkDownloads.removeAll(getApplication());
+            } else {
+                org.adaway.model.update.ApkDownloads.remove(getApplication(), ids);
+            }
+            this.downloads.postValue(org.adaway.model.update.ApkDownloads.list(getApplication()));
+        });
     }
 
     /**

@@ -30,6 +30,15 @@ public class UpdateReceiver extends BroadcastReceiver {
             String versionName = application.getUpdateModel().getVersionName();
             Timber.d("UpdateReceiver invoked");
             Timber.i("Application update to version %s", versionName);
+            // The installer of this update (and any older one) is not needed any more
+            PendingResult result = goAsync();
+            org.adaway.util.AppExecutors.getInstance().diskIO().execute(() -> {
+                try {
+                    org.adaway.model.update.ApkDownloads.removeAll(context);
+                } finally {
+                    result.finish();
+                }
+            });
             AdBlockMethod adBlockMethod = PreferenceHelper.getAdBlockMethod(context);
             if (adBlockMethod == ROOT) {
                 // Building the root model replaces the web server and tcpdump of the previous version

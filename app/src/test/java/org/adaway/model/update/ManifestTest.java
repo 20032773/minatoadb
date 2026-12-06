@@ -52,6 +52,22 @@ public class ManifestTest {
     }
 
     @Test
+    public void listsInstallableReleasesNewestFirst() throws Exception {
+        String releases = "[" + release("v6.1.4-a17.7", false, false, "AdAway-6.1.4-a17.7.apk")
+                .replace("{\"tag_name\"", "{\"published_at\":\"2026-12-06T05:37:15Z\",\"tag_name\"")
+                + "," + release("v6.1.4-a17.8", false, false, "AdAway-6.1.4-a17.8.apk")
+                + "," + release("v6.1.4-a17.9", true, false, "AdAway-6.1.4-a17.9.apk")
+                + "," + release("v6.1.4-a17.6", false, false, "notes.txt") + "]";
+        java.util.List<Manifest.Release> list = Manifest.listGitHubReleases(releases, false);
+        assertEquals(2, list.size());
+        assertEquals("6.1.4-a17.8", list.get(0).version);
+        assertEquals("6.1.4-a17.7", list.get(1).version);
+        assertEquals(1796535435000L, list.get(1).publishedAt);
+        assertEquals(0, list.get(0).publishedAt);
+        assertEquals(3, Manifest.listGitHubReleases(releases, true).size());
+    }
+
+    @Test
     public void reportsNoUpdateForCurrentVersion() throws Exception {
         Manifest manifest = Manifest.fromGitHubReleases(RELEASES, 6010403, false);
         assertNotNull(manifest);

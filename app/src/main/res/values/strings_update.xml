@@ -14,6 +14,17 @@
     <string name="update_checking_button">Checking…</string>
     <string name="update_check_failed_header">Could not check for updates</string>
     <string name="update_check_failed">Could not reach GitHub. Check your connection and try again.</string>
+    <string name="update_versions_title">Versions and installers</string>
+    <string name="update_versions_summary">Releases on GitHub and update installers left on this device. Installers are deleted after each update.</string>
+    <string name="update_version_current">In use</string>
+    <string name="update_version_latest">Latest</string>
+    <string name="update_version_removed">No longer on GitHub</string>
+    <string name="update_version_installer">Installer %1$s</string>
+    <string name="update_version_install">Install</string>
+    <string name="update_version_delete">Delete installer</string>
+    <string name="update_versions_delete_all">Delete all installers (%1$s)</string>
+    <string name="update_versions_no_installer">No update installers are left on this device.</string>
+    <string name="update_versions_deleted">Installers deleted</string>
     <string name="update_progress_label">%1$s / %2$s</string>
     <string name="update_complete_label">Complete</string>
     <string name="update_last_changelog_title">Last changes</string>

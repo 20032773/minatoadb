@@ -6,6 +6,9 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -52,8 +55,25 @@ public class Manifest {
     @Nullable
     public static Manifest fromGitHubReleases(String releases, long currentVersionCode, boolean includePrereleases)
             throws JSONException {
+        List<Release> list = listGitHubReleases(releases, includePrereleases);
+        if (list.isEmpty()) {
+            return null;
+        }
+        Release latest = list.get(0);
+        return new Manifest(latest.version, latest.versionCode, latest.changelog, latest.downloadUrl, currentVersionCode);
+    }
+
+    /**
+     * List the installable releases from the GitHub releases API response.
+     *
+     * @param releases           The GitHub releases API response (JSON array).
+     * @param includePrereleases {@code true} to include pre-releases, {@code false} otherwise.
+     * @return The releases with an APK, newest version first.
+     * @throws JSONException If the response could not be parsed.
+     */
+    public static List<Release> listGitHubReleases(String releases, boolean includePrereleases) throws JSONException {
         JSONArray releaseArray = new JSONArray(releases);
-        Manifest latest = null;
+        List<Release> list = new ArrayList<>();
         for (int i = 0; i < releaseArray.length(); i++) {
             JSONObject release = releaseArray.getJSONObject(i);
             if (release.optBoolean("draft") || (!includePrereleases && release.optBoolean("prerelease"))) {
@@ -65,13 +85,20 @@ public class Manifest {
             if (versionCode <= 0 || downloadUrl == null) {
                 continue;
             }
-            if (latest == null || versionCode > latest.versionCode) {
-                String version = tag.startsWith("v") ? tag.substring(1) : tag;
-                String changelog = release.optString("body", "");
-                latest = new Manifest(version, versionCode, changelog, downloadUrl, currentVersionCode);
-            }
+            String version = tag.startsWith("v") ? tag.substring(1) : tag;
+            String changelog = release.optString("body", "");
+            list.add(new Release(version, versionCode, changelog, downloadUrl, parseDate(release.optString("published_at"))));
         }
-        return latest;
+        Collections.sort(list, (first, second) -> Integer.compare(second.versionCode, first.versionCode));
+        return list;
+    }
+
+    private static long parseDate(String date) {
+        try {
+            return java.time.Instant.parse(date).toEpochMilli();
+        } catch (RuntimeException exception) {
+            return 0;
+        }
     }
 
     /**
@@ -81,7 +108,7 @@ public class Manifest {
      * @param tag The release tag.
      * @return The version code, {@code 0} if the tag does not follow the release tag format.
      */
-    static int getVersionCode(String tag) {
+    public static int getVersionCode(String tag) {
         Matcher matcher = TAG_PATTERN.matcher(tag == null ? "" : tag);
         if (!matcher.matches()) {
             return 0;
@@ -110,5 +137,27 @@ public class Manifest {
             }
         }
         return null;
+    }
+
+    /**
+     * A release of the application on GitHub.
+     */
+    public static class Release {
+        public final String version;
+        public final int versionCode;
+        public final String changelog;
+        public final String downloadUrl;
+        /**
+         * The publication date (in milliseconds since the epoch), {@code 0} if unknown.
+         */
+        public final long publishedAt;
+
+        Release(String version, int versionCode, String changelog, String downloadUrl, long publishedAt) {
+            this.version = version;
+            this.versionCode = versionCode;
+            this.changelog = changelog;
+            this.downloadUrl = downloadUrl;
+            this.publishedAt = publishedAt;
+        }
     }
 }

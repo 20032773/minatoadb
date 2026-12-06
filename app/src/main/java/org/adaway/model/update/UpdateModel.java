@@ -41,6 +41,7 @@ public class UpdateModel {
     private final VersionInfo versionInfo;
     private final OkHttpClient client;
     private final MutableLiveData<Manifest> manifest;
+    private final MutableLiveData<java.util.List<Manifest.Release>> releases;
     private ApkDownloadReceiver receiver;
 
     /**
@@ -52,6 +53,7 @@ public class UpdateModel {
         this.context = context;
         this.versionInfo = VersionInfo.get(context);
         this.manifest = new MutableLiveData<>();
+        this.releases = new MutableLiveData<>();
         this.client = buildHttpClient();
         ApkUpdateService.syncPreferences(context);
     }
@@ -81,6 +83,15 @@ public class UpdateModel {
      */
     public LiveData<Manifest> getManifest() {
         return this.manifest;
+    }
+
+    /**
+     * Get the releases of the application found at the last check.
+     *
+     * @return The releases with an APK, newest version first.
+     */
+    public LiveData<java.util.List<Manifest.Release>> getReleases() {
+        return this.releases;
     }
 
     /**
@@ -131,7 +142,9 @@ public class UpdateModel {
              ResponseBody body = execute.body()) {
             if (execute.isSuccessful() && body != null) {
                 boolean includePrereleases = PreferenceHelper.getIncludeBetaReleases(this.context);
-                return Manifest.fromGitHubReleases(body.string(), this.versionInfo.code, includePrereleases);
+                String json = body.string();
+                this.releases.postValue(Manifest.listGitHubReleases(json, includePrereleases));
+                return Manifest.fromGitHubReleases(json, this.versionInfo.code, includePrereleases);
             } else {
                 return null;
             }
@@ -157,7 +170,8 @@ public class UpdateModel {
         if (this.receiver != null) {
             this.context.unregisterReceiver(this.receiver);
         }
-        // Queue download
+        // Delete the installers of previous updates or attempts, then queue download
+        ApkDownloads.removeAll(this.context);
         long downloadId = download(manifest);
         // Register new broadcast receiver
         this.receiver = new ApkDownloadReceiver(downloadId);
@@ -172,7 +186,7 @@ public class UpdateModel {
         Timber.i("Downloading " + manifest.version + ".");
         Uri uri = Uri.parse(manifest.downloadUrl);
         DownloadManager.Request request = new DownloadManager.Request(uri)
-                .setTitle("AdAway " + manifest.version)
+                .setTitle(ApkDownloads.TITLE_PREFIX + manifest.version)
                 .setDescription(this.context.getString(R.string.update_notification_description));
         DownloadManager downloadManager = this.context.getSystemService(DownloadManager.class);
         return downloadManager.enqueue(request);

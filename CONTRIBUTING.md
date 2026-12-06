@@ -48,6 +48,9 @@ There are three modules:
 * `tcpdump`: A module dedicated to build the `pcap` library and the `tcpdump` binary
 * `sentrystub`: An empty stand-in for the Sentry crash reporting library (no crash reports are sent)
 
+On the `rust` branch, the `dnscore` folder holds the Rust library handling the DNS packets of the
+VPN mode, built by the `app` module Gradle build (see `dnscore/README.md`).
+
 The two last modules are independent and used by the `app` module.
 MinatoADB does not ship the `webserver` module of AdAway any more (removed in 7.0.0).
 Modularizing the application allows for faster build times and simplier maintainance.

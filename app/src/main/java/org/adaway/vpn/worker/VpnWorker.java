@@ -36,7 +36,6 @@ import org.adaway.vpn.VpnService;
 import org.adaway.vpn.dns.DnsPacketProxy;
 import org.adaway.vpn.dns.DnsQueryQueue;
 import org.adaway.vpn.dns.DnsServerMapper;
-import org.pcap4j.packet.IpPacket;
 
 import java.io.FileDescriptor;
 import java.io.FileInputStream;
@@ -468,11 +467,7 @@ public class VpnWorker implements DnsPacketProxy.EventLoop {
     }
 
     @Override
-    public void queueDeviceWrite(IpPacket ipOutPacket) {
-        byte[] rawData = ipOutPacket.getRawData();
-        // TODO Check why data could be null
-        if (rawData != null) {
-            this.deviceWrites.add(rawData);
-        }
+    public void queueDeviceWrite(byte[] packet) {
+        this.deviceWrites.add(packet);
     }
 }

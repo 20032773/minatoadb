@@ -51,9 +51,9 @@ If not, see <https://www.gnu.org/licenses/>.
   https://github.com/square/okhttp  
   Apache License v2
 
-* Pcap4J  
-  https://github.com/kaitoy/pcap4j  
-  MIT License
+* jni-sys 0.4 (Rust JNI bindings, built into the minato_dns library)  
+  https://github.com/jni-rs/jni-sys  
+  MIT / Apache License v2
 
 * Sentry Java (not included in this fork: a no-op stub is used instead)  
   https://github.com/getsentry/sentry-java  

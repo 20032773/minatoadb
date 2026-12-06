@@ -21,31 +21,9 @@ import org.adaway.helper.PreferenceHelper;
 import org.adaway.db.entity.HostEntry;
 import org.adaway.db.entity.ListType;
 import org.adaway.model.vpn.VpnModel;
-import org.pcap4j.packet.IpPacket;
-import org.pcap4j.packet.IpSelector;
-import org.pcap4j.packet.IpV4Packet;
-import org.pcap4j.packet.IpV6Packet;
-import org.pcap4j.packet.Packet;
-import org.pcap4j.packet.UdpPacket;
-import org.pcap4j.packet.UnknownPacket;
-import org.pcap4j.packet.namednumber.IpNumber;
-import org.xbill.DNS.AAAARecord;
-import org.xbill.DNS.ARecord;
-import org.xbill.DNS.DClass;
-import org.xbill.DNS.Flags;
-import org.xbill.DNS.Message;
-import org.xbill.DNS.Name;
-import org.xbill.DNS.Rcode;
-import org.xbill.DNS.Record;
-import org.xbill.DNS.SOARecord;
-import org.xbill.DNS.Section;
-import org.xbill.DNS.TextParseException;
-
 import java.io.IOException;
 import java.net.DatagramPacket;
 import java.net.DatagramSocket;
-import java.net.Inet4Address;
-import java.net.Inet6Address;
 import java.net.InetAddress;
 import java.net.UnknownHostException;
 import java.util.Locale;
@@ -59,22 +37,6 @@ import timber.log.Timber;
  * Creates and parses packets, and sends packets to a remote socket or the device using VpnWorker.
  */
 public class DnsPacketProxy {
-    // Choose a value that is smaller than the time needed to unblock a host.
-    private static final int NEGATIVE_CACHE_TTL_SECONDS = 5;
-    private static final SOARecord NEGATIVE_CACHE_SOA_RECORD;
-
-    static {
-        try {
-            // Let's use a guaranteed invalid hostname here, clients are not supposed to use
-            // our fake values, the whole thing just exists for negative caching.
-            Name name = new Name("adaway.vpn.invalid.");
-            NEGATIVE_CACHE_SOA_RECORD = new SOARecord(name, DClass.IN, NEGATIVE_CACHE_TTL_SECONDS,
-                    name, name, 0, 0, 0, 0, NEGATIVE_CACHE_TTL_SECONDS);
-        } catch (TextParseException e) {
-            throw new RuntimeException(e);
-        }
-    }
-
     private final EventLoop eventLoop;
     private final DnsServerMapper dnsServerMapper;
     private VpnModel vpnModel;
@@ -140,160 +102,82 @@ public class DnsPacketProxy {
     }
 
     /**
-     * Handles a responsePayload from an upstream DNS server
+     * Write an answer packet to the tunnel.
      *
-     * @param requestPacket   The original request packet
-     * @param responsePayload The payload of the response
+     * @param packet The answer packet, {@code null} if it could not be built (nothing is written).
      */
-    public void handleDnsResponse(IpPacket requestPacket, byte[] responsePayload) {
-        UdpPacket udpOutPacket = (UdpPacket) requestPacket.getPayload();
-        UdpPacket.Builder payLoadBuilder = new UdpPacket.Builder(udpOutPacket)
-                .srcPort(udpOutPacket.getHeader().getDstPort())
-                .dstPort(udpOutPacket.getHeader().getSrcPort())
-                .srcAddr(requestPacket.getHeader().getDstAddr())
-                .dstAddr(requestPacket.getHeader().getSrcAddr())
-                .correctChecksumAtBuild(true)
-                .correctLengthAtBuild(true)
-                .payloadBuilder(
-                        new UnknownPacket.Builder().rawData(responsePayload)
-                );
-
-        IpPacket ipOutPacket;
-        if (requestPacket instanceof IpV4Packet) {
-            ipOutPacket = new IpV4Packet.Builder((IpV4Packet) requestPacket)
-                    .srcAddr((Inet4Address) requestPacket.getHeader().getDstAddr())
-                    .dstAddr((Inet4Address) requestPacket.getHeader().getSrcAddr())
-                    .correctChecksumAtBuild(true)
-                    .correctLengthAtBuild(true)
-                    .payloadBuilder(payLoadBuilder)
-                    .build();
-
-        } else {
-            ipOutPacket = new IpV6Packet.Builder((IpV6Packet) requestPacket)
-                    .srcAddr((Inet6Address) requestPacket.getHeader().getDstAddr())
-                    .dstAddr((Inet6Address) requestPacket.getHeader().getSrcAddr())
-                    .correctLengthAtBuild(true)
-                    .payloadBuilder(payLoadBuilder)
-                    .build();
+    private void writeAnswer(byte[] packet) {
+        if (packet != null) {
+            this.eventLoop.queueDeviceWrite(packet);
         }
-
-        this.eventLoop.queueDeviceWrite(ipOutPacket);
     }
 
     /**
      * Handles a DNS request, by either blocking it or forwarding it to the remote location.
+     * <p>
+     * The packet is read by the Rust library: anything that is not a UDP packet with a DNS query
+     * (any application can write anything into the tunnel) is discarded.
      *
      * @param packetData The packet data to read
      * @throws IOException If some network error occurred
      */
     public void handleDnsRequest(byte[] packetData) throws IOException {
-        IpPacket ipPacket;
-        try {
-            ipPacket = (IpPacket) IpSelector.newPacket(packetData, 0, packetData.length);
-        } catch (Exception e) {
-            Timber.i(e, "handleDnsRequest: Discarding invalid IP packet");
+        NativeDns.Query query = NativeDns.read(packetData);
+        if (query == null) {
             return;
         }
-
-        // Check UDP protocol
-        if (ipPacket.getHeader().getProtocol() != IpNumber.UDP) {
-            return;
-        }
-
-        UdpPacket updPacket;
-        Packet udpPayload;
-
-        try {
-            updPacket = (UdpPacket) ipPacket.getPayload();
-            udpPayload = updPacket.getPayload();
-        } catch (Exception e) {
-            Timber.i(e, "handleDnsRequest: Discarding unknown packet type %s", ipPacket.getHeader());
-            return;
-        }
-
-        InetAddress packetAddress = ipPacket.getHeader().getDstAddr();
-        int packetPort = updPacket.getHeader().getDstPort().valueAsInt();
-        Optional<InetAddress> dnsAddressOptional = this.dnsServerMapper.getDnsServerFromFakeAddress(packetAddress);
+        Optional<InetAddress> dnsAddressOptional = this.dnsServerMapper.getDnsServerFromFakeAddress(query.destination);
         if (!dnsAddressOptional.isPresent()) {
-            Timber.w("Cannot find mapped DNS for %s.", packetAddress.getHostAddress());
+            Timber.w("Cannot find mapped DNS for %s.", query.destination.getHostAddress());
             return;
         }
         InetAddress dnsAddress = dnsAddressOptional.get();
 
-        if (udpPayload == null) {
-            Timber.i("handleDnsRequest: Sending UDP packet without payload: %s", updPacket);
-
+        if (query.payload == null || query.name == null) {
+            Timber.i("handleDnsRequest: Sending UDP packet without payload.");
             // Let's be nice to Firefox. Firefox uses an empty UDP packet to
             // the gateway to reduce the RTT. For further details, please see
             // https://bugzilla.mozilla.org/show_bug.cgi?id=888268
-            DatagramPacket outPacket = new DatagramPacket(new byte[0], 0, dnsAddress, packetPort);
-            eventLoop.forwardPacket(outPacket);
+            DatagramPacket outPacket = new DatagramPacket(new byte[0], 0, dnsAddress, query.destinationPort);
+            this.eventLoop.forwardPacket(outPacket);
             return;
         }
 
-        byte[] dnsRawData;
-        Message dnsMsg;
-        try {
-            // Any application can write anything into the tunnel: getRawData() re-serializes the
-            // payload pcap4j parsed as DNS and throws on names it cannot rebuild. Discard such
-            // packets instead of letting the exception stop the VPN worker.
-            dnsRawData = udpPayload.getRawData();
-            dnsMsg = new Message(dnsRawData);
-        } catch (Exception e) {
-            Timber.i(e, "handleDnsRequest: Discarding non-DNS or invalid packet");
-            return;
-        }
-        if (dnsMsg.getQuestion() == null) {
-            Timber.i("handleDnsRequest: Discarding DNS packet with no query %s", dnsMsg);
-            return;
-        }
-        Name name = dnsMsg.getQuestion().getName();
-        String dnsQueryName = name.toString(true);
+        String dnsQueryName = query.name;
         HostEntry entry = getHostEntry(dnsQueryName);
         if (this.vpnModel != null) {
-            int uid = findRequestOwner(ipPacket, updPacket);
+            int uid = findRequestOwner(query);
             this.vpnModel.recordRequest(entry.getHost(), uid, entry.getType() == ListType.BLOCKED);
         }
         switch (entry.getType()) {
             case BLOCKED:
                 Timber.i("handleDnsRequest: DNS Name %s blocked!", dnsQueryName);
-                dnsMsg.getHeader().setFlag(Flags.QR);
-                dnsMsg.getHeader().setRcode(Rcode.NOERROR);
-                dnsMsg.addRecord(NEGATIVE_CACHE_SOA_RECORD, Section.AUTHORITY);
-                handleDnsResponse(ipPacket, dnsMsg.toWire());
+                writeAnswer(query.blocked());
                 break;
             case ALLOWED:
+                byte[] payload = query.payload;
                 DohClient doh = this.dohClient;
                 if (doh != null) {
                     Timber.i("handleDnsRequest: DNS Name %s allowed, sending to %s.", dnsQueryName, doh.getUrl());
                     DatagramSocket replySocket = new DatagramSocket(0, InetAddress.getLoopbackAddress());
-                    this.eventLoop.addQuery(replySocket, data -> handleDnsResponse(ipPacket, data));
-                    doh.query(dnsRawData, replySocket);
+                    this.eventLoop.addQuery(replySocket, data -> writeAnswer(query.wrap(data)));
+                    doh.query(payload, replySocket);
                     break;
                 }
                 Timber.i("handleDnsRequest: DNS Name %s allowed, sending to %s.", dnsQueryName, dnsAddress);
-                DatagramPacket outPacket = new DatagramPacket(dnsRawData, 0, dnsRawData.length, dnsAddress, packetPort);
-                this.eventLoop.forwardPacket(outPacket, data -> handleDnsResponse(ipPacket, data));
+                DatagramPacket outPacket = new DatagramPacket(payload, 0, payload.length, dnsAddress, query.destinationPort);
+                this.eventLoop.forwardPacket(outPacket, data -> writeAnswer(query.wrap(data)));
                 break;
             case REDIRECTED:
                 Timber.i("handleDnsRequest: DNS Name %s redirected to %s.", dnsQueryName, entry.getRedirection());
-                dnsMsg.getHeader().setFlag(Flags.QR);
-                dnsMsg.getHeader().setFlag(Flags.AA);
-                dnsMsg.getHeader().unsetFlag(Flags.RD);
-                dnsMsg.getHeader().setRcode(Rcode.NOERROR);
+                byte[] answer;
                 try {
-                    InetAddress address = InetAddress.getByName(entry.getRedirection());
-                    Record record;
-                    if (address instanceof Inet6Address) {
-                        record = new AAAARecord(name, DClass.IN, NEGATIVE_CACHE_TTL_SECONDS, address);
-                    } else {
-                        record = new ARecord(name, DClass.IN, NEGATIVE_CACHE_TTL_SECONDS, address);
-                    }
-                    dnsMsg.addRecord(record, Section.ANSWER);
+                    answer = query.redirected(InetAddress.getByName(entry.getRedirection()));
                 } catch (UnknownHostException e) {
                     Timber.w(e, "Failed to get inet address for host %s.", dnsQueryName);
+                    answer = query.blocked();
                 }
-                handleDnsResponse(ipPacket, dnsMsg.toWire());
+                writeAnswer(answer);
                 break;
         }
     }
@@ -304,7 +188,7 @@ public class DnsPacketProxy {
      *
      * @return The user ID of the application, {@code -1} if unknown.
      */
-    private int findRequestOwner(IpPacket ipPacket, UdpPacket udpPacket) {
+    private int findRequestOwner(NativeDns.Query query) {
         android.net.ConnectivityManager manager = this.connectivityManager;
         if (manager == null) {
             return -1;
@@ -312,8 +196,8 @@ public class DnsPacketProxy {
         try {
             return manager.getConnectionOwnerUid(
                     android.system.OsConstants.IPPROTO_UDP,
-                    new java.net.InetSocketAddress(ipPacket.getHeader().getSrcAddr(), udpPacket.getHeader().getSrcPort().valueAsInt()),
-                    new java.net.InetSocketAddress(ipPacket.getHeader().getDstAddr(), udpPacket.getHeader().getDstPort().valueAsInt())
+                    new java.net.InetSocketAddress(query.source, query.sourcePort),
+                    new java.net.InetSocketAddress(query.destination, query.destinationPort)
             );
         } catch (RuntimeException e) {
             // Not the active VPN any more, or the socket is already closed
@@ -370,6 +254,6 @@ public class DnsPacketProxy {
          *
          * @param packet The packet to write (a response to a DNS request)
          */
-        void queueDeviceWrite(IpPacket packet);
+        void queueDeviceWrite(byte[] packet);
     }
 }

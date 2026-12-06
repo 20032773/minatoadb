@@ -156,8 +156,7 @@ dependencies {
     // Root related
     implementation libs.libsu
 
-    // VPN related
-    implementation libs.bundles.pcap4j
+    // VPN related (the DNS packets are handled by the Rust library in dnscore)
     implementation libs.dnsjava
     implementation libs.slf4j.android
 
@@ -167,4 +166,69 @@ dependencies {
     testRuntimeOnly "org.slf4j:slf4j-nop:${libs.versions.slf4j.get()}"
     androidTestImplementation libs.bundles.androidx.test
     androidTestImplementation libs.junit
+}
+
+/*
+ * Rust DNS packet library (dnscore): built with cargo for each Android ABI with the NDK clang,
+ * and for the host to run the JVM unit tests.
+ */
+def dnscoreDir = rootProject.file('dnscore')
+def rustJniLibsDir = layout.buildDirectory.dir('rustJniLibs')
+def cargoExecutable = new File(System.getProperty('user.home'), '.cargo/bin/cargo' + (org.gradle.internal.os.OperatingSystem.current().isWindows() ? '.exe' : '')).with {
+    it.exists() ? it.absolutePath : 'cargo'
+}
+def rustTargets = [
+        'arm64-v8a'  : ['aarch64-linux-android', 'aarch64-linux-android31'],
+        'armeabi-v7a': ['armv7-linux-androideabi', 'armv7a-linux-androideabi31'],
+        'x86'        : ['i686-linux-android', 'i686-linux-android31'],
+        'x86_64'     : ['x86_64-linux-android', 'x86_64-linux-android31'],
+]
+def ndkHostTag = org.gradle.internal.os.OperatingSystem.current().with {
+    it.isWindows() ? 'windows-x86_64' : (it.isMacOsX() ? 'darwin-x86_64' : 'linux-x86_64')
+}
+def cargoBuildAndroid = tasks.register('cargoBuildAndroid')
+rustTargets.each { abi, targets ->
+    def (rustTarget, clangTarget) = targets
+    def taskSuffix = abi.replaceAll('[^A-Za-z0-9]', '').capitalize()
+    def buildTask = tasks.register("cargoBuild${taskSuffix}", Exec) {
+        workingDir dnscoreDir
+        inputs.dir(new File(dnscoreDir, 'src'))
+        inputs.file(new File(dnscoreDir, 'Cargo.toml'))
+        outputs.file(new File(dnscoreDir, "target/${rustTarget}/release/libminato_dns.so"))
+        commandLine cargoExecutable, 'build', '--release', '--target', rustTarget
+        def envTarget = rustTarget.toUpperCase().replace('-', '_')
+        doFirst {
+            def clang = androidComponents.sdkComponents.ndkDirectory.get().asFile.toPath()
+                    .resolve("toolchains/llvm/prebuilt/${ndkHostTag}/bin/clang").toString()
+            if (org.gradle.internal.os.OperatingSystem.current().isWindows()) {
+                clang += '.exe'
+            }
+            environment "CARGO_TARGET_${envTarget}_LINKER", clang
+            // Link for Android 12 and align the library on 16 KB pages
+            environment "CARGO_TARGET_${envTarget}_RUSTFLAGS",
+                    "-C link-arg=--target=${clangTarget} -C link-arg=-Wl,-z,max-page-size=16384"
+        }
+    }
+    def copyTask = tasks.register("copyRustLib${taskSuffix}", Copy) {
+        dependsOn buildTask
+        from(new File(dnscoreDir, "target/${rustTarget}/release/libminato_dns.so"))
+        into rustJniLibsDir.map { it.dir(abi) }
+    }
+    cargoBuildAndroid.configure { dependsOn copyTask }
+}
+android.sourceSets.main.jniLibs.srcDirs += rustJniLibsDir.get().asFile
+tasks.named('preBuild') { dependsOn cargoBuildAndroid }
+
+def cargoBuildHost = tasks.register('cargoBuildHost', Exec) {
+    workingDir dnscoreDir
+    inputs.dir(new File(dnscoreDir, 'src'))
+    inputs.file(new File(dnscoreDir, 'Cargo.toml'))
+    outputs.dir(new File(dnscoreDir, 'target/release'))
+    commandLine cargoExecutable, 'build', '--release'
+}
+tasks.withType(Test).configureEach {
+    dependsOn cargoBuildHost
+    systemProperty 'java.library.path', new File(dnscoreDir, 'target/release').absolutePath
+    // The tests load the host build of the Rust library
+    jvmArgs '--enable-native-access=ALL-UNNAMED'
 }

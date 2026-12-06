@@ -1,42 +1,40 @@
 package org.adaway.vpn.dns;
 
+import static org.junit.Assert.assertArrayEquals;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.fail;
 
 import org.junit.Test;
-import org.pcap4j.packet.IpPacket;
-import org.pcap4j.packet.IpV4Packet;
-import org.pcap4j.packet.UdpPacket;
-import org.pcap4j.packet.UnknownPacket;
-import org.pcap4j.packet.namednumber.IpNumber;
-import org.pcap4j.packet.namednumber.IpVersion;
-import org.pcap4j.packet.namednumber.UdpPort;
 
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.net.DatagramPacket;
-import java.net.Inet4Address;
+import java.net.DatagramSocket;
 import java.net.InetAddress;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.Base64;
+import java.util.List;
 import java.util.Optional;
 import java.util.Random;
 import java.util.function.Consumer;
 
 /**
- * Unit tests for the packet proxy's handling of hostile input.
+ * Unit tests for the packet proxy and the Rust DNS packet library it uses
+ * (built for the host by the {@code cargoBuildHost} task).
  * <p>
  * Every byte handed to {@link DnsPacketProxy#handleDnsRequest} was written into the tunnel device
- * by some app on the phone, so it can be anything. The contract this pins down is not that a broken
- * packet is rejected, it is <em>how</em>: the only exception allowed out is the {@link IOException}
- * that means the network refused the forward. Anything else reaches the worker loop, which treats
- * it as an unexpected failure and stops the VPN thread, so a single malformed packet took the
- * tunnel down until something restarted it.
+ * by some app on the phone, so it can be anything. The only exception allowed out is the
+ * {@link IOException} that means the network refused the forward: anything else would stop the
+ * VPN thread.
  * <p>
- * Adapted from the AdAway Community fork (github.com/Victor-root/AdAway-Community, GPL-3.0).
+ * The fuzzing tests are adapted from the AdAway Community fork (github.com/Victor-root/AdAway-Community, GPL-3.0).
  */
 public class DnsPacketProxyTest {
-
     /**
-     * A DNS query pcap4j parses but cannot re-serialize, which made {@code getRawData()} throw an
-     * ArrayIndexOutOfBoundsException straight through the proxy. Found by fuzzing.
+     * A DNS query pcap4j (the previous packet library) could not re-serialize. Found by fuzzing.
      */
     private static final String UNSERIALIZABLE_DNS_PAYLOAD =
             "62EAAAABAAAAAAAAGUNs2c0JaZlLW4PGwAQd63pwnb//bboh8hQQY5RXKk0NALhLBIpApEAEWsOd32eDocYQJDXpAEAfDg==";
@@ -44,12 +42,13 @@ public class DnsPacketProxyTest {
     @Test
     public void unserializableDnsQuery_isDiscarded() {
         byte[] packet = udpOverIpv4(Base64.getDecoder().decode(UNSERIALIZABLE_DNS_PAYLOAD));
-        feed(packet, "a DNS query pcap4j cannot rebuild");
+        feed(new RecordingEventLoop(), packet, "a DNS query pcap4j could not rebuild");
     }
 
     @Test
     public void randomPackets_neverEscape() {
         Random random = new Random(20260807);
+        RecordingEventLoop eventLoop = new RecordingEventLoop();
         for (int round = 0; round < 20_000; round++) {
             byte[] payload = new byte[random.nextInt(200)];
             random.nextBytes(payload);
@@ -66,13 +65,14 @@ public class DnsPacketProxyTest {
                 payload[10] = 0;
                 payload[11] = (byte) random.nextInt(3);
             }
-            feed(udpOverIpv4(payload), "random payload of " + payload.length + " bytes");
+            feed(eventLoop, udpOverIpv4(payload), "random payload of " + payload.length + " bytes");
         }
     }
 
     @Test
     public void randomBytes_neverEscape() {
         Random random = new Random(1);
+        RecordingEventLoop eventLoop = new RecordingEventLoop();
         for (int round = 0; round < 20_000; round++) {
             byte[] packet = new byte[random.nextInt(120)];
             random.nextBytes(packet);
@@ -80,16 +80,50 @@ public class DnsPacketProxyTest {
                 // Claim to be IPv4 or IPv6 so it gets past the first gate.
                 packet[0] = (byte) (random.nextBoolean() ? 0x45 : 0x60);
             }
-            feed(packet, "random bytes, " + packet.length + " long");
+            feed(eventLoop, packet, "random bytes, " + packet.length + " long");
         }
+    }
+
+    @Test
+    public void readsQueries() {
+        byte[] packet = udpOverIpv4(query("www.example.com"));
+        NativeDns.Query query = NativeDns.read(packet);
+        assertNotNull(query);
+        assertEquals("www.example.com", query.name);
+        assertEquals("192.0.2.1", query.source.getHostAddress());
+        assertEquals(40000, query.sourcePort);
+        assertEquals("192.0.2.2", query.destination.getHostAddress());
+        assertEquals(53, query.destinationPort);
+        assertArrayEquals(query(("www.example.com")), query.payload);
+        assertNull(NativeDns.read(new byte[]{0x45, 0, 0}));
+    }
+
+    @Test
+    public void forwardsAllowedQueries() throws IOException {
+        RecordingEventLoop eventLoop = new RecordingEventLoop();
+        byte[] dns = query("allowed.example.com");
+        proxy(eventLoop).handleDnsRequest(udpOverIpv4(dns));
+        assertEquals(1, eventLoop.forwarded.size());
+        DatagramPacket forwarded = eventLoop.forwarded.get(0);
+        assertEquals("192.168.1.1", forwarded.getAddress().getHostAddress());
+        assertEquals(53, forwarded.getPort());
+        assertArrayEquals(dns, java.util.Arrays.copyOf(forwarded.getData(), forwarded.getLength()));
+        // The upstream answer is written back in a packet to the application
+        eventLoop.callbacks.get(0).accept("answer".getBytes(StandardCharsets.US_ASCII));
+        assertEquals(1, eventLoop.written.size());
+        NativeDns.Query answer = NativeDns.read(eventLoop.written.get(0));
+        // The answer is not a DNS query: only check its UDP payload position from the end
+        byte[] written = eventLoop.written.get(0);
+        assertEquals("answer", new String(written, written.length - 6, 6, StandardCharsets.US_ASCII));
+        assertNull(answer);
     }
 
     /**
      * Push a packet through the proxy and fail the test on anything but the documented way out.
      */
-    private void feed(byte[] packet, String what) {
+    private void feed(RecordingEventLoop eventLoop, byte[] packet, String what) {
         try {
-            proxy().handleDnsRequest(packet);
+            proxy(eventLoop).handleDnsRequest(packet);
         } catch (IOException e) {
             // The one exception the worker knows how to handle: the network refused the packet.
         } catch (Exception e) {
@@ -98,38 +132,45 @@ public class DnsPacketProxyTest {
         }
     }
 
-    private DnsPacketProxy proxy() {
-        return new DnsPacketProxy(new DiscardingEventLoop(), new AlwaysMappingServerMapper());
+    private DnsPacketProxy proxy(RecordingEventLoop eventLoop) {
+        return new DnsPacketProxy(eventLoop, new AlwaysMappingServerMapper());
     }
 
     /**
-     * Wrap a payload in a UDP/IPv4 packet aimed at port 53, which is what makes pcap4j parse the
-     * payload as DNS rather than keep it as opaque bytes.
+     * Build a DNS query of a name.
+     */
+    private static byte[] query(String name) {
+        ByteArrayOutputStream message = new ByteArrayOutputStream();
+        message.writeBytes(new byte[]{0x12, 0x34, 0x01, 0x00, 0, 1, 0, 0, 0, 0, 0, 0});
+        for (String label : name.split("\\.")) {
+            message.write(label.length());
+            message.writeBytes(label.getBytes(StandardCharsets.US_ASCII));
+        }
+        message.writeBytes(new byte[]{0, 0, 1, 0, 1});
+        return message.toByteArray();
+    }
+
+    /**
+     * Wrap a payload in a UDP/IPv4 packet from 192.0.2.1:40000 to 192.0.2.2:53.
      */
     private static byte[] udpOverIpv4(byte[] payload) {
-        try {
-            UdpPacket.Builder udp = new UdpPacket.Builder()
-                    .srcPort(UdpPort.getInstance((short) 40000))
-                    .dstPort(UdpPort.DOMAIN)
-                    .srcAddr(InetAddress.getByName("192.0.2.1"))
-                    .dstAddr(InetAddress.getByName("192.0.2.2"))
-                    .payloadBuilder(new UnknownPacket.Builder().rawData(payload))
-                    .correctChecksumAtBuild(true)
-                    .correctLengthAtBuild(true);
-            return new IpV4Packet.Builder()
-                    .version(IpVersion.IPV4)
-                    .tos(() -> (byte) 0)
-                    .protocol(IpNumber.UDP)
-                    .srcAddr((Inet4Address) InetAddress.getByName("192.0.2.1"))
-                    .dstAddr((Inet4Address) InetAddress.getByName("192.0.2.2"))
-                    .payloadBuilder(udp)
-                    .correctChecksumAtBuild(true)
-                    .correctLengthAtBuild(true)
-                    .build()
-                    .getRawData();
-        } catch (Exception e) {
-            throw new IllegalStateException("Failed to build the test packet.", e);
-        }
+        int udpLength = 8 + payload.length;
+        int totalLength = 20 + udpLength;
+        byte[] packet = new byte[totalLength];
+        packet[0] = 0x45;
+        packet[2] = (byte) (totalLength >> 8);
+        packet[3] = (byte) totalLength;
+        packet[6] = 0x40;
+        packet[8] = 64;
+        packet[9] = 17;
+        System.arraycopy(new byte[]{(byte) 192, 0, 2, 1, (byte) 192, 0, 2, 2}, 0, packet, 12, 8);
+        packet[20] = (byte) (40000 >> 8);
+        packet[21] = (byte) 40000;
+        packet[23] = 53;
+        packet[24] = (byte) (udpLength >> 8);
+        packet[25] = (byte) udpLength;
+        System.arraycopy(payload, 0, packet, 28, payload.length);
+        return packet;
     }
 
     /**
@@ -147,27 +188,34 @@ public class DnsPacketProxyTest {
         }
     }
 
-    /** Stands in for the worker: accepts everything, fails nothing. */
-    private static final class DiscardingEventLoop implements DnsPacketProxy.EventLoop {
+    /**
+     * Stands in for the worker: records everything, fails nothing.
+     */
+    private static final class RecordingEventLoop implements DnsPacketProxy.EventLoop {
+        final List<DatagramPacket> forwarded = new ArrayList<>();
+        final List<Consumer<byte[]>> callbacks = new ArrayList<>();
+        final List<byte[]> written = new ArrayList<>();
+
         @Override
         public void forwardPacket(DatagramPacket packet) {
-            // Nothing to forward to in a unit test.
+            this.forwarded.add(packet);
         }
 
         @Override
         public void forwardPacket(DatagramPacket packet, Consumer<byte[]> callback) {
-            // Nothing to forward to in a unit test.
+            this.forwarded.add(packet);
+            this.callbacks.add(callback);
         }
 
         @Override
-        public void addQuery(java.net.DatagramSocket socket, Consumer<byte[]> callback) {
+        public void addQuery(DatagramSocket socket, Consumer<byte[]> callback) {
             socket.close();
+            this.callbacks.add(callback);
         }
 
         @Override
-        public void queueDeviceWrite(IpPacket packet) {
-            // Serialize it as the worker does, so a failure there is caught here too.
-            packet.getRawData();
+        public void queueDeviceWrite(byte[] packet) {
+            this.written.add(packet);
         }
     }
 }

@@ -14,6 +14,7 @@ import org.adaway.vpn.VpnStatus
 
 object PreferenceHelper {
     private const val VPN_STARTED_AT_KEY = "vpnStartedAt"
+    private const val ROOT_STARTED_AT_KEY = "rootStartedAt"
 
     private fun prefs(context: Context): SharedPreferences =
         context.applicationContext.getSharedPreferences(Constants.PREFS_NAME, Context.MODE_PRIVATE)
@@ -218,6 +219,36 @@ object PreferenceHelper {
     fun setVpnStartedAt(context: Context, startedAt: Long) {
         prefs(context).edit().putLong(VPN_STARTED_AT_KEY, startedAt).apply()
     }
+
+    @JvmStatic
+    fun getRootStartedAt(context: Context): Long = prefs(context).getLong(ROOT_STARTED_AT_KEY, 0L)
+
+    @JvmStatic
+    fun setRootStartedAt(context: Context, startedAt: Long) {
+        prefs(context).edit().putLong(ROOT_STARTED_AT_KEY, startedAt).apply()
+    }
+
+    fun observeStartedAt(context: Context, method: AdBlockMethod): Flow<Long> = callbackFlow {
+        val appContext = context.applicationContext
+        val sharedPrefs = prefs(appContext)
+        val key = when (method) {
+            AdBlockMethod.VPN -> VPN_STARTED_AT_KEY
+            AdBlockMethod.ROOT -> ROOT_STARTED_AT_KEY
+            AdBlockMethod.UNDEFINED -> {
+                trySend(0L)
+                close()
+                return@callbackFlow
+            }
+        }
+        trySend(sharedPrefs.getLong(key, 0L))
+        val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, changedKey ->
+            if (changedKey == null || changedKey == key) {
+                trySend(sharedPrefs.getLong(key, 0L))
+            }
+        }
+        sharedPrefs.registerOnSharedPreferenceChangeListener(listener)
+        awaitClose { sharedPrefs.unregisterOnSharedPreferenceChangeListener(listener) }
+    }.distinctUntilChanged()
 
     @JvmStatic
     fun getVpnServiceOnBoot(context: Context): Boolean = prefs(context).getBoolean(

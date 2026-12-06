@@ -6,6 +6,10 @@ import android.net.Uri
 import android.net.VpnService
 import android.provider.Settings
 import android.text.format.DateFormat
+import android.text.format.DateUtils
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import java.util.Date
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -133,6 +137,7 @@ fun HomeScreen(
     val upToDateSources by homeViewModel.upToDateSources.collectAsState()
     val outdatedSources by homeViewModel.outdatedSources.collectAsState()
     val strictPrivateDns by homeViewModel.strictPrivateDns.collectAsState()
+    val startedAt by homeViewModel.startedAt.collectAsState()
 
     var isBusy by remember { mutableStateOf(false) }
     var isSyncingSources by remember { mutableStateOf(false) }
@@ -141,13 +146,17 @@ fun HomeScreen(
 
     val isPaused = pausedUntil > nowMs
     val remainingPauseMs = (pausedUntil - nowMs).coerceAtLeast(0L)
+    val lifecycleOwner = LocalLifecycleOwner.current
 
-    LaunchedEffect(pausedUntil) {
-        while (pausedUntil > System.currentTimeMillis()) {
+    // Tick only while the Home screen is visible (STARTED): updates pause countdown & uptime timer
+    LaunchedEffect(lifecycleOwner, pausedUntil, isApplied, startedAt) {
+        lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
             nowMs = System.currentTimeMillis()
-            delay(500L)
+            while (pausedUntil > System.currentTimeMillis() || (isApplied && startedAt > 0L)) {
+                delay(if (pausedUntil > System.currentTimeMillis()) 500L else 1000L)
+                nowMs = System.currentTimeMillis()
+            }
         }
-        nowMs = System.currentTimeMillis()
     }
 
     fun performApply() {
@@ -538,13 +547,14 @@ fun HomeScreen(
                             MorphingExpressiveBadge(
                                 targetShape = badgeShape,
                                 containerColor = badgeColor,
+                                activeLoading = isApplied && !isPaused,
                                 modifier = Modifier.size(88.dp)
                             ) {
                                 Icon(
                                     painter = painterResource(R.drawable.ic_dove),
                                     contentDescription = stringResource(R.string.app_logo),
                                     tint = badgeIconTint,
-                                    modifier = Modifier.size(44.dp)
+                                    modifier = Modifier.size(40.dp)
                                 )
                             }
 
@@ -589,6 +599,15 @@ fun HomeScreen(
                                 val remainingStr = String.format("%d:%02d", mins, secs)
                                 val resumeTimeStr = DateFormat.getTimeFormat(context).format(Date(pausedUntil))
                                 stringResource(R.string.home_status_paused_remaining, remainingStr, resumeTimeStr)
+                            }
+                            isBusy && adBlockState.isNotBlank() -> "$methodName · $adBlockState"
+                            isApplied && startedAt > 0L -> {
+                                val elapsedSec = ((nowMs - startedAt) / 1000L).coerceAtLeast(0L)
+                                stringResource(
+                                    R.string.home_status_running_for,
+                                    methodName,
+                                    DateUtils.formatElapsedTime(elapsedSec)
+                                )
                             }
                             adBlockState.isNotBlank() -> "$methodName · $adBlockState"
                             else -> methodName

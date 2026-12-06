@@ -11,6 +11,14 @@ MinatoADB 是以 [AdAway](https://github.com/AdAway/AdAway) 為基礎的個人�
 
 ---
 
+## 7.2.3：主畫面開啟計時回歸 + M3E 多邊形旋轉變形徽章
+- **主畫面「已開啟計時」回歸（Root / VPN 雙模式支援）**：
+  - 首頁狀態卡恢復顯示「VPN 模式・已開啟 1:23:45」／「Root 模式・已開啟 0:12」，透過 `repeatOnLifecycle(STARTED)` 只在畫面可見時每秒更新，退到背景零耗電；暫停時不歸零、關閉或重開機才重置。
+- **開啟狀態 M3E 多邊形旋轉變形徽章**：
+  - 廣告阻擋開啟且未暫停時，首頁 88dp 徽章底層切換為官方 Material 3 Expressive `LoadingIndicator`，以 7 種對稱 M3E 多邊形（`Cookie12Sided` → `Sunny` → `Cookie9Sided` → `SoftBurst` → `Flower` → `Cookie7Sided` → `VerySunny`）持續旋轉與彈簧變形，正中央的鴿子圖示保持靜止不動；暫停與關閉時柔和過渡回靜態形狀。
+
+---
+
 ## 7.2.2：官方 Material 3 Expressive 全面升級 + 資料庫原子交易與底層加固
 - **全面對齊 Google 官方 Material 3 Expressive（`androidx.compose.material3:1.5.0`）**：
   - `MinatoTheme` 升級為官方 `MaterialExpressiveTheme` + `MotionScheme.expressive()`（啟用 M3E 彈簧物理動態曲線），補齊 AdAway 紅備援色票的完整 Tonal Surface Container 階層。

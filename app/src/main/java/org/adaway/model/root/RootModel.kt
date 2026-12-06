@@ -2,6 +2,7 @@ package org.adaway.model.root
 
 import android.content.Context
 import android.content.Context.MODE_PRIVATE
+import android.os.SystemClock
 import com.topjohnwu.superuser.Shell
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -76,6 +77,7 @@ class RootModel(context: Context) : AdBlockModel(context) {
         copyNewHostsFile()
         setState(R.string.status_check_copy)
         setState(R.string.status_hosts_updated)
+        ensureRootStartedAt()
         applied.value = true
     }
 
@@ -86,10 +88,18 @@ class RootModel(context: Context) : AdBlockModel(context) {
      */
     @Throws(HostErrorException::class)
     override fun revert() {
+        revertInternal(clearStartedAt = true)
+    }
+
+    @Throws(HostErrorException::class)
+    private fun revertInternal(clearStartedAt: Boolean) {
         setState(R.string.status_revert)
         try {
             revertHostFile()
             setState(R.string.status_revert_done)
+            if (clearStartedAt) {
+                PreferenceHelper.setRootStartedAt(context, 0L)
+            }
             applied.value = false
         } catch (exception: IOException) {
             throw HostErrorException(REVERT_FAIL, exception)
@@ -98,8 +108,8 @@ class RootModel(context: Context) : AdBlockModel(context) {
 
     @Throws(HostErrorException::class)
     override fun onPause() {
-        // The hosts file has no bypass: restore the default one during the pause
-        revert()
+        // The hosts file has no bypass: restore the default one during the pause (keep uptime counter)
+        revertInternal(clearStartedAt = false)
     }
 
     @Throws(HostErrorException::class)
@@ -125,7 +135,21 @@ class RootModel(context: Context) : AdBlockModel(context) {
     }
 
     private fun checkApplied() {
-        applied.value = isAppliedNow
+        val nowApplied = isAppliedNow
+        if (nowApplied) {
+            ensureRootStartedAt()
+        } else if (!isPaused) {
+            PreferenceHelper.setRootStartedAt(context, 0L)
+        }
+        applied.value = nowApplied
+    }
+
+    private fun ensureRootStartedAt() {
+        val startedAt = PreferenceHelper.getRootStartedAt(context)
+        val bootTime = System.currentTimeMillis() - SystemClock.elapsedRealtime()
+        if (startedAt <= 0L || startedAt < bootTime) {
+            PreferenceHelper.setRootStartedAt(context, System.currentTimeMillis())
+        }
     }
 
     override val isAppliedNow: Boolean

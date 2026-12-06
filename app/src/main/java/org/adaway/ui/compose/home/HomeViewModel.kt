@@ -58,4 +58,16 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         }
         .flowOn(Dispatchers.IO)
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    val startedAt: StateFlow<Long> = adBlockMethod
+        .flatMapLatest { method -> PreferenceHelper.observeStartedAt(application, method) }
+        .stateIn(
+            viewModelScope,
+            SharingStarted.Eagerly,
+            when (PreferenceHelper.getAdBlockMethod(application)) {
+                AdBlockMethod.VPN -> PreferenceHelper.getVpnStartedAt(application)
+                AdBlockMethod.ROOT -> PreferenceHelper.getRootStartedAt(application)
+                AdBlockMethod.UNDEFINED -> 0L
+            }
+        )
 }

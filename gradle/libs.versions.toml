@@ -1,7 +1,7 @@
 [versions]
 # Build
-appName = "7.2.2"
-appCode = "7020200" # Read x.yyzz.00: version 7.2.2 (matches release tag v7.2.2)
+appName = "7.2.3"
+appCode = "7020300" # Read x.yyzz.00: version 7.2.3 (matches release tag v7.2.3)
 gradle = "9.5.3"
 kotlin = "2.5.0"
 ksp = "2.3.15"

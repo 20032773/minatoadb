@@ -4,7 +4,6 @@ import android.content.Context;
 import android.net.ConnectivityManager;
 import android.net.LinkProperties;
 import android.net.Network;
-import android.os.Build;
 
 import androidx.annotation.Nullable;
 
@@ -28,9 +27,6 @@ public final class PrivateDnsUtils {
     @Nullable
     @SuppressWarnings("deprecation") // getAllNetworks() is the only way to list networks without callbacks
     public static String getStrictModeServer(Context context) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) {
-            return null;
-        }
         ConnectivityManager connectivityManager = context.getSystemService(ConnectivityManager.class);
         if (connectivityManager == null) {
             return null;

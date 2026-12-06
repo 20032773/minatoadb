@@ -8,10 +8,7 @@ import android.content.pm.Signature;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 
-import static android.content.pm.PackageManager.GET_SIGNATURES;
 import static android.content.pm.PackageManager.GET_SIGNING_CERTIFICATES;
-import static android.os.Build.VERSION.SDK_INT;
-import static android.os.Build.VERSION_CODES.P;
 
 import timber.log.Timber;
 
@@ -54,24 +51,15 @@ public enum UpdateStore {
      * @return The application store, {@link #UNKNOWN} if store can't be defined.
      */
     @SuppressLint("PackageManagerGetSignatures")
-    @SuppressWarnings("deprecation") // GET_SIGNATURES is only used before Android 9
     public static UpdateStore getApkStore(Context context) {
         PackageManager packageManager = context.getPackageManager();
         String packageName = context.getPackageName();
         Signature[] signatures;
         try {
-            if (SDK_INT >= P) {
-                signatures = packageManager.getPackageInfo(
-                        packageName,
-                        GET_SIGNING_CERTIFICATES
-                ).signingInfo.getSigningCertificateHistory();
-            } else {
-                // Signatures are not used for security reason. Only to guess the flavor of the app.
-                signatures = packageManager.getPackageInfo(
-                        packageName,
-                        GET_SIGNATURES
-                ).signatures;
-            }
+            signatures = packageManager.getPackageInfo(
+                    packageName,
+                    GET_SIGNING_CERTIFICATES
+            ).signingInfo.getSigningCertificateHistory();
         } catch (PackageManager.NameNotFoundException e) {
             Timber.w(e, "Failed to get application package info.");
             return UpdateStore.UNKNOWN;

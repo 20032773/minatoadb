@@ -12,7 +12,7 @@
 
     <!--Home-->
     <string name="header_help">Dobrodošli!</string>
-    <string name="text_help">AdAway je brezplačen in odprtokodni program za zaviranje oglaševanja. Pridobi naslove oglaševalskih omrežij, da jih onemogoči v vaši napravi.\nŽelite izvedeti več? Spodaj preverite pomoč!</string>
+    <string name="text_help">MinatoADB je brezplačen in odprtokodni program za zaviranje oglaševanja. Pridobi naslove oglaševalskih omrežij, da jih onemogoči v vaši napravi.\nŽelite izvedeti več? Spodaj preverite pomoč!</string>
     <string name="button_show_help">Prikaži več pomoči</string>
     <string name="icon_update_status">Stanje posodobitev</string>
     <string name="text_update">Vse hosts datoteke danih virov so prenešene, združene z vašimi osebnimi seznami in nameščene kot ena hosts datoteka na vašem sistemu.</string>
@@ -47,7 +47,7 @@
 
     <!--Hosts content-->
     <string name="hosts_header">Datoteka gostiteljev (hosts)</string>
-    <string name="hosts_description">Datoteka gostiteljev je sistemska datoteka, ki preslika imena gostiteljev v naslove IP. Je datoteka z navadnim besedilom, katere Nastavitve upravlja AdAway. Tukaj je nekaj njegovih prvih vrstic:</string>
+    <string name="hosts_description">Datoteka gostiteljev je sistemska datoteka, ki preslika imena gostiteljev v naslove IP. Je datoteka z navadnim besedilom, katere Nastavitve upravlja MinatoADB. Tukaj je nekaj njegovih prvih vrstic:</string>
     <string name="hosts_content">Nalaganje vsebine datoteke gostiteljev…</string>
     <string name="hosts_open_button">Odpri datoteko gostiteljev</string>
 
@@ -90,7 +90,7 @@
 
     <!--Apply and Revert Dialogs-->
     <string name="apply_symlink_missing_status">Manjka simbolna povezava do cilja datoteke gostiteljev</string>
-    <string name="apply_symlink_missing">Symlink vaše tarče /system/etc/hosts ne obstaja ali ni pravilen! AdAway ne bo deloval, če ne bo kazal na pravo datoteko.\n\nAli želite poizkusiti ustvariti symlink?</string>
+    <string name="apply_symlink_missing">Symlink vaše tarče /system/etc/hosts ne obstaja ali ni pravilen! MinatoADB ne bo deloval, če ne bo kazal na pravo datoteko.\n\nAli želite poizkusiti ustvariti symlink?</string>
     <string name="apply_symlink_missing_title">Symlink ne obstaja</string>
     <string name="apply_not_enough_space">Na particiji ni dovolj prostora!\nPoizkusite spremeniti pot hosts datoteke na /data/data/hosts v nastavitvah.</string>
     <string name="apply_not_enough_space_title">Ni dovolj prostora</string>
@@ -109,7 +109,7 @@
     <string name="apply_symlink_fail">Android ni mogel ustvariti simbolne povezave.\nTo ne uspe predvsem zaradi \'funkcije\', imenovane S-ON na telefonih HTC!\n\nRešitev je, da telefon zaženete v obnovitveni način in tam ustvarite simbolno povezavo z \'ln -s / data/data/hosts /system/etc/hosts\'.\n\nČe to ne deluje, poiščite na spletu S-OFF in svoj telefon.</string>
     <string name="apply_symlink_fail_title">Ustvarjanje symlink-a je spodletelo</string>
     <string name="apply_help">Prosimo, preberite pomoč za več informacij.</string>
-    <string name="apply_apn_proxy">V vašem Androidu je nastavljen namestniški strežnik APN!\nAdAway ne bo zanesljivo deloval v mobilnih omrežjih, kot je 3G. Ta namestniški strežnik lahko deaktivirate tako, da odprete izbrano APN (v aplikaciji Nastavitve: Omrežje in internet -> Mobilno omrežje -> Napredno -> Imena dostopnih točk) in odstranite vrednost v polju namestniškega strežnika.</string>
+    <string name="apply_apn_proxy">V vašem Androidu je nastavljen namestniški strežnik APN!\nMinatoADB ne bo zanesljivo deloval v mobilnih omrežjih, kot je 3G. Ta namestniški strežnik lahko deaktivirate tako, da odprete izbrano APN (v aplikaciji Nastavitve: Omrežje in internet -> Mobilno omrežje -> Napredno -> Imena dostopnih točk) in odstranite vrednost v polju namestniškega strežnika.</string>
     <string name="apply_apn_proxy_title">APN proxy nastavljen!</string>
     <string name="no_connection">Omrežna povezava ni vzpostavljena.</string>
     <string name="no_connection_title">Ni povezave</string>
@@ -166,7 +166,7 @@
 
     <!--Adware-->
     <string name="adware_header">Oglaševalski programi</string>
-    <string name="adware_description">Tukaj lahko najdete nameščeno oglaševalske programe, slabe aplikacije, ki jih AdAway ne more zavirati. Te aplikacije uporabljajo na primer obvestila Airpush, ki se prikažejo, tudi ko se aplikacija ne izvaja, ali celo spremenijo melodijo zvonjenja. Edini razpoložljivi protiukrep je odstranitev teh aplikacij s klikom na vnose seznama.</string>
+    <string name="adware_description">Tukaj lahko najdete nameščeno oglaševalske programe, slabe aplikacije, ki jih MinatoADB ne more zavirati. Te aplikacije uporabljajo na primer obvestila Airpush, ki se prikažejo, tudi ko se aplikacija ne izvaja, ali celo spremenijo melodijo zvonjenja. Edini razpoložljivi protiukrep je odstranitev teh aplikacij s klikom na vnose seznama.</string>
     <string name="adware_scanning">Pregled…</string>
     <string name="adware_empty">Oglaševalski programi niso bili najdeni!</string>
 
@@ -261,9 +261,9 @@
     <string name="vpn_notification_action_resume">Nadaljuj</string>
 
     <!-- Permission -->
-    <string name="permission_group_api_label">AdAway dovoljenja</string>
-    <string name="permission_group_api_description">Dovoli interakcijo z AdAway</string>
-    <string name="permission_send_command_label">Pošlji ukaze v AdAway</string>
-    <string name="permission_send_command_description">Dovoli pošiljanje ukazov v AdAway, kot je omogočanje ali onemogočanje sistemskega zaviranja oglasov</string>
+    <string name="permission_group_api_label">MinatoADB dovoljenja</string>
+    <string name="permission_group_api_description">Dovoli interakcijo z MinatoADB</string>
+    <string name="permission_send_command_label">Pošlji ukaze v MinatoADB</string>
+    <string name="permission_send_command_description">Dovoli pošiljanje ukazov v MinatoADB, kot je omogočanje ali onemogočanje sistemskega zaviranja oglasov</string>
 
 </resources>

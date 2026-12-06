@@ -6,8 +6,8 @@
     <string name="welcome_last_step">Wizard 3e stap</string>
 
     <!-- Method UI -->
-    <string name="welcome_method_header">Welkom bij AdAway!</string>
-    <string name="welcome_method_summary">AdAway biedt twee blokkeermethoden aan. Kies de gewenste methode:</string>
+    <string name="welcome_method_header">Welkom bij MinatoADB!</string>
+    <string name="welcome_method_summary">MinatoADB biedt twee blokkeermethoden aan. Kies de gewenste methode:</string>
 
     <string name="welcome_root_method_logo">Rootlogo</string>
     <string name="welcome_root_method_title">Blokkering op basis van root</string>
@@ -22,7 +22,7 @@
     <string name="welcome_vpn_method_text3">Comptabiliteit</string>
 
     <string name="welcome_root_missing_title">Geroote Android vereist</string>
-    <string name="welcome_root_missile_description">De su-binary is niet aangetroffen of u heeft AdAway geen roottoegang verleend.\n\nDit komt voor als uw apparaat niet geroot is. Informatie over het rooten van uw apparaat vindt u op wiki.lineageos.org of andere Android-websites.</string>
+    <string name="welcome_root_missile_description">De su-binary is niet aangetroffen of u heeft MinatoADB geen roottoegang verleend.\n\nDit komt voor als uw apparaat niet geroot is. Informatie over het rooten van uw apparaat vindt u op wiki.lineageos.org of andere Android-websites.</string>
 
     <string name="welcome_vpn_alwayson_title">Altijd aan VPN ingeschakeld</string>
     <string name="welcome_vpn_alwayson_description">Adaway detecteerde dat een andere VPN de instelling \"altijd aan VPN ingeschaked\" actief is. .\n\nDit voorkomt Adaway om toegang te vragen tot VPN. Schakel a.u.b. \"altijd aan VPN ingeschaked\" uit op de bijbehorende VPN en probeer opnieuw.</string>
@@ -38,7 +38,7 @@
 
     <string name="welcome_sync_header">Bezig met synchroniseren</string>
     <string name="welcome_synced_header">Gesynchroniseerd!</string>
-    <string name="welcome_sync_summary">AdAway haalt reclamenetwerken op uit online-bronnen. U kunt deze later aanpassen in de instellingen.</string>
+    <string name="welcome_sync_summary">MinatoADB haalt reclamenetwerken op uit online-bronnen. U kunt deze later aanpassen in de instellingen.</string>
     <string name="welcome_sync_retry_logo">Opnieuw proberen</string>
     <string name="welcome_sync_error">81%match
 Het synchroniseren is mislukt: %1$s Wilt u het opnieuw proberen?</string>

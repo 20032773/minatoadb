@@ -12,7 +12,7 @@
 
     <!--Home-->
     <string name="header_help">Bem-vindo!</string>
-    <string name="text_help">AdAway é um projeto de programa de código aberto e gratuito que bloqueia a publicidade. Este obtém endereços da rede de anúncios para os bloquear no seu dispositivo.\nQuer saber mais? Consulte a ajuda em baixo!</string>
+    <string name="text_help">MinatoADB é um projeto de programa de código aberto e gratuito que bloqueia a publicidade. Este obtém endereços da rede de anúncios para os bloquear no seu dispositivo.\nQuer saber mais? Consulte a ajuda em baixo!</string>
     <string name="button_show_help">Mostrar mais ajuda</string>
     <string name="icon_update_status">Estado da atualização</string>
     <string name="text_update">Foram transferidos todos os ficheiros de anfitriões das fontes definidas, unidos com as suas próprias listas e instalados como um único ficheiro de anfitriões no seu sistema.</string>
@@ -47,7 +47,7 @@
 
     <!--Hosts content-->
     <string name="hosts_header">O ficheiro de anfitriões</string>
-    <string name="hosts_description">O ficheiro de anfitriões é um ficheiro do sistema que mapeia os nomes de anfitrião para os endereços de IP. Este é um ficheiro de texto simples cuja configuração é gerida pela AdAway. Aqui tem as suas poucas primeiras linhas:</string>
+    <string name="hosts_description">O ficheiro de anfitriões é um ficheiro do sistema que mapeia os nomes de anfitrião para os endereços de IP. Este é um ficheiro de texto simples cuja configuração é gerida pela MinatoADB. Aqui tem as suas poucas primeiras linhas:</string>
     <string name="hosts_content">A carregar o conteúdo do ficheiro de anfitriões…</string>
     <string name="hosts_open_button">Abrir o ficheiro de anfitriões</string>
 
@@ -91,7 +91,7 @@
 
     <!--Apply and Revert Dialogs-->
     <string name="apply_symlink_missing_status">A ligação simbólica do destino do ficheiro de anfitriões está em falta</string>
-    <string name="apply_symlink_missing">Uma ligação simbólica do seu destino para /system/etc/hosts não existe ou está incorreta! O AdAway não funcionará se não estiver a apontar para o ficheiro correto.\n\nPretende tentar criar uma ligação simbólica?</string>
+    <string name="apply_symlink_missing">Uma ligação simbólica do seu destino para /system/etc/hosts não existe ou está incorreta! O MinatoADB não funcionará se não estiver a apontar para o ficheiro correto.\n\nPretende tentar criar uma ligação simbólica?</string>
     <string name="apply_symlink_missing_title">Ligação simbólica em falta</string>
     <string name="apply_not_enough_space">Não existe espaço suficiente na partição!\nTente alterar o ficheiro de anfitriões de destino nas preferências para /data/data/hosts.</string>
     <string name="apply_not_enough_space_title">Espaço insuficiente</string>
@@ -110,7 +110,7 @@
     <string name="apply_symlink_fail">A ligação simbólica não pode ser criada pelo Android.\nIsto acontece principalmente devido a uma \'funcionalidade\' chamada de S-ON nos telemóveis HTC!\n\nUma solução é inicializar o seu telemóvel no modo de recuperação e criar a ligação simbólica com \'ln -s /data/data/hosts /system/etc/hosts\'.\n\nSe isto não funcionar, procure na Internet por S-OFF e o seu telemóvel.</string>
     <string name="apply_symlink_fail_title">Falha ao criar a ligação simbólica</string>
     <string name="apply_help">Para mais informações, por favor, leia a ajuda.</string>
-    <string name="apply_apn_proxy">Está definido no seu Android um proxy APN!\nO AdAway não funcionará de forma confiável quando estiver em redes móveis como o 3G. Pode desativar este proxy acedendo ao APN selecionado (na aplicação Definições: Rede &amp; Internet -&gt; Rede móvel -&gt; Avançado -&gt; Nomes de pontos de acesso) e remova o valor no campo de proxy.</string>
+    <string name="apply_apn_proxy">Está definido no seu Android um proxy APN!\nO MinatoADB não funcionará de forma confiável quando estiver em redes móveis como o 3G. Pode desativar este proxy acedendo ao APN selecionado (na aplicação Definições: Rede &amp; Internet -&gt; Rede móvel -&gt; Avançado -&gt; Nomes de pontos de acesso) e remova o valor no campo de proxy.</string>
     <string name="apply_apn_proxy_title">Proxy de APN definido!</string>
     <string name="no_connection">A ligação à internet não está a funcionar.</string>
     <string name="no_connection_title">Sem ligação</string>
@@ -167,7 +167,7 @@
 
     <!--Adware-->
     <string name="adware_header">Adware</string>
-    <string name="adware_description">Aqui pode encontrar adwares instalados, aplicações indesejadas que não podem ser bloqueadas pelo AdAway. Estas aplicações usam, por exemplo, notificações do Airpush que aparecem mesmo quando a aplicação não está em execução e até podem alterar o seu toque de chamada. A única contramedida disponível é desinstalar essas aplicações clicando nos itens da lista.</string>
+    <string name="adware_description">Aqui pode encontrar adwares instalados, aplicações indesejadas que não podem ser bloqueadas pelo MinatoADB. Estas aplicações usam, por exemplo, notificações do Airpush que aparecem mesmo quando a aplicação não está em execução e até podem alterar o seu toque de chamada. A única contramedida disponível é desinstalar essas aplicações clicando nos itens da lista.</string>
     <string name="adware_scanning">A pesquisar…</string>
     <string name="adware_empty">Não foi encontrado o Adware!</string>
 
@@ -258,9 +258,9 @@
     <string name="vpn_notification_action_resume">continuar</string>
 
     <!-- Permission -->
-    <string name="permission_group_api_label">Permissions do AdAway. </string>
-    <string name="permission_group_api_description">Permitir a interação com o AdAway. </string>
-    <string name="permission_send_command_label">Enviar comandos para o AdAway</string>
-    <string name="permission_send_command_description">Permitir mandar comandos para o AdAway como habilitar or desabilitar o o bloqueio de anúncios no sistema</string>
+    <string name="permission_group_api_label">Permissions do MinatoADB. </string>
+    <string name="permission_group_api_description">Permitir a interação com o MinatoADB. </string>
+    <string name="permission_send_command_label">Enviar comandos para o MinatoADB</string>
+    <string name="permission_send_command_description">Permitir mandar comandos para o MinatoADB como habilitar or desabilitar o o bloqueio de anúncios no sistema</string>
 
 </resources>

@@ -32,9 +32,9 @@ import timber.log.Timber;
  */
 public class UpdateModel {
     /**
-     * The releases of this fork (the official update server would offer APKs signed with another key).
+     * The releases of MinatoADB (the official AdAway update server offers another application).
      */
-    private static final String RELEASES_URL = "https://api.github.com/repos/20032773/adaway-a17/releases?per_page=20";
+    private static final String RELEASES_URL = "https://api.github.com/repos/20032773/minatoadb/releases?per_page=20";
     private final Context context;
     private final VersionInfo versionInfo;
     private final OkHttpClient client;
@@ -215,7 +215,7 @@ public class UpdateModel {
         if (archiveInfo == null || !this.context.getPackageName().equals(archiveInfo.packageName)
                 || androidx.core.content.pm.PackageInfoCompat.getLongVersionCode(archiveInfo) != manifest.versionCode) {
             ApkDownloads.remove(partial);
-            throw new IOException("The downloaded file is not the expected AdAway version.");
+            throw new IOException("The downloaded file is not the expected MinatoADB version.");
         }
         if (!partial.renameTo(target)) {
             ApkDownloads.remove(partial);

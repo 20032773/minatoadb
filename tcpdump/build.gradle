@@ -14,7 +14,7 @@ android {
     namespace 'org.adaway.libpcap'
 
     defaultConfig {
-        minSdkVersion 26
+        minSdkVersion 31
     }
 
     externalNativeBuild {

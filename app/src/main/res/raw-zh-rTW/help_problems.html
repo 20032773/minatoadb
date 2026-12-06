@@ -1,10 +1,10 @@
 <p>常見問題的解決方法，以目前的 Android 版本為主。</p>
 
 <h2>完全擋不到廣告（VPN 模式）</h2>
-<p>檢查<b>設定 → 網路和網際網路 → 私人 DNS</b>。設成指定的提供者主機名稱時，Android 會把所有 DNS 查詢直接送給那個提供者，VPN 完全看不到。請改成<b>關閉</b>或<b>自動</b>。發生這種情況時，AdAway A17 會在首頁跳出警告。</p>
+<p>檢查<b>設定 → 網路和網際網路 → 私人 DNS</b>。設成指定的提供者主機名稱時，Android 會把所有 DNS 查詢直接送給那個提供者，VPN 完全看不到。請改成<b>關閉</b>或<b>自動</b>。發生這種情況時，MinatoADB 會在首頁跳出警告。</p>
 
 <h2>Chrome、Edge 或 Firefox 還是有廣告</h2>
-<p>瀏覽器可能使用自己的加密 DNS，繞過 AdAway：</p>
+<p>瀏覽器可能使用自己的加密 DNS，繞過 MinatoADB：</p>
 <ul>
 <li><b>Chrome / Edge</b>：設定 → 隱私權和安全性 → <b>使用安全 DNS</b> → 關閉。</li>
 <li><b>Firefox</b>：設定 → 隱私權與安全性 → <b>DNS over HTTPS</b> → 關閉。</li>
@@ -15,7 +15,7 @@
 <p>Android、瀏覽器和 App 會暫時記住 DNS 查詢結果。修改清單後，把 App 或瀏覽器關閉再開啟；還是不行的話，開關一次飛航模式。現在已經不需要重新開機。</p>
 
 <h2>有些廣告擋不掉</h2>
-<p>AdAway 是依伺服器名稱阻擋。和內容來自同一個伺服器的廣告（例如 YouTube 影片廣告、部分社群 App 內的廣告），用這種方式擋不掉，否則 App 本身也會壞掉。預先下載廣告的 App，也可能繼續顯示快取裡的廣告，清除該 App 的快取即可。</p>
+<p>MinatoADB 是依伺服器名稱阻擋。和內容來自同一個伺服器的廣告（例如 YouTube 影片廣告、部分社群 App 內的廣告），用這種方式擋不掉，否則 App 本身也會壞掉。預先下載廣告的 App，也可能繼續顯示快取裡的廣告，清除該 App 的快取即可。</p>
 
 <h2>某個 App 或網站不能用了</h2>
 <ol>
@@ -27,9 +27,9 @@
 
 <h2>VPN 自己停掉</h2>
 <ul>
-<li>到 設定 → 應用程式 → AdAway A17 → 電池，把電池用量設為<b>不受限制</b>。</li>
+<li>到 設定 → 應用程式 → MinatoADB → 電池，把電池用量設為<b>不受限制</b>。</li>
 <li>可能被其他 VPN App 取代了：Android 同時只能有一個 VPN。</li>
-<li>想要最穩定，可以在 設定 → 網路和網際網路 → VPN 為 AdAway A17 開啟<b>永久連線的 VPN</b>。</li>
+<li>想要最穩定，可以在 設定 → 網路和網際網路 → VPN 為 MinatoADB 開啟<b>永久連線的 VPN</b>。</li>
 </ul>
 
 <h2>Root 模式無法寫入 hosts 檔</h2>
@@ -38,13 +38,13 @@
 <li><b>Magisk</b>：設定 → <b>Systemless hosts</b>，然後重新開機。</li>
 <li><b>KernelSU / SukiSU / APatch</b>：安裝 <b>bindhosts</b> 之類的 systemless hosts 模組，然後重新開機。</li>
 </ul>
-<p>AdAway A17 會在全域掛載命名空間寫入 hosts 檔，所以也能搭配會對 App 隱藏檔案的模組設定（例如 KernelSU 的 umount 模式）。</p>
+<p>MinatoADB 會在全域掛載命名空間寫入 hosts 檔，所以也能搭配會對 App 隱藏檔案的模組設定（例如 KernelSU 的 umount 模式）。</p>
 
 <h2>更新清單很慢</h2>
 <p>大型清單有幾十萬個網域。只開需要的清單即可：一個 HaGeZi 清單就涵蓋了大部分其他清單。更新會在背景繼續，自動更新也可以在 設定 → 自動更新 設為只在 Wi-Fi 下進行。</p>
 
 <h2>沒有收到 App 更新</h2>
-<p>從選單使用<b>檢查 App 更新</b>。6.1.4-a17.2 以前的版本檢查的是官方伺服器，請先到 <a href="https://github.com/20032773/adaway-a17/releases">Releases</a> 手動安裝一次新版本。</p>
+<p>從選單使用<b>檢查 App 更新</b>。也可以到 <a href="https://github.com/20032773/minatoadb/releases">Releases</a> 下載。</p>
 
 <h2>還是沒解決？</h2>
-<p>到<a href="https://github.com/20032773/adaway-a17">專案頁面</a>查看最新版本與修改說明。</p>
+<p>到<a href="https://github.com/20032773/minatoadb">專案頁面</a>查看最新版本與修改說明。</p>

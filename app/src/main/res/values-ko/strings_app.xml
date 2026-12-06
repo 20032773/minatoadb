@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">AdAway A17</string>
+    <string name="app_name">MinatoADB</string>
     <string name="app_description">오픈 소스 광고 차단기</string>
-    <string name="app_logo">AdAway 로고</string>
+    <string name="app_logo">MinatoADB 로고</string>
 </resources>

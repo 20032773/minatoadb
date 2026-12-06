@@ -1,11 +1,11 @@
-<p>Answers to the most common questions about AdAway A17. Each section below is a separate topic.</p>
+<p>Answers to the most common questions about MinatoADB. Each section below is a separate topic.</p>
 
-<h2>What is AdAway A17?</h2>
-<p>AdAway A17 is an unofficial personal build of the open source ad blocker <b>AdAway</b>, updated for Android 13 to 17. It adds a Material You interface, DNS over HTTPS, a 5 minute pause, more built-in block lists and many fixes. It is not affiliated with the official AdAway project.</p>
-<p>What changed and why: <a href="https://github.com/20032773/adaway-a17/blob/master/CHANGES-A17.zh-TW.md">change notes</a>. Downloads: <a href="https://github.com/20032773/adaway-a17/releases">Releases</a>.</p>
+<h2>What is MinatoADB?</h2>
+<p>MinatoADB is a personal ad blocker based on the open source ad blocker <b>AdAway</b> (GPL-3.0), for Android 12 to 17. It adds a Material You interface, DNS over HTTPS, statistics, a domain check, a 5 minute pause, more built-in block lists and many fixes. It is not affiliated with the official AdAway project.</p>
+<p>What changed and why: <a href="https://github.com/20032773/minatoadb/blob/master/CHANGES.zh-TW.md">change notes</a>. Downloads: <a href="https://github.com/20032773/minatoadb/releases">Releases</a>.</p>
 
 <h2>How does it block ads?</h2>
-<p>Apps and websites load ads from known ad and tracking servers. AdAway keeps a list of these server names and stops your device from finding their address, so the ads never load. It does not inspect or change the content of your connections.</p>
+<p>Apps and websites load ads from known ad and tracking servers. MinatoADB keeps a list of these server names and stops your device from finding their address, so the ads never load. It does not inspect or change the content of your connections.</p>
 <ul>
 <li><b>Root mode</b> writes the list into the system <i>hosts</i> file.</li>
 <li><b>VPN mode</b> creates a local VPN on the device that only answers DNS requests (the address lookups). Your traffic does not go through any remote server.</li>
@@ -37,13 +37,13 @@
 <p>In <b>Preferences → VPN based ad blocker → Upstream DNS</b> you can choose who answers the allowed requests: the network DNS (default), your own DNS servers, or an encrypted DNS over HTTPS server such as Cloudflare.</p>
 
 <h2>Language</h2>
-<p>Choose the app language in <b>Preferences → Language</b>. On Android 13 and newer it is the same setting as <b>Settings → Apps → AdAway A17 → Language</b>.</p>
+<p>Choose the app language in <b>Preferences → Language</b>. On Android 13 and newer it is the same setting as <b>Settings → Apps → MinatoADB → Language</b>.</p>
 
 <h2>App updates</h2>
-<p>The app checks the Releases of this fork for new versions. Updates install over the current version as long as they come from the same build, so your settings are kept. The official AdAway app is signed differently and cannot be installed over this build without uninstalling it first.</p>
+<p>The app checks the MinatoADB Releases on GitHub for new versions. Updates install over the current version, so your settings are kept. MinatoADB is a separate app from the official AdAway: both can be installed, but only use one of them to block ads. To move your lists, use <b>Backup / restore block rules</b> in AdAway, then restore the file in MinatoADB.</p>
 
 <h2>Privacy</h2>
-<p>AdAway A17 sends no analytics or crash reports. It only connects to the block list servers you enable, to GitHub to check for app updates, and to the DNS servers you choose.</p>
+<p>MinatoADB sends no analytics or crash reports. It only connects to the block list servers you enable, to GitHub to check for app updates, and to the DNS servers you choose.</p>
 
 <h2>Do ad blockers hurt developers?</h2>
 <p>Many websites and apps earn money just by displaying ads, not only when ads are clicked. Blocking ads is your choice. If you like a free app or site, consider supporting its developers in another way.</p>

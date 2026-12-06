@@ -3,7 +3,6 @@ package org.adaway.tile;
 import static android.app.PendingIntent.FLAG_IMMUTABLE;
 import static android.app.PendingIntent.FLAG_UPDATE_CURRENT;
 import static android.os.Build.VERSION.SDK_INT;
-import static android.os.Build.VERSION_CODES.Q;
 import static android.os.Build.VERSION_CODES.UPSIDE_DOWN_CAKE;
 import static android.service.quicksettings.Tile.STATE_ACTIVE;
 import static android.service.quicksettings.Tile.STATE_INACTIVE;
@@ -15,7 +14,6 @@ import android.os.Looper;
 import android.service.quicksettings.Tile;
 import android.service.quicksettings.TileService;
 
-import androidx.lifecycle.LiveData;
 import androidx.lifecycle.Observer;
 
 import org.adaway.AdAwayApplication;
@@ -84,9 +82,7 @@ public class AdBlockingTileService extends TileService {
         boolean paused = model.isPaused();
         boolean adBlocked = Boolean.TRUE.equals(model.isApplied().getValue()) && !paused;
         tile.setState(adBlocked ? STATE_ACTIVE : STATE_INACTIVE);
-        if (SDK_INT >= Q) {
-            tile.setSubtitle(paused ? getString(R.string.tile_paused) : null);
-        }
+        tile.setSubtitle(paused ? getString(R.string.tile_paused) : null);
         tile.updateTile();
     }
 

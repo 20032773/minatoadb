@@ -31,7 +31,6 @@ import org.adaway.db.dao.HostsSourceDao;
 import org.adaway.db.entity.HostEntry;
 import org.adaway.db.entity.HostListItem;
 import org.adaway.db.entity.HostsSource;
-import org.adaway.db.entity.SourceType;
 import org.adaway.model.error.HostErrorException;
 import org.adaway.model.git.GitHostsSource;
 
@@ -178,9 +177,6 @@ public class SourceModel {
                 if (lastModifiedLocal == null || lastModifiedOnline.isAfter(lastModifiedLocal)) {
                     updateAvailable = true;
                 }
-            }
-            if (isMissingContent(source)) {
-                updateAvailable = true;
             }
         }
         // Update statuses
@@ -335,8 +331,7 @@ public class SourceModel {
             }
             // Check if update available
             ZonedDateTime localModificationDate = source.getLocalModificationDate();
-            if (localModificationDate != null && localModificationDate.isAfter(onlineModificationDate)
-                    && !isMissingContent(source)) {
+            if (localModificationDate != null && localModificationDate.isAfter(onlineModificationDate)) {
                 Timber.i("Skip source %s: no update.", source.getLabel());
                 continue;
             }
@@ -405,23 +400,11 @@ public class SourceModel {
      * @param source The hosts source to get request builder.
      * @return The hosts source request builder.
      */
-    /**
-     * Check whether an online source was marked as up-to-date without its content.<br>
-     * Previous versions sent "If-Modified-Since" with the date just read from the server, so
-     * servers honoring it (like adaway.org) answered "not modified" to the first download.
-     *
-     * @param source The source to check.
-     * @return {@code true} if the source content must be downloaded again, {@code false} otherwise.
-     */
-    private static boolean isMissingContent(HostsSource source) {
-        return source.getType() == SourceType.URL && source.getSize() == 0 && source.getEntityTag() == null;
-    }
-
     private Request.Builder getRequestFor(HostsSource source) {
         Request.Builder request = new Request.Builder().url(source.getUrl());
         // Only make the request conditional if the source content was already downloaded
         ZonedDateTime localModificationDate = source.getLocalModificationDate();
-        if (localModificationDate == null || isMissingContent(source)) {
+        if (localModificationDate == null) {
             return request;
         }
         if (source.getEntityTag() != null) {

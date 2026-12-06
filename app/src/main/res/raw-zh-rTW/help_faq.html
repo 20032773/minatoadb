@@ -1,11 +1,11 @@
-<p>AdAway A17 最常見問題的解答，每一段是一個主題。</p>
+<p>MinatoADB 最常見問題的解答，每一段是一個主題。</p>
 
-<h2>AdAway A17 是什麼？</h2>
-<p>AdAway A17 是開源廣告阻擋程式 <b>AdAway</b> 的非官方個人修改版，對齊 Android 13 到 17，並加入 Material You 介面、DNS over HTTPS、暫停 5 分鐘、更多內建清單與多項修正。它與官方 AdAway 專案無關。</p>
-<p>修改了什麼、為什麼：<a href="https://github.com/20032773/adaway-a17/blob/master/CHANGES-A17.zh-TW.md">修改說明</a>。下載：<a href="https://github.com/20032773/adaway-a17/releases">Releases</a>。</p>
+<h2>MinatoADB 是什麼？</h2>
+<p>MinatoADB 是以開源廣告阻擋程式 <b>AdAway</b>（GPL-3.0）為基礎的個人修改版，支援 Android 12 到 17，並加入 Material You 介面、DNS over HTTPS、統計、網域檢查、暫停 5 分鐘、更多內建清單與多項修正。它與官方 AdAway 專案無關。</p>
+<p>修改了什麼、為什麼：<a href="https://github.com/20032773/minatoadb/blob/master/CHANGES.zh-TW.md">修改說明</a>。下載：<a href="https://github.com/20032773/minatoadb/releases">Releases</a>。</p>
 
 <h2>它是怎麼阻擋廣告的？</h2>
-<p>App 和網站的廣告來自固定的廣告與追蹤伺服器。AdAway 有一份這些伺服器名稱的清單，讓裝置查不到它們的位址，廣告就不會載入。它不會查看或修改你連線的內容。</p>
+<p>App 和網站的廣告來自固定的廣告與追蹤伺服器。MinatoADB 有一份這些伺服器名稱的清單，讓裝置查不到它們的位址，廣告就不會載入。它不會查看或修改你連線的內容。</p>
 <ul>
 <li><b>Root 模式</b>：把清單寫進系統的 <i>hosts</i> 檔。</li>
 <li><b>VPN 模式</b>：在裝置上建立一個只處理 DNS 查詢（位址查詢）的本機 VPN，你的網路流量不會經過任何遠端伺服器。</li>
@@ -37,13 +37,13 @@
 <p>在<b>設定 → 基於 VPN 的廣告阻擋器 → 上游 DNS</b> 可以選擇由誰回答沒被阻擋的查詢：網路提供的 DNS（預設）、自訂 DNS 伺服器，或加密的 DNS over HTTPS 伺服器（例如 Cloudflare）。</p>
 
 <h2>語言</h2>
-<p>在<b>設定 → 語言</b>選擇 App 的語言。Android 13 以上與系統的<b>設定 → 應用程式 → AdAway A17 → 語言</b>是同一個設定。</p>
+<p>在<b>設定 → 語言</b>選擇 App 的語言。Android 13 以上與系統的<b>設定 → 應用程式 → MinatoADB → 語言</b>是同一個設定。</p>
 
 <h2>App 更新</h2>
-<p>App 會到這個分支的 Releases 檢查新版本。只要是同一個建置來源的版本，都能直接覆蓋安裝並保留設定。官方 AdAway 的簽章不同，要先解除安裝才能改裝官方版。</p>
+<p>App 會到 GitHub 上 MinatoADB 的 Releases 檢查新版本，更新會直接覆蓋安裝並保留設定。MinatoADB 和官方 AdAway 是不同的 App，可以同時安裝，但只用其中一個擋廣告。要搬移清單，可以在 AdAway 用<b>備份 / 還原阻擋規則</b>備份，再到 MinatoADB 還原。</p>
 
 <h2>隱私</h2>
-<p>AdAway A17 不傳送任何分析資料或當機報告，只會連線到你開啟的清單伺服器、GitHub（檢查 App 更新）以及你選擇的 DNS 伺服器。</p>
+<p>MinatoADB 不傳送任何分析資料或當機報告，只會連線到你開啟的清單伺服器、GitHub（檢查 App 更新）以及你選擇的 DNS 伺服器。</p>
 
 <h2>阻擋廣告會傷害開發者嗎？</h2>
 <p>很多網站和 App 只要顯示廣告就有收入，不一定要被點擊。要不要阻擋是你的選擇；如果你喜歡某個免費的 App 或網站，可以考慮用其他方式支持開發者。</p>

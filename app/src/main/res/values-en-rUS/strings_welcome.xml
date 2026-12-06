@@ -6,8 +6,8 @@
     <string name="welcome_last_step">Wizard last step</string>
 
     <!-- Method UI -->
-    <string name="welcome_method_header">Welcome to AdAway!</string>
-    <string name="welcome_method_summary">AdAway provides two ad blocking methods. Pick the one you like:</string>
+    <string name="welcome_method_header">Welcome to MinatoADB!</string>
+    <string name="welcome_method_summary">MinatoADB provides two ad blocking methods. Pick the one you like:</string>
 
     <string name="welcome_root_method_logo">Root logo</string>
     <string name="welcome_root_method_title">Root based\nad blocking</string>
@@ -22,7 +22,7 @@
     <string name="welcome_vpn_method_text3">Compatibility</string>
 
     <string name="welcome_root_missing_title">Rooted Android required</string>
-    <string name="welcome_root_missile_description">Either the su binary could not be found or you did not allow root permission for AdAway.\n\nThis can happen when your device is not rooted. You can find information about how to root your device on wiki.lineageos.org or other Android websites.</string>
+    <string name="welcome_root_missile_description">Either the su binary could not be found or you did not allow root permission for MinatoADB.\n\nThis can happen when your device is not rooted. You can find information about how to root your device on wiki.lineageos.org or other Android websites.</string>
 
     <string name="welcome_method_pro_logo">Pro</string>
     <string name="welcome_method_con_logo">Con</string>
@@ -33,14 +33,14 @@
 
     <string name="welcome_sync_header">Syncing</string>
     <string name="welcome_synced_header">Synced!</string>
-    <string name="welcome_sync_summary">AdAway downloads ad networks to block from online sources. You can customize them later in the settings.</string>
+    <string name="welcome_sync_summary">MinatoADB downloads ad networks to block from online sources. You can customize them later in the settings.</string>
     <string name="welcome_sync_retry_logo">Retry sync</string>
     <string name="welcome_sync_error">Failed to sync: %1$s Retry now?</string>
 
     <!-- Support -->
     <string name="welcome_support_logo">Support</string>
-    <string name="welcome_support_header">Support me!</string>
-    <string name="welcome_support_summary">AdAway is a free and open-source app that I develop on my free time. If you enjoy it, feel free to show your support:</string>
+    <string name="welcome_support_header">Support the original author</string>
+    <string name="welcome_support_summary">MinatoADB is based on AdAway, a free and open-source app that Bruce BUJON develops on his free time. If you enjoy it, feel free to support him:</string>
     <string name="welcome_support_button">Donate on PayPal</string>
     <string name="welcome_support_telemetry_summary">Do you like bugs? Me neither.</string>
     <string name="welcome_support_telemetry_button">Enable telemetry to send me crash reports</string>

@@ -1,10 +1,10 @@
 <p>Solutions to the most common problems, newest Android versions first.</p>
 
 <h2>Ads are not blocked at all (VPN mode)</h2>
-<p>Check <b>Settings → Network &amp; internet → Private DNS</b>. When it is set to a provider hostname, Android sends every DNS request directly to that provider and the VPN cannot see them. Set it to <b>Off</b> or <b>Automatic</b>. AdAway A17 warns you on the home screen when this happens.</p>
+<p>Check <b>Settings → Network &amp; internet → Private DNS</b>. When it is set to a provider hostname, Android sends every DNS request directly to that provider and the VPN cannot see them. Set it to <b>Off</b> or <b>Automatic</b>. MinatoADB warns you on the home screen when this happens.</p>
 
 <h2>Ads still show in Chrome, Edge or Firefox</h2>
-<p>Browsers can use their own encrypted DNS and bypass AdAway:</p>
+<p>Browsers can use their own encrypted DNS and bypass MinatoADB:</p>
 <ul>
 <li><b>Chrome / Edge</b>: Settings → Privacy and security → <b>Use secure DNS</b> → turn off.</li>
 <li><b>Firefox</b>: Settings → Privacy &amp; security → <b>DNS over HTTPS</b> → Off.</li>
@@ -15,7 +15,7 @@
 <p>Android, browsers and apps remember DNS answers for a while. After changing your lists, close and reopen the app or browser. If it still does not work, turn airplane mode on and off. A reboot is no longer required.</p>
 
 <h2>Some ads cannot be blocked</h2>
-<p>AdAway blocks ads by server name. Ads served from the same servers as the content itself (for example video ads in YouTube or ads inside some social apps) cannot be blocked this way without breaking the app. Apps that download ads in advance may also keep showing them from their cache until you clear the app cache.</p>
+<p>MinatoADB blocks ads by server name. Ads served from the same servers as the content itself (for example video ads in YouTube or ads inside some social apps) cannot be blocked this way without breaking the app. Apps that download ads in advance may also keep showing them from their cache until you clear the app cache.</p>
 
 <h2>An app or website stopped working</h2>
 <ol>
@@ -27,9 +27,9 @@
 
 <h2>The VPN stops by itself</h2>
 <ul>
-<li>Set the battery usage of AdAway A17 to <b>Unrestricted</b> in Settings → Apps → AdAway A17 → Battery.</li>
+<li>Set the battery usage of MinatoADB to <b>Unrestricted</b> in Settings → Apps → MinatoADB → Battery.</li>
 <li>Another VPN app may have taken over: Android allows only one VPN at a time.</li>
-<li>For the most reliable protection, enable <b>Always-on VPN</b> for AdAway A17 in Settings → Network &amp; internet → VPN.</li>
+<li>For the most reliable protection, enable <b>Always-on VPN</b> for MinatoADB in Settings → Network &amp; internet → VPN.</li>
 </ul>
 
 <h2>Root mode cannot write the hosts file</h2>
@@ -38,13 +38,13 @@
 <li><b>Magisk</b>: Settings → <b>Systemless hosts</b>, then reboot.</li>
 <li><b>KernelSU / SukiSU / APatch</b>: install a systemless hosts module such as <b>bindhosts</b>, then reboot.</li>
 </ul>
-<p>AdAway A17 works with modules that hide their files from apps (for example the KernelSU umount mode), as it writes the hosts file from the global mount namespace.</p>
+<p>MinatoADB works with modules that hide their files from apps (for example the KernelSU umount mode), as it writes the hosts file from the global mount namespace.</p>
 
 <h2>Updating the block lists is slow</h2>
 <p>Large lists contain hundreds of thousands of domains. Enable only the lists you need: one HaGeZi list already covers most of the others. Updates continue in the background, and automatic updates can be limited to Wi-Fi in Preferences → Automatic updates.</p>
 
 <h2>No app update is offered</h2>
-<p>Use <b>Check for app update</b> in the menu. Versions before 6.1.4-a17.2 checked the official server instead: install a newer version once from the <a href="https://github.com/20032773/adaway-a17/releases">Releases</a> page.</p>
+<p>Use <b>Check for app update</b> in the menu. You can also download it from the <a href="https://github.com/20032773/minatoadb/releases">Releases</a> page.</p>
 
 <h2>Still stuck?</h2>
-<p>See the <a href="https://github.com/20032773/adaway-a17">project page</a> for the latest version and change notes.</p>
+<p>See the <a href="https://github.com/20032773/minatoadb">project page</a> for the latest version and change notes.</p>

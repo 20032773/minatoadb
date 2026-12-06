@@ -35,7 +35,7 @@ public final class DiagnosticLog {
     private static final String DIRECTORY = "diagnostic";
     private static final String FILE_NAME = "diagnostic.log";
     private static final String OLD_FILE_NAME = "diagnostic.log.1";
-    private static final String EXPORT_FILE_NAME = "AdAway-diagnostic.txt";
+    private static final String EXPORT_FILE_NAME = "MinatoADB-diagnostic.txt";
     private static final long MAX_FILE_SIZE = 512 * 1024;
     private static Tree tree;
 
@@ -105,7 +105,7 @@ public final class DiagnosticLog {
         File export = new File(directory, EXPORT_FILE_NAME);
         boolean empty = true;
         try (OutputStream output = new FileOutputStream(export)) {
-            output.write(("AdAway " + getVersionName(context) + " - Android " + Build.VERSION.RELEASE
+            output.write(("MinatoADB " + getVersionName(context) + " - Android " + Build.VERSION.RELEASE
                     + " (SDK " + Build.VERSION.SDK_INT + ") - " + Build.MANUFACTURER + " " + Build.MODEL + "\n\n")
                     .getBytes(StandardCharsets.UTF_8));
             for (String name : new String[]{OLD_FILE_NAME, FILE_NAME}) {
@@ -175,7 +175,7 @@ public final class DiagnosticLog {
             StringBuilder line = new StringBuilder()
                     .append(this.dateFormat.format(new Date(time)))
                     .append(' ').append(level(priority))
-                    .append('/').append(tag == null ? "AdAway" : tag)
+                    .append('/').append(tag == null ? "MinatoADB" : tag)
                     .append(" [").append(thread).append("]: ")
                     .append(message);
             if (t != null && !message.contains(t.getClass().getName())) {

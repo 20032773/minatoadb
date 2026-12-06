@@ -22,12 +22,6 @@ import org.adaway.db.entity.HostEntry;
 import org.adaway.util.AppExecutors;
 import org.adaway.util.Constants;
 
-import static org.adaway.db.Migrations.MIGRATION_1_2;
-import static org.adaway.db.Migrations.MIGRATION_2_3;
-import static org.adaway.db.Migrations.MIGRATION_3_4;
-import static org.adaway.db.Migrations.MIGRATION_4_5;
-import static org.adaway.db.Migrations.MIGRATION_5_6;
-import static org.adaway.db.Migrations.MIGRATION_6_7;
 import static org.adaway.db.entity.HostsSource.USER_SOURCE_ID;
 import static org.adaway.db.entity.HostsSource.USER_SOURCE_URL;
 
@@ -36,7 +30,7 @@ import static org.adaway.db.entity.HostsSource.USER_SOURCE_URL;
  *
  * @author Bruce BUJON (bruce.bujon(at)gmail(dot)com)
  */
-@Database(entities = {HostsSource.class, HostListItem.class, HostEntry.class}, version = 7)
+@Database(entities = {HostsSource.class, HostListItem.class, HostEntry.class}, version = 1)
 @TypeConverters({ListTypeConverter.class, ZonedDateTimeConverter.class})
 public abstract class AppDatabase extends RoomDatabase {
     /**
@@ -84,14 +78,7 @@ public abstract class AppDatabase extends RoomDatabase {
                                     () -> AppDatabase.initialize(context, instance)
                             );
                         }
-                    }).addMigrations(
-                            MIGRATION_1_2,
-                            MIGRATION_2_3,
-                            MIGRATION_3_4,
-                            MIGRATION_4_5,
-                            MIGRATION_5_6,
-                            MIGRATION_6_7
-                    ).build();
+                    }).build();
                     // Offer the built-in sources added since the database was created
                     AppExecutors.getInstance().diskIO().execute(
                             () -> AppDatabase.addMissingBuiltinSources(context, instance)

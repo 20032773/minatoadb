@@ -6,8 +6,8 @@
     <string name="welcome_last_step">Últim pas de l\'assistent</string>
 
     <!-- Method UI -->
-    <string name="welcome_method_header">Sigueu benvinguts a l\'AdAway!</string>
-    <string name="welcome_method_summary">L\'AdAway ofereix dos mètodes de bloqueig d\'anuncis. Trieu la que us agradi:</string>
+    <string name="welcome_method_header">Sigueu benvinguts a l\'MinatoADB!</string>
+    <string name="welcome_method_summary">L\'MinatoADB ofereix dos mètodes de bloqueig d\'anuncis. Trieu la que us agradi:</string>
 
     <string name="welcome_root_method_logo">Logo root</string>
     <string name="welcome_root_method_title">Bloqueig d\'anuncis\nbasat en root</string>
@@ -22,7 +22,7 @@
     <string name="welcome_vpn_method_text3">Compatibilitat</string>
 
     <string name="welcome_root_missing_title">És necessari tenir l\'Android rootejat</string>
-    <string name="welcome_root_missile_description">No s\'ha pogut trobar el binari su o no heu permès el permís root per a l\'AdAway.\n\nAixò pot passar quan el dispositiu no té root. Podeu trobar informació sobre com activar el root al vostre dispositiu a wiki.lineageos.org o a altres llocs web d\'Android.</string>
+    <string name="welcome_root_missile_description">No s\'ha pogut trobar el binari su o no heu permès el permís root per a l\'MinatoADB.\n\nAixò pot passar quan el dispositiu no té root. Podeu trobar informació sobre com activar el root al vostre dispositiu a wiki.lineageos.org o a altres llocs web d\'Android.</string>
 
     <string name="welcome_method_pro_logo">Pros</string>
     <string name="welcome_method_con_logo">Contres</string>
@@ -33,7 +33,7 @@
 
     <string name="welcome_sync_header">S\'està sincronitzant</string>
     <string name="welcome_synced_header">S\'ha sincronitzat!</string>
-    <string name="welcome_sync_summary">L\'AdAway baixa xarxes publicitàries per bloquejar-les de fonts en línia. Podeu personalitzar-los més endavant a la configuració.</string>
+    <string name="welcome_sync_summary">L\'MinatoADB baixa xarxes publicitàries per bloquejar-les de fonts en línia. Podeu personalitzar-los més endavant a la configuració.</string>
     <string name="welcome_sync_retry_logo">Reintenta la sincronització</string>
     <string name="welcome_sync_error">No s\'ha pogut sincronitzar: %1$s Voleu provar-ho de nou?</string>
 

@@ -8,7 +8,7 @@ android {
     namespace 'org.adaway.webserver'
 
     defaultConfig {
-        minSdk 26
+        minSdk 31
     }
 
     externalNativeBuild {

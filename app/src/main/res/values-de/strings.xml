@@ -12,7 +12,7 @@
 
     <!--Home-->
     <string name="header_help">Willkommen!</string>
-    <string name="text_help">AdAway ist eine kostenlose Open-Source-Software zum Blockieren von Werbung. Sie ruft die Adressen von Werbenetzwerken ab, um sie auf Ihrem Gerät zu blockieren. Möchten Sie mehr erfahren? Lesen Sie unten die Hilfe!</string>
+    <string name="text_help">MinatoADB ist eine kostenlose Open-Source-Software zum Blockieren von Werbung. Sie ruft die Adressen von Werbenetzwerken ab, um sie auf Ihrem Gerät zu blockieren. Möchten Sie mehr erfahren? Lesen Sie unten die Hilfe!</string>
     <string name="button_show_help">Hilfe anzeigen</string>
     <string name="icon_update_status">Aktualisierungsstatus</string>
     <string name="text_update">Alle Hosts-Dateien aus den hinterlegten Quellen werden heruntergeladen. Anschließend werden diese zu Ihrer eigenen Liste hinzugefügt und als eine Hosts-Datei im System gespeichert.</string>
@@ -47,7 +47,7 @@
 
     <!--Hosts content-->
     <string name="hosts_header">Die Hosts-Datei</string>
-    <string name="hosts_description">Die Hosts-Datei ist eine Systemdatei, die Hostnamen IP-Adressen zuordnet. Es handelt sich um eine reine Textdatei, deren Konfiguration von AdAway verwaltet wird. Hier sind die ersten Zeilen:</string>
+    <string name="hosts_description">Die Hosts-Datei ist eine Systemdatei, die Hostnamen IP-Adressen zuordnet. Es handelt sich um eine reine Textdatei, deren Konfiguration von MinatoADB verwaltet wird. Hier sind die ersten Zeilen:</string>
     <string name="hosts_content">Inhalt der Hosts-Datei wird geladen …</string>
     <string name="hosts_open_button">Hosts-Datei öffnen</string>
 
@@ -90,7 +90,7 @@
 
     <!--Apply and Revert Dialogs-->
     <string name="apply_symlink_missing_status">Die symbolische Verknüpfung (Symlink) zur Hosts-Datei fehlt</string>
-    <string name="apply_symlink_missing">Die symbolische Verknüpfung (Symlink) zwischen Ziel und /system/etc/hosts ist nicht vorhanden oder falsch! Ohne diese Verknüpfung wird AdAway nicht funktionieren.\n\nMöchten Sie versuchen eine symbolische Verknüpfung zu erstellen?</string>
+    <string name="apply_symlink_missing">Die symbolische Verknüpfung (Symlink) zwischen Ziel und /system/etc/hosts ist nicht vorhanden oder falsch! Ohne diese Verknüpfung wird MinatoADB nicht funktionieren.\n\nMöchten Sie versuchen eine symbolische Verknüpfung zu erstellen?</string>
     <string name="apply_symlink_missing_title">Symbolische Verknüpfung fehlt</string>
     <string name="apply_not_enough_space">Nicht genügend Speicherplatz auf der Partition frei!\nVersuchen Sie die zu benutzende Hosts-Datei auf /data/data/hosts zu ändern.</string>
     <string name="apply_not_enough_space_title">Nicht genügend Speicherplatz</string>
@@ -109,7 +109,7 @@
     <string name="apply_symlink_fail">Symbolische Verknüpfung konnte nicht von Android erstellt werden.\nDies liegt wahrscheinlich an einer „Funktion“ namens S-ON auf HTC-Geräten!\n\nEine Lösung ist es, Ihr Gerät im Wiederherstellungsmodus zu starten und die Verknüpfung von dort mit „ln -s /data/data/hosts /system/etc/hosts“ zu erstellen.\n\nWenn dies nicht funktioniert, suchen Sie bitte im Internet nach S-OFF und Ihrem Gerät.</string>
     <string name="apply_symlink_fail_title">Symbolische Verknüpfung konnte nicht erstellt werden</string>
     <string name="apply_help">Bitte Hilfe für mehr Informationen lesen.</string>
-    <string name="apply_apn_proxy">Auf Ihrem Android-Gerät ist ein APN-Proxy eingerichtet! AdAway funktioniert nicht zuverlässig in Mobilfunknetzen wie 3G usw. Sie können diesen Proxy deaktivieren, indem Sie zu Ihrem ausgewählten APN gehen (in der App „Einstellungen“: Verbindungen -> Mobile Netzwerke -> Erweitert -> Zugangspunktnamen) und den Wert im Proxy-Feld entfernen.</string>
+    <string name="apply_apn_proxy">Auf Ihrem Android-Gerät ist ein APN-Proxy eingerichtet! MinatoADB funktioniert nicht zuverlässig in Mobilfunknetzen wie 3G usw. Sie können diesen Proxy deaktivieren, indem Sie zu Ihrem ausgewählten APN gehen (in der App „Einstellungen“: Verbindungen -> Mobile Netzwerke -> Erweitert -> Zugangspunktnamen) und den Wert im Proxy-Feld entfernen.</string>
     <string name="apply_apn_proxy_title">APN-Proxy eingestellt!</string>
     <string name="no_connection">Die Internetverbindung funktioniert nicht.</string>
     <string name="no_connection_title">Keine Verbindung</string>
@@ -166,7 +166,7 @@
 
     <!--Adware-->
     <string name="adware_header">Adware</string>
-    <string name="adware_description">Hier sind schlechte Werbesoftware-Anwendungen aufgelistet, die nicht von AdAway blockiert werden können. Diese Apps nutzen zum Beispiel Airpush-Benachrichtigungen, die selbst dann erscheinen, wenn die App gar nicht läuft, oder es wird sogar Ihr Klingelton umgestellt. Die einzige Gegenmaßnahme ist solche Apps zu deinstalieren, indem Sie auf die Listeneinträge klicken.</string>
+    <string name="adware_description">Hier sind schlechte Werbesoftware-Anwendungen aufgelistet, die nicht von MinatoADB blockiert werden können. Diese Apps nutzen zum Beispiel Airpush-Benachrichtigungen, die selbst dann erscheinen, wenn die App gar nicht läuft, oder es wird sogar Ihr Klingelton umgestellt. Die einzige Gegenmaßnahme ist solche Apps zu deinstalieren, indem Sie auf die Listeneinträge klicken.</string>
     <string name="adware_scanning">Durchsuchen …</string>
     <string name="adware_empty">Keine Adware gefunden!</string>
 
@@ -179,7 +179,7 @@
 
     <!--Tcpdump-->
     <string name="tcpdump_header">TCPdump</string>
-    <string name="tcpdump_description">Mit TCPDump können DNS-Anfragen aufgezeichnet und in einer Protokolldatei gespeichert werden. Dazu TCPDump im Hintergrund starten und anschließend die App mit Werbung ausführen. Danach die Protokolldatei in AdAway analysieren. Mögliche Werbeserver können nun zu Ihrer Negativliste (blacklist) hinzugefügt werden.</string>
+    <string name="tcpdump_description">Mit TCPDump können DNS-Anfragen aufgezeichnet und in einer Protokolldatei gespeichert werden. Dazu TCPDump im Hintergrund starten und anschließend die App mit Werbung ausführen. Danach die Protokolldatei in MinatoADB analysieren. Mögliche Werbeserver können nun zu Ihrer Negativliste (blacklist) hinzugefügt werden.</string>
     <string name="tcpdump_disable_monitoring">Aufzeichnung deaktivieren</string>
     <string name="tcpdump_enable_monitoring">Aufzeichnung aktivieren</string>
     <string name="tcpdump_show_results">Ergebnisse anzeigen</string>
@@ -253,9 +253,9 @@
     <string name="vpn_notification_action_resume">Weiter</string>
 
     <!-- Permission -->
-    <string name="permission_group_api_label">AdAway-Berechtigungen</string>
-    <string name="permission_group_api_description">Interaktion mit AdAway zulassen</string>
-    <string name="permission_send_command_label">Befehle an AdAway senden</string>
-    <string name="permission_send_command_description">Das Senden von Befehlen an AdAway erlauben, wie „Einschalten“ oder „Ausschalten“ des Werbeblockers</string>
+    <string name="permission_group_api_label">MinatoADB-Berechtigungen</string>
+    <string name="permission_group_api_description">Interaktion mit MinatoADB zulassen</string>
+    <string name="permission_send_command_label">Befehle an MinatoADB senden</string>
+    <string name="permission_send_command_description">Das Senden von Befehlen an MinatoADB erlauben, wie „Einschalten“ oder „Ausschalten“ des Werbeblockers</string>
 
 </resources>

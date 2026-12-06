@@ -6,8 +6,8 @@
     <string name="welcome_last_step">آخرین مرحله جادوگر</string>
 
     <!-- Method UI -->
-    <string name="welcome_method_header">به برنامه AdAway مسدود کننده تبلیغات خوش آمدید</string>
-    <string name="welcome_method_summary">برنامه AdAway به دو روش ویژگی مسدود کردن تبلیغات را ارائه می دهد لطفا یکی از روش ها را انتخاب کنید :</string>
+    <string name="welcome_method_header">به برنامه MinatoADB مسدود کننده تبلیغات خوش آمدید</string>
+    <string name="welcome_method_summary">برنامه MinatoADB به دو روش ویژگی مسدود کردن تبلیغات را ارائه می دهد لطفا یکی از روش ها را انتخاب کنید :</string>
 
     <string name="welcome_root_method_logo">نماد روت</string>
     <string name="welcome_root_method_title">مسدود کردن تبلیغات با استفاده از روت</string>
@@ -22,11 +22,11 @@
     <string name="welcome_vpn_method_text3">سازگاری</string>
 
     <string name="welcome_root_missing_title">به گوشی اندروید روت شده نیاز دارد</string>
-    <string name="welcome_root_missile_description">دسترسی روت به AdAway داده نشده یا باینری پیدا نشد این اتفاق ممکن است زمانی اتفاق بیفتد که دستگاه شما روت نشده باشد شما می توانید اطلاعات مورد نظر در مورد روش روت کردن گوشی خود را در سایت wiki.lineageos.org یا سایر سایت های اندروید پیدا کنید</string>
+    <string name="welcome_root_missile_description">دسترسی روت به MinatoADB داده نشده یا باینری پیدا نشد این اتفاق ممکن است زمانی اتفاق بیفتد که دستگاه شما روت نشده باشد شما می توانید اطلاعات مورد نظر در مورد روش روت کردن گوشی خود را در سایت wiki.lineageos.org یا سایر سایت های اندروید پیدا کنید</string>
 
     <string name="welcome_vpn_alwayson_title">VPN همیشه روشن فعال است</string>
-    <string name="welcome_vpn_alwayson_description">AdAway تشخیص داد که VPN دیگری دارای تنظیم \"VPN همیشه روشن\" فعال است که مانع از درخواست AdAway برای دسترسی به VPN می شود لطفا «VPN همیشه روشن» را از تنظیمات VPN گوشی غیرفعال کرده و دوباره امتحان کنید</string>
-    <string name="welcome_vpn_alwayson_blocked_description">AdAway در درخواست دسترسی VPN ناموفق بود این ممکن است به این دلیل باشد که یک VPN دیگر دارای تنظیم \"VPN همیشه روشن\" فعال است لطفا بررسی کنید که آیا VPN این تنظیم را فعال کرده است یا خیر و قبل از تلاش دوباره آن را غیرفعال کنید</string>
+    <string name="welcome_vpn_alwayson_description">MinatoADB تشخیص داد که VPN دیگری دارای تنظیم \"VPN همیشه روشن\" فعال است که مانع از درخواست MinatoADB برای دسترسی به VPN می شود لطفا «VPN همیشه روشن» را از تنظیمات VPN گوشی غیرفعال کرده و دوباره امتحان کنید</string>
+    <string name="welcome_vpn_alwayson_blocked_description">MinatoADB در درخواست دسترسی VPN ناموفق بود این ممکن است به این دلیل باشد که یک VPN دیگر دارای تنظیم \"VPN همیشه روشن\" فعال است لطفا بررسی کنید که آیا VPN این تنظیم را فعال کرده است یا خیر و قبل از تلاش دوباره آن را غیرفعال کنید</string>
     <string name="welcome_vpn_alwayson_settings_action">تنظیمات \"VPN\" باز شود</string>
 
     <string name="welcome_method_pro_logo">حرفه ای</string>
@@ -38,7 +38,7 @@
 
     <string name="welcome_sync_header">در حال همگام سازی</string>
     <string name="welcome_synced_header">همگام سازی شد</string>
-    <string name="welcome_sync_summary">AdAway شبکه های تبلیغاتی را دانلود کرده و آن ها را مسدود خواهد کرد شما می توانید آن ها را در تنظیمات برنامه سفارشی کنید</string>
+    <string name="welcome_sync_summary">MinatoADB شبکه های تبلیغاتی را دانلود کرده و آن ها را مسدود خواهد کرد شما می توانید آن ها را در تنظیمات برنامه سفارشی کنید</string>
     <string name="welcome_sync_retry_logo">دوباره همگام سازی کنید</string>
     <string name="welcome_sync_error">همگام‌ سازی انجام نشد : %1$s آیا دوباره امتحان می‌کنید؟</string>
     <string name="welcome_sync_notifications">این گزینه اعلان‌ هایی را برای نمایش وضعیت مسدود کردن تبلیغات و مدیریت و اطلاع‌ رسانی در مورد به‌ روز رسانی برنامه (تا چندین سال) ارسال کند اگر می‌خواهید به‌ روز بمانید آن‌ها را فعال کنید</string>

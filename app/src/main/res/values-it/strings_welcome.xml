@@ -6,8 +6,8 @@
     <string name="welcome_last_step">Procedura Guida ultimo passo</string>
 
     <!-- Method UI -->
-    <string name="welcome_method_header">Benvenuto in AdAway!</string>
-    <string name="welcome_method_summary">AdAway ha due modalità per bloccare le pubblicità. Scegli quella che preferisci:</string>
+    <string name="welcome_method_header">Benvenuto in MinatoADB!</string>
+    <string name="welcome_method_summary">MinatoADB ha due modalità per bloccare le pubblicità. Scegli quella che preferisci:</string>
 
     <string name="welcome_root_method_logo">Logo root</string>
     <string name="welcome_root_method_title">Blocco pubblicità\ntramite root</string>
@@ -22,11 +22,11 @@
     <string name="welcome_vpn_method_text3">Compatibilità</string>
 
     <string name="welcome_root_missing_title">Richiesto Android con root</string>
-    <string name="welcome_root_missile_description">Non è stato trovato il binario SU o non hai concesso i permessi di root ad AdAway.\n\nPuò succedere quando il tuo dispositivo non ha i permessi di root.\nPuoi trovare maggiori informazioni su come abilitarli per il tuo dispositivo su wiki.lineageos.org o su altri siti web riguardanti Android.</string>
+    <string name="welcome_root_missile_description">Non è stato trovato il binario SU o non hai concesso i permessi di root ad MinatoADB.\n\nPuò succedere quando il tuo dispositivo non ha i permessi di root.\nPuoi trovare maggiori informazioni su come abilitarli per il tuo dispositivo su wiki.lineageos.org o su altri siti web riguardanti Android.</string>
 
     <string name="welcome_vpn_alwayson_title">VPN always-on abilitata</string>
-    <string name="welcome_vpn_alwayson_description">AdAway ha rilevato che un\'altra VPN ha l\'impostazione \"VPN always-on\" attiva.\n\nCiò impedisce ad AdAway di richiedere l\'accesso VPN. Disattiva \"VPN always-on\" sulla VPN e riprova.</string>
-    <string name="welcome_vpn_alwayson_blocked_description">AdAway non è riuscito a richiedere l\'accesso alla VPN.\n\nPotrebbe dipendere dal fatto che un\'altra VPN ha l\'impostazione \"VPN always-on\" attiva. Controlla se una diversa VPN ha questa impostazione abilitata e disabilitala prima di riprovare.</string>
+    <string name="welcome_vpn_alwayson_description">MinatoADB ha rilevato che un\'altra VPN ha l\'impostazione \"VPN always-on\" attiva.\n\nCiò impedisce ad MinatoADB di richiedere l\'accesso VPN. Disattiva \"VPN always-on\" sulla VPN e riprova.</string>
+    <string name="welcome_vpn_alwayson_blocked_description">MinatoADB non è riuscito a richiedere l\'accesso alla VPN.\n\nPotrebbe dipendere dal fatto che un\'altra VPN ha l\'impostazione \"VPN always-on\" attiva. Controlla se una diversa VPN ha questa impostazione abilitata e disabilitala prima di riprovare.</string>
     <string name="welcome_vpn_alwayson_settings_action">Apri Impostazioni \"VPN\"</string>
 
     <string name="welcome_method_pro_logo">Pro</string>
@@ -38,7 +38,7 @@
 
     <string name="welcome_sync_header">Sincronizzazione in corso</string>
     <string name="welcome_synced_header">Sincronizzato!</string>
-    <string name="welcome_sync_summary">AdAway scarica da sorgenti online le reti pubblicitarie da bloccare. Puoi personalizzarle dalle impostazioni</string>
+    <string name="welcome_sync_summary">MinatoADB scarica da sorgenti online le reti pubblicitarie da bloccare. Puoi personalizzarle dalle impostazioni</string>
     <string name="welcome_sync_retry_logo">Riprova sincronizzazione</string>
     <string name="welcome_sync_error">Sincronizzazione fallita: %1$s Vuoi riprovare adesso?</string>
     <string name="welcome_sync_notifications">Può inviare notifiche per mostrare lo stato e i controlli del blocco pubblicità, e per segnalare la disponibilità di aggiornamenti dell\'app (poche volte all\'anno). Abilitale se vuoi rimanere aggiornato.</string>

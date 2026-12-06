@@ -99,8 +99,7 @@ public class DnsPacketProxy {
      */
     public void initialize(Context context) {
         this.vpnModel = (VpnModel) ((AdAwayApplication) context.getApplicationContext()).getAdBlockModel();
-        this.connectivityManager = android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q ?
-                context.getSystemService(android.net.ConnectivityManager.class) : null;
+        this.connectivityManager = context.getSystemService(android.net.ConnectivityManager.class);
         initializeDohClient(context);
     }
 
@@ -307,7 +306,7 @@ public class DnsPacketProxy {
      */
     private int findRequestOwner(IpPacket ipPacket, UdpPacket udpPacket) {
         android.net.ConnectivityManager manager = this.connectivityManager;
-        if (manager == null || android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.Q) {
+        if (manager == null) {
             return -1;
         }
         try {

@@ -71,7 +71,7 @@ public class HomeActivity extends AppCompatActivity {
     /**
      * The project link.
      */
-    private static final String PROJECT_LINK = "https://github.com/20032773/adaway-a17";
+    private static final String PROJECT_LINK = "https://github.com/20032773/minatoadb";
 
     private HomeActivityBinding binding;
     private OnBackPressedCallback onBackPressedCallback;

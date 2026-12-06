@@ -3,7 +3,7 @@
     <string name="support_title">Support</string>
     <string name="support_sponsorship_button">Become a sponsor</string>
     <string name="support_original_title">Support the original author</string>
-    <string name="support_original_summary">This is an unofficial fork of AdAway. Donations go directly to its original author, Bruce BUJON.</string>
+    <string name="support_original_summary">MinatoADB is based on AdAway. Donations go directly to the original author of AdAway, Bruce BUJON.</string>
     <string name="support_fork_title">This fork</string>
     <string name="support_fork_summary">Report issues, read what changed or download new versions.</string>
     <string name="support_fork_button">Open on GitHub</string>

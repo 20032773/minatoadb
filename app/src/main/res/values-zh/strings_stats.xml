@@ -4,7 +4,7 @@
     <string name="app_system">Android 系统</string>
 
     <string name="stats_title">统计</string>
-    <string name="stats_vpn_only">统计只在 VPN 模式下记录：Root 模式由系统自己拦截查询，AdAway 看不到。</string>
+    <string name="stats_vpn_only">统计只在 VPN 模式下记录：Root 模式由系统自己拦截查询，MinatoADB 看不到。</string>
     <string name="stats_today">今天已拦截</string>
     <string name="stats_today_summary">共 %1$s 次查询（%2$s）</string>
     <string name="stats_period_summary">近 30 天：%2$s 次查询中拦截了 %1$s 次（%3$s）</string>

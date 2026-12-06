@@ -1,10 +1,11 @@
-# AdAway A17 個人修改版：修改說明
+# MinatoADB：修改說明
 
-這是 [AdAway](https://github.com/AdAway/AdAway) 的個人修改版，基於官方 6.1.4 之後的 master（最後一個官方提交 `928cda71`），
-主要目的是讓它在 **Android 17** 上正常運作，並修正一些官方長期沒修的問題。授權仍為 GPL-3.0，與官方相同。
+MinatoADB 是以 [AdAway](https://github.com/AdAway/AdAway) 為基礎的個人廣告阻擋 App，基於官方 6.1.4 之後的 master
+（最後一個官方提交 `928cda71`），主要目的是讓它在 **Android 17** 上正常運作，並修正一些官方長期沒修的問題。
+授權仍為 GPL-3.0，與官方相同。7.0.0 以前叫做「AdAway A17」（版本 6.1.4-a17.N）。
 
-> 這不是官方版本，也不是官方發布。APK 用的是開發者自己的 debug 簽章，和 Google Play / F-Droid / 官方網站的版本簽章不同，
-> 不能直接覆蓋安裝官方版（要先解除安裝）。
+> 這不是官方版本，也不是官方發布。APK 用的是開發者自己的 debug 簽章。
+> 從 7.0.0 起套件 ID 是 `com.minatoadb`，和官方 AdAway（`org.adaway`）是不同的 App，可以同時安裝，但只用其中一個擋廣告。
 
 各項修改都可以在提交紀錄中看到對應的程式碼差異（`git log 928cda71..`）。
 
@@ -258,6 +259,20 @@
   Android 規定讀取 Wi-Fi 名稱需要位置權限（VPN 在背景時需「一律允許」）與開啟定位，只有打開這個功能才會請求。
 - 設定的「偵錯」新增「診斷紀錄」（預設關閉）：把 App 的事件（資訊、警告、錯誤）記錄在手機上，最多約 1 MB，
   可分享或清除。內容包含查詢過的網域名稱，分享前會提醒。
+
+### 7.0.0：改名 MinatoADB、清掉舊的相容程式碼
+- App 名稱改為 **MinatoADB**，版本號改為 **7.0.0**（版本代碼 = 主版本 × 1000000 + 次版本 × 10000 + 修訂 × 100，
+  7.0.0 是 7000000），Release 標籤改為 `v7.0.0` 這種格式；GitHub 專案改名為 `20032773/minatoadb`。
+- 套件 ID 改為 `com.minatoadb`：成為新的 App，不能覆蓋舊的 AdAway A17（`org.adaway`），設定與清單要重新設定，
+  或用舊版的「備份 / 還原阻擋規則」搬過來。外部 App 送指令的 action 與權限改為
+  `com.minatoadb.action.SEND_COMMAND` / `com.minatoadb.permission.SEND_COMMAND`。
+- 最低支援版本由 Android 8 提高到 **Android 12**，刪掉 Android 8 到 11 的相容分支（舊的簽章讀法、Android 11 以前的憑證安裝、
+  Wi-Fi 名稱的舊讀法等）。
+- 因為是新的 App，刪除舊資料用不到的程式：資料庫 1→7 的升級腳本（資料庫重新從版本 1 開始）、
+  清除舊版系統下載管理員安裝檔、修補舊版同步錯誤的檢查。
+- 畫面、說明頁、通知、VPN 名稱、hosts 檔標頭、安裝檔與診斷紀錄的檔名都改為 MinatoADB；
+  指原專案與 AdAway 官方清單的地方保留 AdAway（例如「AdAway 官方 hosts」、支持原作者的說明）。
+- 程式內部的 Java 套件名稱仍是 `org.adaway`，以便和原專案對照。
 
 ## 8. 授權
 

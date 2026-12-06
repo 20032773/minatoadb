@@ -6,8 +6,8 @@
     <string name="welcome_last_step">Последний шаг</string>
 
     <!-- Method UI -->
-    <string name="welcome_method_header">Добро пожаловать в AdAway!</string>
-    <string name="welcome_method_summary">AdAway предоставляет два метода блокировки рекламы. Выберите тот, который вам подходит:</string>
+    <string name="welcome_method_header">Добро пожаловать в MinatoADB!</string>
+    <string name="welcome_method_summary">MinatoADB предоставляет два метода блокировки рекламы. Выберите тот, который вам подходит:</string>
 
     <string name="welcome_root_method_logo">Логотип root</string>
     <string name="welcome_root_method_title">Root\nблокировка рекламы</string>
@@ -22,7 +22,7 @@
     <string name="welcome_vpn_method_text3">Совместимый</string>
 
     <string name="welcome_root_missing_title">Требуется Android с Root-правами</string>
-    <string name="welcome_root_missile_description">Либо двоичный файл su не найден, либо вы не предоставили AdAway права root.\n\nЭто может случиться тогда, когда ваше устройство не имеет root-прав. Вы можете найти информацию о том, как получить root права на ваше устройство, на wiki.lineageos.org или других сайтах Android.</string>
+    <string name="welcome_root_missile_description">Либо двоичный файл su не найден, либо вы не предоставили MinatoADB права root.\n\nЭто может случиться тогда, когда ваше устройство не имеет root-прав. Вы можете найти информацию о том, как получить root права на ваше устройство, на wiki.lineageos.org или других сайтах Android.</string>
 
     <string name="welcome_method_pro_logo">Плюсы</string>
     <string name="welcome_method_con_logo">Минусы</string>
@@ -33,7 +33,7 @@
 
     <string name="welcome_sync_header">Синхронизация</string>
     <string name="welcome_synced_header">Синхронизировано!</string>
-    <string name="welcome_sync_summary">AdAway загружает списки блокировки из онлайн-источников. Вы можете изменить их позже в настройках.</string>
+    <string name="welcome_sync_summary">MinatoADB загружает списки блокировки из онлайн-источников. Вы можете изменить их позже в настройках.</string>
     <string name="welcome_sync_retry_logo">Повторить синхронизацию</string>
     <string name="welcome_sync_error">Ошибка синхронизации: %1$s Повторить сейчас?</string>
     <string name="welcome_sync_notifications">Это поможет отправлять уведомления для отображения статуса блокировки рекламы и управления, а также уведомит, когда будет доступно обновление приложения (несколько раз в год). Включите, если хотите быть в курсе событий.</string>

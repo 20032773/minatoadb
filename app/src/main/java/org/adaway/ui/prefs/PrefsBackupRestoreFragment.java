@@ -6,7 +6,6 @@ import static org.adaway.util.Constants.PREFS_NAME;
 
 import android.content.Context;
 import android.content.Intent;
-import android.os.Build;
 import android.os.Bundle;
 
 import androidx.activity.result.ActivityResultLauncher;
@@ -14,7 +13,6 @@ import androidx.activity.result.contract.ActivityResultContracts.CreateDocument;
 import androidx.activity.result.contract.ActivityResultContracts.OpenDocument;
 import androidx.annotation.NonNull;
 import androidx.preference.Preference;
-import androidx.preference.PreferenceFragmentCompat;
 
 import org.adaway.R;
 import org.adaway.model.backup.BackupExporter;
@@ -100,15 +98,7 @@ public class PrefsBackupRestoreFragment extends M3PreferenceFragment {
         Preference backupPreference = findPreference(getString(R.string.pref_restore_key));
         assert backupPreference != null : PREFERENCE_NOT_FOUND;
         backupPreference.setOnPreferenceClickListener(preference -> {
-            String[] mimeTypes;
-            if (Build.VERSION.SDK_INT < 28) {
-                mimeTypes = new String[]{"*/*"};
-            } else if (Build.VERSION.SDK_INT < 29) {
-                mimeTypes = new String[]{JSON_MIME_TYPE, "application/octet-stream"};
-            } else {
-                mimeTypes = new String[]{JSON_MIME_TYPE};
-            }
-            this.importActivityLauncher.launch(mimeTypes);
+            this.importActivityLauncher.launch(new String[]{JSON_MIME_TYPE});
             return true;
         });
     }

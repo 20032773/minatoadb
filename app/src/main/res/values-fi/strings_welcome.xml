@@ -6,8 +6,8 @@
     <string name="welcome_last_step">Määrityksen viimeinen vaihe</string>
 
     <!-- Method UI -->
-    <string name="welcome_method_header">Tervetuloa käyttämään AdAwaytä!</string>
-    <string name="welcome_method_summary">AdAway tarjoaa kaksi mainosten estotapaa. Valitse haluamasi:</string>
+    <string name="welcome_method_header">Tervetuloa käyttämään MinatoADBtä!</string>
+    <string name="welcome_method_summary">MinatoADB tarjoaa kaksi mainosten estotapaa. Valitse haluamasi:</string>
 
     <string name="welcome_root_method_logo">Root-logo</string>
     <string name="welcome_root_method_title">Root-pohjainen\nmainosesto</string>
@@ -22,7 +22,7 @@
     <string name="welcome_vpn_method_text3">Yhteensopiva</string>
 
     <string name="welcome_root_missing_title">Vaatii rootatun Androidin</string>
-    <string name="welcome_root_missile_description">Joko su-binääriä ei löytynyt tai et myöntänyt AdAwaylle root-oikeuksia.\n\nTämä voi tapahtua jos laitetta ei ole rootattu. Löydät tietoja laitteen roottauksesta osoitteessa wiki.lineageos.org tai muilta Android-sivustoilta.</string>
+    <string name="welcome_root_missile_description">Joko su-binääriä ei löytynyt tai et myöntänyt MinatoADBlle root-oikeuksia.\n\nTämä voi tapahtua jos laitetta ei ole rootattu. Löydät tietoja laitteen roottauksesta osoitteessa wiki.lineageos.org tai muilta Android-sivustoilta.</string>
 
     <string name="welcome_method_pro_logo">Hyöty</string>
     <string name="welcome_method_con_logo">Haitta</string>
@@ -33,7 +33,7 @@
 
     <string name="welcome_sync_header">Synkronoidaan </string>
     <string name="welcome_synced_header">Synkronoitu! </string>
-    <string name="welcome_sync_summary">AdAway lataa estettäviä mainosverkostoja verkkolähteistä. Voit mukauttaa niitä myöhemmin asetuksista.</string>
+    <string name="welcome_sync_summary">MinatoADB lataa estettäviä mainosverkostoja verkkolähteistä. Voit mukauttaa niitä myöhemmin asetuksista.</string>
     <string name="welcome_sync_retry_logo">Yritä synkronointia uudelleen</string>
     <string name="welcome_sync_error">Synkronointi epäonnistui: %1$s Yritetäänkö uudelleen?</string>
     <string name="welcome_sync_notifications">Sovellus voi näyttää ilmoituksia mainoseston tilasta, hallinnasta ja uusista sovellusversioista (muutama vuodessa). Ota ne käyttöön, jos haluat pysyä ajan tasalla.</string>

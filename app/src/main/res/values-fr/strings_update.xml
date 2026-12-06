@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <resources>
-    <string name="update_title">Mise à jour d’AdAway</string>
+    <string name="update_title">Mise à jour d’MinatoADB</string>
     <!-- Home screen -->
     <string name="update_available">Une mise à jour est proposée</string>
 
     <!-- Update activity -->
-    <string name="update_up_to_date_header">AdAway est à jour</string>
+    <string name="update_up_to_date_header">MinatoADB est à jour</string>
     <string name="update_update_available_header">Une mise à jour est proposée</string>
-    <string name="update_updating_header">Mise à jour d’AdAway</string>
+    <string name="update_updating_header">Mise à jour d’MinatoADB</string>
     <string name="update_update_button">Mettre à jour maintenant</string>
     <string name="update_progress_label">%1$s / %2$s</string>
     <string name="update_complete_label">Terminée</string>
@@ -18,5 +18,5 @@
     <string name="update_sponsor_button">Commanditer</string>
 
     <!-- Notification -->
-    <string name="update_notification_description">Téléchargement de la version d’AdAway la plus récente…</string>
+    <string name="update_notification_description">Téléchargement de la version d’MinatoADB la plus récente…</string>
 </resources>

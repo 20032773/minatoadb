@@ -1,11 +1,11 @@
-<p>AdAway A17 最常见问题的解答，每一段是一个主题。</p>
+<p>MinatoADB 最常见问题的解答，每一段是一个主题。</p>
 
-<h2>AdAway A17 是什么？</h2>
-<p>AdAway A17 是开源广告拦截程序 <b>AdAway</b> 的非官方个人修改版，适配 Android 13 到 17，并加入 Material You 界面、DNS over HTTPS、暂停 5 分钟、更多内置列表与多项修正。它与官方 AdAway 项目无关。</p>
-<p>修改了什么、为什么：<a href="https://github.com/20032773/adaway-a17/blob/master/CHANGES-A17.zh-TW.md">修改说明</a>。下载：<a href="https://github.com/20032773/adaway-a17/releases">Releases</a>。</p>
+<h2>MinatoADB 是什么？</h2>
+<p>MinatoADB 是以开源广告拦截程序 <b>AdAway</b>（GPL-3.0）为基础的个人修改版，支持 Android 12 到 17，并加入 Material You 界面、DNS over HTTPS、统计、域名检查、暂停 5 分钟、更多内置列表与多项修正。它与官方 AdAway 项目无关。</p>
+<p>修改了什么、为什么：<a href="https://github.com/20032773/minatoadb/blob/master/CHANGES.zh-TW.md">修改说明</a>。下载：<a href="https://github.com/20032773/minatoadb/releases">Releases</a>。</p>
 
 <h2>它是怎么拦截广告的？</h2>
-<p>应用和网站的广告来自固定的广告与跟踪服务器。AdAway 有一份这些服务器名称的列表，让设备查不到它们的地址，广告就不会加载。它不会查看或修改你连接的内容。</p>
+<p>应用和网站的广告来自固定的广告与跟踪服务器。MinatoADB 有一份这些服务器名称的列表，让设备查不到它们的地址，广告就不会加载。它不会查看或修改你连接的内容。</p>
 <ul>
 <li><b>Root 模式</b>：把列表写入系统的 <i>hosts</i> 文件。</li>
 <li><b>VPN 模式</b>：在设备上建立一个只处理 DNS 查询（地址查询）的本地 VPN，你的网络流量不会经过任何远程服务器。</li>
@@ -37,13 +37,13 @@
 <p>在<b>设置 → 基于 VPN 的广告拦截器 → 上游 DNS</b> 可以选择由谁回答没有被拦截的查询：网络提供的 DNS（默认）、自定义 DNS 服务器，或加密的 DNS over HTTPS 服务器（例如 Cloudflare）。</p>
 
 <h2>语言</h2>
-<p>在<b>设置 → 语言</b>选择应用的语言。Android 13 及以上与系统的<b>设置 → 应用 → AdAway A17 → 语言</b>是同一个设置。</p>
+<p>在<b>设置 → 语言</b>选择应用的语言。Android 13 及以上与系统的<b>设置 → 应用 → MinatoADB → 语言</b>是同一个设置。</p>
 
 <h2>应用更新</h2>
-<p>应用会到这个分支的 Releases 检查新版本。只要是同一个构建来源的版本，都能直接覆盖安装并保留设置。官方 AdAway 的签名不同，需要先卸载才能改装官方版。</p>
+<p>应用会到 GitHub 上 MinatoADB 的 Releases 检查新版本，更新会直接覆盖安装并保留设置。MinatoADB 和官方 AdAway 是不同的应用，可以同时安装，但只用其中一个拦截广告。要迁移列表，可以在 AdAway 用<b>备份/还原屏蔽规则</b>备份，再到 MinatoADB 恢复。</p>
 
 <h2>隐私</h2>
-<p>AdAway A17 不发送任何分析数据或崩溃报告，只会连接你开启的列表服务器、GitHub（检查应用更新）以及你选择的 DNS 服务器。</p>
+<p>MinatoADB 不发送任何分析数据或崩溃报告，只会连接你开启的列表服务器、GitHub（检查应用更新）以及你选择的 DNS 服务器。</p>
 
 <h2>拦截广告会伤害开发者吗？</h2>
 <p>很多网站和应用只要显示广告就有收入，不一定要被点击。是否拦截是你的选择；如果你喜欢某个免费的应用或网站，可以考虑用其他方式支持开发者。</p>

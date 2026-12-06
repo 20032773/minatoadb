@@ -6,8 +6,8 @@
     <string name="welcome_last_step">Bước wizard cuối cùng</string>
 
     <!-- Method UI -->
-    <string name="welcome_method_header">Chào mừng dến với AdAway!</string>
-    <string name="welcome_method_summary">AdAway cung cấp hai phương pháp chặn quảng cáo. Hãy chọn phương pháp phù hợp với bạn:</string>
+    <string name="welcome_method_header">Chào mừng dến với MinatoADB!</string>
+    <string name="welcome_method_summary">MinatoADB cung cấp hai phương pháp chặn quảng cáo. Hãy chọn phương pháp phù hợp với bạn:</string>
 
     <string name="welcome_root_method_logo">Logo root</string>
     <string name="welcome_root_method_title">Chặn quảng cáo sử dụng root  </string>
@@ -22,7 +22,7 @@
     <string name="welcome_vpn_method_text3">Tương thích</string>
 
     <string name="welcome_root_missing_title">Yêu cầu thiết bị đã được root</string>
-    <string name="welcome_root_missile_description">Chuỗi nhị phân SU không được tìm thấy hoặc AdAway chưa được cấp quyền root. Lỗi này có thể xảy ra do thiết bị của bạn chưa được root. Thông tin về cách root thiết bị có thể xem trên wiki.lineageos.org hoặc các website tương tự.</string>
+    <string name="welcome_root_missile_description">Chuỗi nhị phân SU không được tìm thấy hoặc MinatoADB chưa được cấp quyền root. Lỗi này có thể xảy ra do thiết bị của bạn chưa được root. Thông tin về cách root thiết bị có thể xem trên wiki.lineageos.org hoặc các website tương tự.</string>
 
     <string name="welcome_method_pro_logo">Điểm cộng</string>
     <string name="welcome_method_con_logo">Điểm trừ</string>
@@ -33,7 +33,7 @@
 
     <string name="welcome_sync_header">Đang đồng bộ</string>
     <string name="welcome_synced_header">Đã đồng bộ</string>
-    <string name="welcome_sync_summary">AdAway tải xuống thông tin về các host quảng cáo để chặn chúng. Bạn có thể tùy chỉnh các host trong Cài đặt.</string>
+    <string name="welcome_sync_summary">MinatoADB tải xuống thông tin về các host quảng cáo để chặn chúng. Bạn có thể tùy chỉnh các host trong Cài đặt.</string>
     <string name="welcome_sync_retry_logo">Thử đồng bộ lại</string>
     <string name="welcome_sync_error">Đồng bộ thất bại: %1$sThử lại ngay?</string>
     <string name="welcome_sync_notifications">Nó có thể gửi thông báo để hiển thị trạng thái và kiểm soát khối quảng cáo cũng như thông báo về bản cập nhật ứng dụng có sẵn (một vài bản cập nhật mỗi năm). Kích hoạt chúng nếu bạn muốn luôn cập nhật.</string>

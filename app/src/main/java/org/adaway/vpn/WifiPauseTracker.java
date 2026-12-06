@@ -12,12 +12,10 @@ import android.net.NetworkRequest;
 import android.net.TransportInfo;
 import android.net.wifi.WifiInfo;
 import android.net.wifi.WifiManager;
-import android.os.Build;
 import android.os.Handler;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.annotation.RequiresApi;
 
 import org.adaway.helper.PreferenceHelper;
 
@@ -150,7 +148,7 @@ public class WifiPauseTracker {
         }
         ConnectivityManager connectivityManager = this.context.getSystemService(ConnectivityManager.class);
         NetworkRequest request = new NetworkRequest.Builder().addTransportType(TRANSPORT_WIFI).build();
-        this.callback = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ? new LocationCallback() : new LegacyCallback();
+        this.callback = new LocationCallback();
         try {
             connectivityManager.registerNetworkCallback(request, this.callback, this.handler);
         } catch (RuntimeException e) {
@@ -207,9 +205,8 @@ public class WifiPauseTracker {
     }
 
     /**
-     * The Wi-Fi callback including the network name (Android 12 and later).
+     * The Wi-Fi callback including the network name.
      */
-    @RequiresApi(Build.VERSION_CODES.S)
     private class LocationCallback extends ConnectivityManager.NetworkCallback {
         LocationCallback() {
             super(FLAG_INCLUDE_LOCATION_INFO);
@@ -219,21 +216,6 @@ public class WifiPauseTracker {
         public void onCapabilitiesChanged(@NonNull Network network, @NonNull NetworkCapabilities capabilities) {
             TransportInfo info = capabilities.getTransportInfo();
             setSsid(info instanceof WifiInfo ? cleanSsid(((WifiInfo) info).getSSID()) : null);
-        }
-
-        @Override
-        public void onLost(@NonNull Network network) {
-            setSsid(null);
-        }
-    }
-
-    /**
-     * The Wi-Fi callback reading the network name from the Wi-Fi manager (before Android 12).
-     */
-    private class LegacyCallback extends ConnectivityManager.NetworkCallback {
-        @Override
-        public void onCapabilitiesChanged(@NonNull Network network, @NonNull NetworkCapabilities capabilities) {
-            setSsid(getCurrentSsid(context));
         }
 
         @Override

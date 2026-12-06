@@ -57,7 +57,7 @@
     <string name="home_button_disable">Turn off</string>
     <string name="home_button_enable">Turn on</string>
     <string name="pref_dynamic_colors">Dynamic color (Material You)</string>
-    <string name="pref_dynamic_colors_summary">Use the wallpaper colors. When off, colors are based on the AdAway red.</string>
+    <string name="pref_dynamic_colors_summary">Use the wallpaper colors. When off, colors are based on the MinatoADB red.</string>
     <string name="drawer_home">Home</string>
     <string name="drawer_check_app_update">Check for app update</string>
     <string name="home_status_paused_title">Paused</string>

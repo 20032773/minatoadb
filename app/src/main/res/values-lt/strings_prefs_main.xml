@@ -22,5 +22,5 @@
     <string name="pref_enable_telemetry_summary">Pateikti sargybai (sentry.io)</string>
     <string name="pref_enable_telemetry_disabled_summary">Nepalaikoma šios programos versijoje</string>
     <string name="pref_enable_debug">Platus įrašų saugojimas</string>
-    <string name="pref_enable_debug_summary">Reikia paleisti iš naujo AdAway, kad veiktų nustatymai.</string>
+    <string name="pref_enable_debug_summary">Reikia paleisti iš naujo MinatoADB, kad veiktų nustatymai.</string>
 </resources>

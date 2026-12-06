@@ -1,15 +1,7 @@
 package org.adaway.model.update;
 
-import static android.app.DownloadManager.COLUMN_ID;
-import static android.app.DownloadManager.COLUMN_STATUS;
-import static android.app.DownloadManager.COLUMN_TITLE;
-import static android.app.DownloadManager.STATUS_PENDING;
-import static android.app.DownloadManager.STATUS_RUNNING;
-
-import android.app.DownloadManager;
 import android.content.Context;
 import android.content.Intent;
-import android.database.Cursor;
 import android.net.Uri;
 
 import androidx.core.content.FileProvider;
@@ -27,23 +19,19 @@ import timber.log.Timber;
  * The installers are downloaded by the application itself in its cache, in an {@code updates}
  * folder: the system download manager could not resolve any host name while the VPN ad blocking
  * was running on some devices. They are listed to be deleted by hand and are cleaned up after each
- * update, with the installers left by the system download manager of previous versions.
+ * update.
  */
 public final class ApkDownloads {
     /**
      * The installers folder, in the application cache (see {@code res/xml/update_paths.xml}).
      */
     private static final String DIRECTORY = "updates";
-    private static final String FILE_PREFIX = "AdAway-";
+    private static final String FILE_PREFIX = "MinatoADB-";
     private static final String FILE_SUFFIX = ".apk";
     /**
      * The suffix of an installer being downloaded.
      */
     static final String PARTIAL_SUFFIX = ".part";
-    /**
-     * The title prefix of the update downloads of the system download manager (previous versions).
-     */
-    private static final String LEGACY_TITLE_PREFIX = "AdAway ";
 
     private ApkDownloads() {
     }
@@ -104,8 +92,7 @@ public final class ApkDownloads {
     }
 
     /**
-     * Delete all the update installers: the downloaded ones, the partial ones and the ones left by
-     * the system download manager of previous versions.
+     * Delete all the update installers: the downloaded ones and the partial ones.
      *
      * @param context The application context.
      * @return The number of deleted installers.
@@ -116,7 +103,6 @@ public final class ApkDownloads {
         if (files != null) {
             removed += remove(files);
         }
-        removed += removeLegacyDownloads(context);
         Timber.i("Removed %d update installer(s).", removed);
         return removed;
     }
@@ -134,46 +120,6 @@ public final class ApkDownloads {
                 .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         context.startActivity(install);
-    }
-
-    /**
-     * Delete the update downloads made with the system download manager by previous versions
-     * (it keeps them in its cache after installation).
-     */
-    private static int removeLegacyDownloads(Context context) {
-        DownloadManager downloadManager = context.getSystemService(DownloadManager.class);
-        if (downloadManager == null) {
-            return 0;
-        }
-        List<Long> ids = new ArrayList<>();
-        // The download manager only returns the downloads of this application
-        try (Cursor cursor = downloadManager.query(new DownloadManager.Query())) {
-            if (cursor == null) {
-                return 0;
-            }
-            int idColumn = cursor.getColumnIndex(COLUMN_ID);
-            int titleColumn = cursor.getColumnIndex(COLUMN_TITLE);
-            int statusColumn = cursor.getColumnIndex(COLUMN_STATUS);
-            while (cursor.moveToNext()) {
-                String title = cursor.getString(titleColumn);
-                int status = cursor.getInt(statusColumn);
-                if (title != null && title.startsWith(LEGACY_TITLE_PREFIX)
-                        && status != STATUS_RUNNING && status != STATUS_PENDING) {
-                    ids.add(cursor.getLong(idColumn));
-                }
-            }
-        } catch (RuntimeException exception) {
-            Timber.w(exception, "Failed to list the legacy update downloads.");
-            return 0;
-        }
-        if (ids.isEmpty()) {
-            return 0;
-        }
-        long[] idArray = new long[ids.size()];
-        for (int i = 0; i < idArray.length; i++) {
-            idArray[i] = ids.get(i);
-        }
-        return downloadManager.remove(idArray);
     }
 
     /**

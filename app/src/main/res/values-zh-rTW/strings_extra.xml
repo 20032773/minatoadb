@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="welcome_battery_title">讓 VPN 持續執行</string>
-    <string name="welcome_battery_summary">有些手機的電池最佳化會在背景把 VPN 關掉。允許 AdAway 在背景執行，廣告才會一直被擋住。</string>
+    <string name="welcome_battery_summary">有些手機的電池最佳化會在背景把 VPN 關掉。允許 MinatoADB 在背景執行，廣告才會一直被擋住。</string>
     <string name="welcome_battery_button">允許在背景執行</string>
     <string name="pref_background_category">背景執行</string>
     <string name="pref_battery_optimization">電池最佳化</string>
-    <string name="pref_battery_optimization_on">已最佳化：系統可能會在背景關掉 VPN。點這裡允許 AdAway 在背景執行。</string>
+    <string name="pref_battery_optimization_on">已最佳化：系統可能會在背景關掉 VPN。點這裡允許 MinatoADB 在背景執行。</string>
     <string name="pref_battery_optimization_off">未最佳化：VPN 可以在背景持續執行。</string>
     <string name="pref_background_restrictions">其他背景限制</string>
-    <string name="pref_background_restrictions_summary">有些手機（例如 ColorOS、MIUI、One UI）有自己的耗電管理：請在應用程式資訊裡允許 AdAway 自動啟動和在背景執行。</string>
+    <string name="pref_background_restrictions_summary">有些手機（例如 ColorOS、MIUI、One UI）有自己的耗電管理：請在應用程式資訊裡允許 MinatoADB 自動啟動和在背景執行。</string>
 
     <string name="pref_vpn_wifi_pause_category">在 Wi-Fi 暫停</string>
     <string name="pref_vpn_wifi_pause">在指定的 Wi-Fi 暫停</string>
@@ -23,7 +23,7 @@
     <string name="pref_vpn_wifi_pause_add_failed">無法讀取 Wi-Fi 名稱：請連上 Wi-Fi、開啟定位並允許位置權限。</string>
     <string name="pref_vpn_wifi_pause_added">已加入 %1$s</string>
     <string name="pref_vpn_wifi_pause_permission_title">位置權限</string>
-    <string name="pref_vpn_wifi_pause_permission_message">Android 只把目前連線的 Wi-Fi 名稱提供給有位置權限的 App。AdAway 只用它來和你的清單比對，不會讀取或傳送你的位置。</string>
+    <string name="pref_vpn_wifi_pause_permission_message">Android 只把目前連線的 Wi-Fi 名稱提供給有位置權限的 App。MinatoADB 只用它來和你的清單比對，不會讀取或傳送你的位置。</string>
     <string name="pref_vpn_wifi_pause_background_title">一律允許</string>
     <string name="pref_vpn_wifi_pause_background_message">VPN 在背景執行，需要「一律允許」位置權限才能讀取 Wi-Fi 名稱。請在下一個畫面選擇「一律允許」。</string>
     <string name="pref_vpn_wifi_pause_permission_continue">繼續</string>

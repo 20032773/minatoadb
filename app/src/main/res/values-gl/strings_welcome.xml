@@ -6,8 +6,8 @@
     <string name="welcome_last_step">Derradeiro paso do asistente</string>
 
     <!-- Method UI -->
-    <string name="welcome_method_header">Benvido a AdAway!</string>
-    <string name="welcome_method_summary">AdAway proporciona dous métodos de bloqueo. Escolle un:</string>
+    <string name="welcome_method_header">Benvido a MinatoADB!</string>
+    <string name="welcome_method_summary">MinatoADB proporciona dous métodos de bloqueo. Escolle un:</string>
 
     <string name="welcome_root_method_text3">Precisa root</string>
 
@@ -15,7 +15,7 @@
     <string name="welcome_vpn_method_text3">Compatibilidade</string>
 
     <string name="welcome_root_missing_title">Precisa ter Android rooteado</string>
-    <string name="welcome_root_missile_description">Podería ser que non se atopara o arquivo su binary ou que AdAway non teña autorización dos permisos root.\n\nIsto sucede cando o teu dispositivo non está rooteado. Podes atopar información sobre como rootear o teu dispositivo en wiki.lineageos.org ou noutros sitios web Android.</string>
+    <string name="welcome_root_missile_description">Podería ser que non se atopara o arquivo su binary ou que MinatoADB non teña autorización dos permisos root.\n\nIsto sucede cando o teu dispositivo non está rooteado. Podes atopar información sobre como rootear o teu dispositivo en wiki.lineageos.org ou noutros sitios web Android.</string>
 
     <string name="welcome_support_button">Doar en PayPal</string>
     <string name="welcome_support_telemetry_summary">Gústanche os bugs? A min tampouco.</string>

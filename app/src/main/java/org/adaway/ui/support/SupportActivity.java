@@ -37,7 +37,7 @@ public class SupportActivity extends AppCompatActivity {
     /**
      * The page of this fork.
      */
-    public static final Uri FORK_LINK = parse("https://github.com/20032773/adaway-a17");
+    public static final Uri FORK_LINK = parse("https://github.com/20032773/minatoadb");
 
     public static void animateHeart(ImageView heartImageView) {
         PropertyValuesHolder growScaleX = PropertyValuesHolder.ofFloat(View.SCALE_X, 1F, 1.2F);

@@ -6,7 +6,7 @@
 
     <!-- Statistics -->
     <string name="stats_title">Statistics</string>
-    <string name="stats_vpn_only">Statistics are only counted in VPN mode: in root mode, the system blocks the requests itself and AdAway does not see them.</string>
+    <string name="stats_vpn_only">Statistics are only counted in VPN mode: in root mode, the system blocks the requests itself and MinatoADB does not see them.</string>
     <string name="stats_today">Blocked today</string>
     <string name="stats_today_summary">of %1$s requests (%2$s)</string>
     <string name="stats_period_summary">Last 30 days: %1$s blocked of %2$s requests (%3$s)</string>

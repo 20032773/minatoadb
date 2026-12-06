@@ -6,8 +6,8 @@
     <string name="welcome_last_step">Zadnji korak čarovnika</string>
 
     <!-- Method UI -->
-    <string name="welcome_method_header">Dobrodošli v AdAway!</string>
-    <string name="welcome_method_summary">AdAway ponuja dva načina zaviranja oglasov. Izberite tistega, ki vam je všeč:</string>
+    <string name="welcome_method_header">Dobrodošli v MinatoADB!</string>
+    <string name="welcome_method_summary">MinatoADB ponuja dva načina zaviranja oglasov. Izberite tistega, ki vam je všeč:</string>
 
     <string name="welcome_root_method_logo">Logotip korena</string>
     <string name="welcome_root_method_title">Zaviranje oglasov\nna osnovi korena</string>
@@ -22,7 +22,7 @@
     <string name="welcome_vpn_method_text3">Združljivost</string>
 
     <string name="welcome_root_missing_title">Potreben je root dostop</string>
-    <string name="welcome_root_missile_description">Dvojiške datoteke \'su\' ni bilo mogoče najti ali pa niste dovolili korenskega dovoljenja za AdAway.\n\nTo se lahko zgodi, če vaša naprava nima dostop do korena. Informacije o tem, kako povezati svojo napravo s korenom, najdete na wiki.lineageos.org ali drugih spletnih straneh za Android.</string>
+    <string name="welcome_root_missile_description">Dvojiške datoteke \'su\' ni bilo mogoče najti ali pa niste dovolili korenskega dovoljenja za MinatoADB.\n\nTo se lahko zgodi, če vaša naprava nima dostop do korena. Informacije o tem, kako povezati svojo napravo s korenom, najdete na wiki.lineageos.org ali drugih spletnih straneh za Android.</string>
 
     <string name="welcome_method_pro_logo">Pro</string>
     <string name="welcome_method_con_logo">Con</string>
@@ -33,7 +33,7 @@
 
     <string name="welcome_sync_header">Sinhronizacija</string>
     <string name="welcome_synced_header">Sinhronizirano!</string>
-    <string name="welcome_sync_summary">AdAway iz spletnih virov prenese oglasna omrežja, ki jih blokira. Kasneje jih lahko prilagodite v nastavitvah.</string>
+    <string name="welcome_sync_summary">MinatoADB iz spletnih virov prenese oglasna omrežja, ki jih blokira. Kasneje jih lahko prilagodite v nastavitvah.</string>
     <string name="welcome_sync_retry_logo">Ponovi sinhronizacijo</string>
     <string name="welcome_sync_error">Sinhronizacija %1$s ni uspela: Želite poskusiti znova?</string>
     <string name="welcome_sync_notifications">Pošilja lahko obvestila prikaza stanja in nadzora zaviranja oglasov ter za obveščanje o razpoložljivih posodobitvah aplikacije (nekaj na leto). Omogočite jih, če želite biti na tekočem.</string>

@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <resources>
-    <string name="update_title">AdAway update</string>
+    <string name="update_title">MinatoADB update</string>
     <!-- Home screen -->
     <string name="update_available">Update available!</string>
 
     <!-- Update activity -->
     <string name="update_up_to_date_header">You are up-to-date</string>
     <string name="update_update_available_header">Update available</string>
-    <string name="update_updating_header">Updating AdAway</string>
+    <string name="update_updating_header">Updating MinatoADB</string>
     <string name="update_update_button">Update now</string>
     <string name="update_check_button">Check again</string>
     <string name="update_checking_header">Checking for updates…</string>
@@ -35,5 +35,5 @@
     <string name="update_sponsor_button">Sponsor</string>
 
     <!-- Notification -->
-    <string name="update_notification_description">Downloading latest AdAway version…</string>
+    <string name="update_notification_description">Downloading latest MinatoADB version…</string>
 </resources>

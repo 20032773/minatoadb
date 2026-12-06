@@ -15,17 +15,17 @@ import java.util.regex.Pattern;
 /**
  * This class is represent an application manifest: the latest release of the application.
  * <p>
- * Releases are read from the GitHub releases of this fork. Their tag is the version name prefixed
- * by {@code v}, like {@code v6.1.4-a17.2}, from which the version code is computed
+ * Releases are read from the GitHub releases of MinatoADB. Their tag is the version name prefixed
+ * by {@code v}, like {@code v7.0.0}, from which the version code is computed
  * (see {@link #getVersionCode(String)}).
  *
  * @author Bruce BUJON (bruce.bujon(at)gmail(dot)com)
  */
 public class Manifest {
     /**
-     * The release tag pattern: {@code v<major>.<minor>.<patch>-a17.<build>}.
+     * The release tag pattern: {@code v<major>.<minor>.<patch>}.
      */
-    private static final Pattern TAG_PATTERN = Pattern.compile("^v?(\\d+)\\.(\\d+)\\.(\\d+)-a17\\.(\\d+)$");
+    private static final Pattern TAG_PATTERN = Pattern.compile("^v?(\\d+)\\.(\\d+)\\.(\\d+)$");
     public final String version;
     public final int versionCode;
     public final String changelog;
@@ -102,8 +102,8 @@ public class Manifest {
     }
 
     /**
-     * Compute the version code of a release tag: {@code v6.1.4-a17.2} gives {@code 6010402}
-     * (major × 1000000 + minor × 10000 + patch × 100 + build).
+     * Compute the version code of a release tag: {@code v7.1.2} gives {@code 7010200}
+     * (major × 1000000 + minor × 10000 + patch × 100).
      *
      * @param tag The release tag.
      * @return The version code, {@code 0} if the tag does not follow the release tag format.
@@ -116,11 +116,10 @@ public class Manifest {
         int major = Integer.parseInt(matcher.group(1));
         int minor = Integer.parseInt(matcher.group(2));
         int patch = Integer.parseInt(matcher.group(3));
-        int build = Integer.parseInt(matcher.group(4));
-        if (minor > 99 || patch > 99 || build > 99) {
+        if (minor > 99 || patch > 99) {
             return 0;
         }
-        return major * 1_000_000 + minor * 10_000 + patch * 100 + build;
+        return major * 1_000_000 + minor * 10_000 + patch * 100;
     }
 
     @Nullable

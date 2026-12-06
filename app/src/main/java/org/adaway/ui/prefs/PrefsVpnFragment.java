@@ -4,7 +4,6 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.location.LocationManager;
-import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -20,7 +19,6 @@ import androidx.annotation.NonNull;
 import androidx.preference.EditTextPreference;
 import androidx.preference.ListPreference;
 import androidx.preference.Preference;
-import androidx.preference.PreferenceFragmentCompat;
 import androidx.preference.SwitchPreferenceCompat;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
@@ -150,7 +148,7 @@ public class PrefsVpnFragment extends M3PreferenceFragment {
     }
 
     private boolean needsBackgroundLocation() {
-        return Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && requireContext()
+        return requireContext()
                 .checkSelfPermission(ACCESS_BACKGROUND_LOCATION) != PackageManager.PERMISSION_GRANTED;
     }
 
@@ -201,7 +199,7 @@ public class PrefsVpnFragment extends M3PreferenceFragment {
 
     private static boolean isLocationEnabled(Context context) {
         LocationManager locationManager = context.getSystemService(LocationManager.class);
-        return locationManager == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.P || locationManager.isLocationEnabled();
+        return locationManager == null || locationManager.isLocationEnabled();
     }
 
     @Override

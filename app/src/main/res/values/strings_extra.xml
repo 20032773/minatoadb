@@ -2,14 +2,14 @@
 <resources>
     <!-- Run in background -->
     <string name="welcome_battery_title">Keep the VPN running</string>
-    <string name="welcome_battery_summary">The battery optimizations of some devices stop the VPN in background. Allow AdAway to run in background so ads stay blocked.</string>
+    <string name="welcome_battery_summary">The battery optimizations of some devices stop the VPN in background. Allow MinatoADB to run in background so ads stay blocked.</string>
     <string name="welcome_battery_button">Allow in background</string>
     <string name="pref_background_category">Run in background</string>
     <string name="pref_battery_optimization">Battery optimization</string>
-    <string name="pref_battery_optimization_on">Optimized: the system may stop the VPN in background. Tap to allow AdAway to run in background.</string>
+    <string name="pref_battery_optimization_on">Optimized: the system may stop the VPN in background. Tap to allow MinatoADB to run in background.</string>
     <string name="pref_battery_optimization_off">Not optimized: the VPN can keep running in background.</string>
     <string name="pref_background_restrictions">Other background restrictions</string>
-    <string name="pref_background_restrictions_summary">Some devices (like ColorOS, MIUI or One UI) have their own battery manager: allow AdAway to auto launch and run in background in the app info.</string>
+    <string name="pref_background_restrictions_summary">Some devices (like ColorOS, MIUI or One UI) have their own battery manager: allow MinatoADB to auto launch and run in background in the app info.</string>
 
     <!-- Pause on Wi-Fi networks -->
     <string name="pref_vpn_wifi_pause_category">Pause on Wi-Fi networks</string>
@@ -25,7 +25,7 @@
     <string name="pref_vpn_wifi_pause_add_failed">Cannot read the Wi-Fi network name: connect to a Wi-Fi network, turn on the location and allow the location permission.</string>
     <string name="pref_vpn_wifi_pause_added">%1$s added</string>
     <string name="pref_vpn_wifi_pause_permission_title">Location permission</string>
-    <string name="pref_vpn_wifi_pause_permission_message">Android only gives the name of the connected Wi-Fi network to the apps with the location permission. AdAway only uses it to compare the network name with your list: the location is never read or sent.</string>
+    <string name="pref_vpn_wifi_pause_permission_message">Android only gives the name of the connected Wi-Fi network to the apps with the location permission. MinatoADB only uses it to compare the network name with your list: the location is never read or sent.</string>
     <string name="pref_vpn_wifi_pause_background_title">Allow all the time</string>
     <string name="pref_vpn_wifi_pause_background_message">The VPN runs in background, so it needs the location allowed all the time to read the Wi-Fi network name. Choose \"Allow all the time\" in the next screen.</string>
     <string name="pref_vpn_wifi_pause_permission_continue">Continue</string>

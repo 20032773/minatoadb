@@ -23,7 +23,9 @@ android {
     namespace 'org.adaway'
 
     defaultConfig {
-        minSdk 26
+        // MinatoADB: a new application, installed alongside the original AdAway (org.adaway)
+        applicationId 'com.minatoadb'
+        minSdk 31
         targetSdk 37
         versionCode libs.versions.appCode.get() as int
         versionName libs.versions.appName.get()

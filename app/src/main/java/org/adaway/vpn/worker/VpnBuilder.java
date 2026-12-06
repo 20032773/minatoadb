@@ -3,8 +3,6 @@ package org.adaway.vpn.worker;
 import static android.app.PendingIntent.FLAG_CANCEL_CURRENT;
 import static android.app.PendingIntent.FLAG_IMMUTABLE;
 import static android.content.pm.ApplicationInfo.FLAG_SYSTEM;
-import static android.os.Build.VERSION.SDK_INT;
-import static android.os.Build.VERSION_CODES.Q;
 import static android.system.OsConstants.AF_INET;
 import static android.system.OsConstants.AF_INET6;
 import static java.util.Collections.emptySet;
@@ -62,15 +60,13 @@ public final class VpnBuilder {
         // Set file descriptor in blocking mode as worker has a dedicated thread
         builder.setBlocking(true);
         // Set the VPN to unmetered
-        if (SDK_INT >= Q) {
-            builder.setMetered(false);
-        }
+        builder.setMetered(false);
         // Explicitly allow both families to prevent a family being blocked if no DNS server is found with it
         builder.allowFamily(AF_INET);
         builder.allowFamily(AF_INET6);
         // Create a new interface.
         ParcelFileDescriptor pfd = builder
-                .setSession("AdAway")
+                .setSession("MinatoADB")
                 .setConfigureIntent(PendingIntent.getActivity(
                         service,
                         1,

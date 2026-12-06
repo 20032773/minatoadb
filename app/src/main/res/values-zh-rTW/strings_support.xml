@@ -3,7 +3,7 @@
     <string name="support_title">支持</string>
     <string name="support_sponsorship_button">成為贊助者</string>
     <string name="support_original_title">支持原作者</string>
-    <string name="support_original_summary">這是 AdAway 的非官方分支，捐款會直接給原作者 Bruce BUJON。</string>
+    <string name="support_original_summary">MinatoADB 以 AdAway 為基礎。捐款會直接給 AdAway 的原作者 Bruce BUJON。</string>
     <string name="support_fork_title">這個分支</string>
     <string name="support_fork_summary">回報問題、查看修改內容或下載新版本。</string>
     <string name="support_fork_button">在 GitHub 開啟</string>

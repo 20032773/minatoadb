@@ -12,7 +12,7 @@
 
     <!--Home-->
     <string name="header_help">歡迎！</string>
-    <string name="text_help">AdAway 是一款免費且開源的軟體，用來阻擋廣告。它會獲取廣告網路的位址並在您的裝置上阻擋它們。\n想了解更多嗎？請查看下面的說明！</string>
+    <string name="text_help">MinatoADB 是一款免費且開源的軟體，用來阻擋廣告。它會獲取廣告網路的位址並在您的裝置上阻擋它們。\n想了解更多嗎？請查看下面的說明！</string>
     <string name="button_show_help">顯示更多說明</string>
     <string name="icon_update_status">更新狀態</string>
     <string name="text_update">這個應用程式會自動下載您所設定的所有 hosts 檔案，與您個人的過濾清單進行合併，並安裝為單一的 hosts 檔案。</string>
@@ -47,7 +47,7 @@
 
     <!--Hosts content-->
     <string name="hosts_header">hosts 檔案</string>
-    <string name="hosts_description">hosts 檔案是一個與系統相關的純文字檔案，主要用於將網站名稱對應到其 IP 位址。AdAway 會管理此檔案的設定。以下是此檔案的首幾行：</string>
+    <string name="hosts_description">hosts 檔案是一個與系統相關的純文字檔案，主要用於將網站名稱對應到其 IP 位址。MinatoADB 會管理此檔案的設定。以下是此檔案的首幾行：</string>
     <string name="hosts_content">正在載入 hosts 檔案內容…</string>
     <string name="hosts_open_button">開啟 hosts 檔案</string>
 
@@ -90,7 +90,7 @@
 
     <!--Apply and Revert Dialogs-->
     <string name="apply_symlink_missing_status">hosts 檔案目標的符號連結遺失</string>
-    <string name="apply_symlink_missing">由您的目標位置到 `/system/etc/hosts` 的符號連結不存在或是錯誤！若非指向正確的檔案，AdAway 將無法正常運作。\n\n您是否嘗試建立新的符號連結？</string>
+    <string name="apply_symlink_missing">由您的目標位置到 `/system/etc/hosts` 的符號連結不存在或是錯誤！若非指向正確的檔案，MinatoADB 將無法正常運作。\n\n您是否嘗試建立新的符號連結？</string>
     <string name="apply_symlink_missing_title">符號連結遺失</string>
     <string name="apply_not_enough_space">分割區剩餘空間不足！\n請在偏好設定中將目標 hosts 檔案更改為 `/data/data/hosts`。</string>
     <string name="apply_not_enough_space_title">空間不足</string>
@@ -109,7 +109,7 @@
     <string name="apply_symlink_fail">Android 系統無法建立符號連結。\n這主要是因為 HTC 手機上一個名為 S-ON 的「功能」！\n\n解決方案是將手機重啟至復原模式，並用 `ln -s /data/data/hosts /system/etc/hosts` 命令建立符號連結。\n\n若仍然不行，請在網路上查找關於 S-OFF 及您的手機型號的資訊。</string>
     <string name="apply_symlink_fail_title">符號連結建立失敗</string>
     <string name="apply_help">請閱讀說明以獲得更多訊息。</string>
-    <string name="apply_apn_proxy">您的 Android 設備設定了 APN 代理！\n在使用如 3G 之類的行動網路時，AdAway 將無法穩定運作。您可以透過設定中移除 APN 代理來停用它。（設定 -> 網路與網際網路 -> 行動網路 -> 進階 -> 存取點名稱，然後清除代理欄位的值）</string>
+    <string name="apply_apn_proxy">您的 Android 設備設定了 APN 代理！\n在使用如 3G 之類的行動網路時，MinatoADB 將無法穩定運作。您可以透過設定中移除 APN 代理來停用它。（設定 -> 網路與網際網路 -> 行動網路 -> 進階 -> 存取點名稱，然後清除代理欄位的值）</string>
     <string name="apply_apn_proxy_title">設定了 APN 代理伺服器！</string>
     <string name="no_connection">網際網路連線無法正常連線</string>
     <string name="no_connection_title">無法連線</string>
@@ -167,7 +167,7 @@
 
     <!--Adware-->
     <string name="adware_header">廣告軟體</string>
-    <string name="adware_description">在此，您可以找到已安裝的廣告軟體和 AdAway 無法阻擋的不良應用程式。這些應用程式可能會使用像是 Airpush 的通知功能，即使應用程式沒有運行，也會彈出通知或更改您的鈴聲。唯一可行的對策是點選清單項目，移除這些不良應用程式。</string>
+    <string name="adware_description">在此，您可以找到已安裝的廣告軟體和 MinatoADB 無法阻擋的不良應用程式。這些應用程式可能會使用像是 Airpush 的通知功能，即使應用程式沒有運行，也會彈出通知或更改您的鈴聲。唯一可行的對策是點選清單項目，移除這些不良應用程式。</string>
     <string name="adware_scanning">掃描中…</string>
     <string name="adware_empty">沒有發現任何廣告軟體！</string>
 
@@ -252,9 +252,9 @@
     <string name="vpn_notification_action_resume">恢復</string>
 
     <!-- Permission -->
-    <string name="permission_group_api_label">AdAway 權限</string>
-    <string name="permission_group_api_description">允許與 AdAway 互動</string>
-    <string name="permission_send_command_label">傳送指令到 AdAway</string>
-    <string name="permission_send_command_description">允許向 AdAway 發送指令，如啟用或禁用系統級廣告攔截</string>
+    <string name="permission_group_api_label">MinatoADB 權限</string>
+    <string name="permission_group_api_description">允許與 MinatoADB 互動</string>
+    <string name="permission_send_command_label">傳送指令到 MinatoADB</string>
+    <string name="permission_send_command_description">允許向 MinatoADB 發送指令，如啟用或禁用系統級廣告攔截</string>
 
 </resources>

@@ -20,7 +20,7 @@ public class CommandReceiver extends BroadcastReceiver {
     /**
      * This action allows to send commands to the application. See {@link Command} for extra values.
      */
-    public static final String SEND_COMMAND_ACTION = "org.adaway.action.SEND_COMMAND";
+    public static final String SEND_COMMAND_ACTION = "com.minatoadb.action.SEND_COMMAND";
     private static final AppExecutors EXECUTORS = AppExecutors.getInstance();
 
     @Override

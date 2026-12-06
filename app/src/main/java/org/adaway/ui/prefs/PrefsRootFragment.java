@@ -1,6 +1,5 @@
 package org.adaway.ui.prefs;
 
-import static android.os.Build.VERSION.SDK_INT;
 import static android.provider.Settings.ACTION_SECURITY_SETTINGS;
 import static android.widget.Toast.LENGTH_SHORT;
 import static org.adaway.ui.prefs.PrefsActivity.PREFERENCE_NOT_FOUND;
@@ -9,7 +8,6 @@ import static org.adaway.util.Constants.PREFS_NAME;
 import static org.adaway.util.WebServerUtils.TEST_URL;
 import static org.adaway.util.WebServerUtils.copyCertificate;
 import static org.adaway.util.WebServerUtils.getWebServerState;
-import static org.adaway.util.WebServerUtils.installCertificate;
 import static org.adaway.util.WebServerUtils.isWebServerRunning;
 import static org.adaway.util.WebServerUtils.startWebServer;
 import static org.adaway.util.WebServerUtils.stopWebServer;
@@ -18,7 +16,6 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.net.Uri;
-import android.os.Build.VERSION_CODES;
 import android.os.Bundle;
 import android.widget.Toast;
 
@@ -26,7 +23,6 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.preference.Preference;
-import androidx.preference.PreferenceFragmentCompat;
 import androidx.preference.SwitchPreferenceCompat;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
@@ -37,7 +33,6 @@ import org.adaway.R;
 import org.adaway.helper.PreferenceHelper;
 import org.adaway.util.AppExecutors;
 
-import java.io.IOException;
 import java.net.Inet4Address;
 import java.net.Inet6Address;
 import java.net.InetAddress;
@@ -254,11 +249,7 @@ public class PrefsRootFragment extends M3PreferenceFragment implements SharedPre
         Preference webServerTest = findPreference(getString(R.string.pref_webserver_certificate_key));
         assert webServerTest != null : PREFERENCE_NOT_FOUND;
         webServerTest.setOnPreferenceClickListener(preference -> {
-            if (SDK_INT < VERSION_CODES.R) {
-                installCertificate(requireContext());
-            } else {
-                this.prepareCertificateLauncher.launch("adaway-webserver-certificate.crt");
-            }
+            this.prepareCertificateLauncher.launch("minatoadb-webserver-certificate.crt");
             return true;
         });
     }

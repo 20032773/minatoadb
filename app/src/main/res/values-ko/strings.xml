@@ -12,7 +12,7 @@
 
     <!--Home-->
     <string name="header_help">환영합니다!</string>
-    <string name="text_help">AdAway는 광고를 막기 위해 고안된 무료 오픈 소스 소프트웨어입니다. 이는 광고들의 네트워크 주소를 찾아 당신의 디바이스에서 막습니다.\n더 알고 싶다면 밑의 도움말을 확인해주세요!</string>
+    <string name="text_help">MinatoADB는 광고를 막기 위해 고안된 무료 오픈 소스 소프트웨어입니다. 이는 광고들의 네트워크 주소를 찾아 당신의 디바이스에서 막습니다.\n더 알고 싶다면 밑의 도움말을 확인해주세요!</string>
     <string name="button_show_help">도움말 더보기</string>
     <string name="icon_update_status">업데이트 상태</string>
     <string name="text_update">지정한 소스의 모든 호스트 파일이 사용자 목록과 다운로드 및 병합되었고 시스템에 하나의 호스트 파일로 설치되었습니다.</string>
@@ -47,7 +47,7 @@
 
     <!--Hosts content-->
     <string name="hosts_header">호스트 파일</string>
-    <string name="hosts_description">호스트 파일은 호스트이름을 IP주소로 변환하는 파일입니다. AdAway에서 처리되는 간단한 텍스트 파일입니다. 파일의 시작은 다음과 같습니다:</string>
+    <string name="hosts_description">호스트 파일은 호스트이름을 IP주소로 변환하는 파일입니다. MinatoADB에서 처리되는 간단한 텍스트 파일입니다. 파일의 시작은 다음과 같습니다:</string>
     <string name="hosts_content">호스트 파일 컨텐츠 불러오는 중…</string>
     <string name="hosts_open_button">호스트 파일 열기</string>
 
@@ -90,7 +90,7 @@
 
     <!--Apply and Revert Dialogs-->
     <string name="apply_symlink_missing_status">호스트 파일 대상에 대한 심링크가 누락 됨</string>
-    <string name="apply_symlink_missing">대상에서 /system/etc/host으로 연결되는 심링크가 존재하지 않거나 올바르지 않습니다! 올바른 파일을 가르키지 않을 경우 AdAway가 작동하지 않습니다.\n\n심링크 생성을 시도하시겠습니까?</string>
+    <string name="apply_symlink_missing">대상에서 /system/etc/host으로 연결되는 심링크가 존재하지 않거나 올바르지 않습니다! 올바른 파일을 가르키지 않을 경우 MinatoADB가 작동하지 않습니다.\n\n심링크 생성을 시도하시겠습니까?</string>
     <string name="apply_symlink_missing_title">심링크가 누락됨</string>
     <string name="apply_not_enough_space">파티션에 공간이 부족합니다!\n환경 설정에서 대상 호스트 파일을 /data/data/hosts로 변경해보십시오.</string>
     <string name="apply_not_enough_space_title">공간 부족</string>
@@ -109,7 +109,7 @@
     <string name="apply_symlink_fail">안드로이드가 심링크를 생성하지 못하였습니다.\n이것은 대부분 HTC 전화기의 S-ON이라 불리는 \'기능\'이 원인입니다!\n\n해결을 위해 전화기를 복구 모드로 부팅한 후 \'ln -s /data/data/hosts /system/etc/hosts\'에서 심링크를 생성하십시오.\n\n이 방법이 작동하지 않을 경우 인터넷에서 S-OFF 및 전화기 기종을 검색하십시오.</string>
     <string name="apply_symlink_fail_title">심링크 생성 실패</string>
     <string name="apply_help">더 많은 정보는 도움말을 참조해주십시오.</string>
-    <string name="apply_apn_proxy">안드로이드에 APN 프록시가 설정되어 있습니다!\nAdAway는 3G와 같은 모바일 네트워크 상에서 안정적으로 작동하지 않습니다. 선택한 APN (설정 앱에서: 네트워크 및 인터넷 -&gt; 모바일 네트워크 -&gt; 고급 -&gt; 액세스 포인트 이름)으로 이동하여 해당 프록시를 비활성화하고 프록시 입력란에 값을 제거할 수 있습니다.</string>
+    <string name="apply_apn_proxy">안드로이드에 APN 프록시가 설정되어 있습니다!\nMinatoADB는 3G와 같은 모바일 네트워크 상에서 안정적으로 작동하지 않습니다. 선택한 APN (설정 앱에서: 네트워크 및 인터넷 -&gt; 모바일 네트워크 -&gt; 고급 -&gt; 액세스 포인트 이름)으로 이동하여 해당 프록시를 비활성화하고 프록시 입력란에 값을 제거할 수 있습니다.</string>
     <string name="apply_apn_proxy_title">APN 프록시가 설정됨!</string>
     <string name="no_connection">인터넷에 연결되지않아 작동하지않습니다</string>
     <string name="no_connection_title">연결 끊김</string>
@@ -166,7 +166,7 @@
 
     <!--Adware-->
     <string name="adware_header">애드웨어</string>
-    <string name="adware_description">여기서 AdAway로 차단되지 않는 불량 애드웨어 앱을 검색할 수 있습니다. 이 앱들은 앱이 실행 중이지 않을 때나 벨소리를 변경할 때도 팝업 형식으로 나타나는 Alrpush 같은 알림을 사용합니다. 사용 가능한 유일한 대책은 목록 아이템을 클릭하여 제거하는 것입니다.</string>
+    <string name="adware_description">여기서 MinatoADB로 차단되지 않는 불량 애드웨어 앱을 검색할 수 있습니다. 이 앱들은 앱이 실행 중이지 않을 때나 벨소리를 변경할 때도 팝업 형식으로 나타나는 Alrpush 같은 알림을 사용합니다. 사용 가능한 유일한 대책은 목록 아이템을 클릭하여 제거하는 것입니다.</string>
     <string name="adware_scanning">스캔중…</string>
     <string name="adware_empty">애드웨어가 없습니다!</string>
 
@@ -249,7 +249,7 @@
     <string name="vpn_notification_action_resume">탭하여 재개</string>
 
     <!-- Permission -->
-    <string name="permission_group_api_label">AdAway의 허가</string>
+    <string name="permission_group_api_label">MinatoADB의 허가</string>
     <string name="permission_group_api_description">Adaway와 상호작용하도록 허용</string>
     <string name="permission_send_command_label">시스템 광고 차단을 활성화하거나 비활성화</string>
     <string name="permission_send_command_description">Adaway에 시스템 전체 광고 차단을 활성화또는 비활성화와 같은 명령을 보낼수 있게 허용</string>

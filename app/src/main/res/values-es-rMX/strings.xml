@@ -12,7 +12,7 @@
 
     <!--Home-->
     <string name="header_help">Te damos la bienvenida</string>
-    <string name="text_help">AdAway es un software gratuito y de código abierto diseñado para bloquear los anuncios. Para ello, recupera las direcciones de red de los anuncios y los bloquea en el dispositivo.\nPara obtener más información, consulta la ayuda más abajo.</string>
+    <string name="text_help">MinatoADB es un software gratuito y de código abierto diseñado para bloquear los anuncios. Para ello, recupera las direcciones de red de los anuncios y los bloquea en el dispositivo.\nPara obtener más información, consulta la ayuda más abajo.</string>
     <string name="button_show_help">Mostrar más ayuda</string>
     <string name="icon_update_status">Actualizar estado</string>
     <string name="text_update">Se descargarán todos los archivos hosts de las fuentes definidas, se combinarán con las listas propias y se instalarán como un solo archivo hosts en el sistema.</string>
@@ -47,7 +47,7 @@
 
     <!--Hosts content-->
     <string name="hosts_header">El archivo hosts</string>
-    <string name="hosts_description">El archivo hosts es un archivo del sistema que permite asignar los nombres de hosts a las direcciones IP. Es un archivo de texto sin formato cuya configuración administra AdAway. Estas son sus primeras líneas:</string>
+    <string name="hosts_description">El archivo hosts es un archivo del sistema que permite asignar los nombres de hosts a las direcciones IP. Es un archivo de texto sin formato cuya configuración administra MinatoADB. Estas son sus primeras líneas:</string>
     <string name="hosts_content">Cargando el contenido del archivo hosts…</string>
     <string name="hosts_open_button">Abrir el archivo hosts</string>
 
@@ -90,7 +90,7 @@
 
     <!--Apply and Revert Dialogs-->
     <string name="apply_symlink_missing_status">Falta el vínculo simbólico al archivo hosts del objetivo</string>
-    <string name="apply_symlink_missing">El vínculo simbólico del objetivo a /system/etc/hosts no existe o es incorrecto. AdAway no funcionará si este vínculo no apunta al archivo correcto.\n\n¿Quieres intentar crear un vínculo simbólico?</string>
+    <string name="apply_symlink_missing">El vínculo simbólico del objetivo a /system/etc/hosts no existe o es incorrecto. MinatoADB no funcionará si este vínculo no apunta al archivo correcto.\n\n¿Quieres intentar crear un vínculo simbólico?</string>
     <string name="apply_symlink_missing_title">Falta el vínculo simbólico</string>
     <string name="apply_not_enough_space">No queda espacio suficiente en la partición.\nIntenta cambiar el archivo hosts objetivo en la configuración a /data/data/hosts.</string>
     <string name="apply_not_enough_space_title">No queda espacio suficiente</string>
@@ -109,7 +109,7 @@
     <string name="apply_symlink_fail">Android no pudo crear el vínculo simbólico.\nEs probable que se deba a una función llamada S-ON de los teléfonos HTC.\n\nPara solucionar este problema, puedes iniciar el teléfono en modo de recuperación y crear el vínculo simbólico desde allí con el comando “ln -s /data/data/hosts /system/etc/hosts”.\n\nSi esta solución no funciona, busca en Internet cómo inhabilitar S-ON en el teléfono.</string>
     <string name="apply_symlink_fail_title">No se pudo crear el vínculo simbólico</string>
     <string name="apply_help">Para obtener más información, consulta la ayuda.</string>
-    <string name="apply_apn_proxy">El dispositivo Android tiene configurado un proxy de APN.\nAdAway no funcionará de manera confiable en redes móviles como 3G. Puedes desactivar el proxy desde el APN seleccionado. Para ello, ve a la app de Configuración &gt; Internet y red &gt; Red móvil &gt; Avanzada &gt; Nombres de puntos de acceso y quita el valor del campo Proxy.</string>
+    <string name="apply_apn_proxy">El dispositivo Android tiene configurado un proxy de APN.\nMinatoADB no funcionará de manera confiable en redes móviles como 3G. Puedes desactivar el proxy desde el APN seleccionado. Para ello, ve a la app de Configuración &gt; Internet y red &gt; Red móvil &gt; Avanzada &gt; Nombres de puntos de acceso y quita el valor del campo Proxy.</string>
     <string name="apply_apn_proxy_title">Se detectó un proxy de APN</string>
     <string name="no_connection">La conexión a Internet no funciona.</string>
     <string name="no_connection_title">No hay conexión</string>
@@ -166,7 +166,7 @@
 
     <!--Adware-->
     <string name="adware_header">Adware</string>
-    <string name="adware_description">En esta sección, encontrarás el adware y las aplicaciones maliciosas que AdAway no puede bloquear. Por ejemplo, algunas de estas apps pueden usar notificaciones push que aparecen cuando la app no está en ejecución o incluso cambiar el tono de llamada. La única forma de solucionar estos problemas es desinstalar esas apps. Para ello, selecciónalas en esta lista.</string>
+    <string name="adware_description">En esta sección, encontrarás el adware y las aplicaciones maliciosas que MinatoADB no puede bloquear. Por ejemplo, algunas de estas apps pueden usar notificaciones push que aparecen cuando la app no está en ejecución o incluso cambiar el tono de llamada. La única forma de solucionar estos problemas es desinstalar esas apps. Para ello, selecciónalas en esta lista.</string>
     <string name="adware_scanning">Analizando…</string>
     <string name="adware_empty">No se encontró adware.</string>
 
@@ -257,9 +257,9 @@
     <string name="vpn_notification_action_resume">Presiona para continuar</string>
 
     <!-- Permission -->
-    <string name="permission_group_api_label">AdAway permisos</string>
-    <string name="permission_group_api_description">Permite interactuar con AdAway</string>
+    <string name="permission_group_api_label">MinatoADB permisos</string>
+    <string name="permission_group_api_description">Permite interactuar con MinatoADB</string>
     <string name="permission_send_command_label">Habilitar e inhabilitar el bloqueo de anuncios del sistema</string>
-    <string name="permission_send_command_description">Permite enviar comandos a AdAway como habilitar o deshabilitar el bloqueo de anuncios en todo el sistema</string>
+    <string name="permission_send_command_description">Permite enviar comandos a MinatoADB como habilitar o deshabilitar el bloqueo de anuncios en todo el sistema</string>
 
 </resources>

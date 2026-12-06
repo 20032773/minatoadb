@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">AdAway A17</string>
+    <string name="app_name">MinatoADB</string>
     <string name="app_description">Open Source annonsblockerare</string>
-    <string name="app_logo">AdAway-logotyp</string>
+    <string name="app_logo">MinatoADB-logotyp</string>
 </resources>

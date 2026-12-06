@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="welcome_battery_title">让 VPN 持续运行</string>
-    <string name="welcome_battery_summary">有些手机的电池优化会在后台把 VPN 关掉。允许 AdAway 在后台运行，广告才会一直被拦截。</string>
+    <string name="welcome_battery_summary">有些手机的电池优化会在后台把 VPN 关掉。允许 MinatoADB 在后台运行，广告才会一直被拦截。</string>
     <string name="welcome_battery_button">允许在后台运行</string>
     <string name="pref_background_category">后台运行</string>
     <string name="pref_battery_optimization">电池优化</string>
-    <string name="pref_battery_optimization_on">已优化：系统可能会在后台关掉 VPN。点击这里允许 AdAway 在后台运行。</string>
+    <string name="pref_battery_optimization_on">已优化：系统可能会在后台关掉 VPN。点击这里允许 MinatoADB 在后台运行。</string>
     <string name="pref_battery_optimization_off">未优化：VPN 可以在后台持续运行。</string>
     <string name="pref_background_restrictions">其他后台限制</string>
-    <string name="pref_background_restrictions_summary">有些手机（例如 ColorOS、MIUI、One UI）有自己的耗电管理：请在应用信息里允许 AdAway 自启动和后台运行。</string>
+    <string name="pref_background_restrictions_summary">有些手机（例如 ColorOS、MIUI、One UI）有自己的耗电管理：请在应用信息里允许 MinatoADB 自启动和后台运行。</string>
 
     <string name="pref_vpn_wifi_pause_category">在 Wi-Fi 暂停</string>
     <string name="pref_vpn_wifi_pause">在指定的 Wi-Fi 暂停</string>
@@ -23,7 +23,7 @@
     <string name="pref_vpn_wifi_pause_add_failed">无法读取 Wi-Fi 名称：请连接 Wi-Fi、开启定位并允许位置权限。</string>
     <string name="pref_vpn_wifi_pause_added">已添加 %1$s</string>
     <string name="pref_vpn_wifi_pause_permission_title">位置权限</string>
-    <string name="pref_vpn_wifi_pause_permission_message">Android 只把当前连接的 Wi-Fi 名称提供给有位置权限的应用。AdAway 只用它和你的列表比对，不会读取或发送你的位置。</string>
+    <string name="pref_vpn_wifi_pause_permission_message">Android 只把当前连接的 Wi-Fi 名称提供给有位置权限的应用。MinatoADB 只用它和你的列表比对，不会读取或发送你的位置。</string>
     <string name="pref_vpn_wifi_pause_background_title">始终允许</string>
     <string name="pref_vpn_wifi_pause_background_message">VPN 在后台运行，需要“始终允许”位置权限才能读取 Wi-Fi 名称。请在下一个界面选择“始终允许”。</string>
     <string name="pref_vpn_wifi_pause_permission_continue">继续</string>

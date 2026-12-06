@@ -10,15 +10,15 @@
         android:required="false" />
 
     <permission-group
-        android:name="org.adaway.permission-group.API"
+        android:name="com.minatoadb.permission-group.API"
         android:description="@string/permission_group_api_description"
         android:label="@string/permission_group_api_label" />
 
     <permission
-        android:name="org.adaway.permission.SEND_COMMAND"
+        android:name="com.minatoadb.permission.SEND_COMMAND"
         android:description="@string/permission_send_command_description"
         android:label="@string/permission_send_command_label"
-        android:permissionGroup="org.adaway.permission-group.API"
+        android:permissionGroup="com.minatoadb.permission-group.API"
         android:protectionLevel="dangerous" />
 
     <supports-screens
@@ -190,9 +190,9 @@
         <receiver
             android:name=".broadcast.CommandReceiver"
             android:exported="true"
-            android:permission="org.adaway.permission.SEND_COMMAND">
+            android:permission="com.minatoadb.permission.SEND_COMMAND">
             <intent-filter>
-                <action android:name="org.adaway.action.SEND_COMMAND" />
+                <action android:name="com.minatoadb.action.SEND_COMMAND" />
             </intent-filter>
         </receiver>
         <receiver

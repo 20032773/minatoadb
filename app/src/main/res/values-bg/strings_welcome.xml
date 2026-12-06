@@ -6,8 +6,8 @@
     <string name="welcome_last_step">Последна стъпка на помощника</string>
 
     <!-- Method UI -->
-    <string name="welcome_method_header">Добре дошли от AdAway!</string>
-    <string name="welcome_method_summary">AdAway предлага два метода за спиране на реклами.
+    <string name="welcome_method_header">Добре дошли от MinatoADB!</string>
+    <string name="welcome_method_summary">MinatoADB предлага два метода за спиране на реклами.
 Изберете предпочитания от вас:</string>
 
     <string name="welcome_root_method_logo">Логотип на суперпотребител</string>
@@ -23,12 +23,12 @@
     <string name="welcome_vpn_method_text3">Съвместимост</string>
 
     <string name="welcome_root_missing_title">Изисква се Android с достъп до суперпотребител</string>
-    <string name="welcome_root_missile_description">Изпълниимият файл на su не е намерен или AdAway няма разрешение за достъп до правата на суперпотребителя.\n\n
+    <string name="welcome_root_missile_description">Изпълниимият файл на su не е намерен или MinatoADB няма разрешение за достъп до правата на суперпотребителя.\n\n
 Това може да се случи, когато тройството ви няма достъп до суперпотребителя. Можете да намерите информация как да получите достъп до него на устройството си в wiki.lineageos.org или в други страници за Android.</string>
 
     <string name="welcome_vpn_alwayson_title">Настроен е винаги включен VPN</string>
-    <string name="welcome_vpn_alwayson_description">AdAway откри, че друга VPN услуга има активна настройка „Винаги включен VPN“.\n\nТова не позволява на AdAway да поиска достъп до VPN. Изключете „Винаги включен VPN“ на съответната VPN услуга и опитайте отново.</string>
-    <string name="welcome_vpn_alwayson_blocked_description">AdAway не можа да поиска VPN достъп.\n\nТова може да се дължи на факта, че друга VPN услуга има активна настройка „Винаги включен VPN“. Проверете дали някоя VPN услуга има включена тази настройка и я изключете, преди да опитате отново.</string>
+    <string name="welcome_vpn_alwayson_description">MinatoADB откри, че друга VPN услуга има активна настройка „Винаги включен VPN“.\n\nТова не позволява на MinatoADB да поиска достъп до VPN. Изключете „Винаги включен VPN“ на съответната VPN услуга и опитайте отново.</string>
+    <string name="welcome_vpn_alwayson_blocked_description">MinatoADB не можа да поиска VPN достъп.\n\nТова може да се дължи на факта, че друга VPN услуга има активна настройка „Винаги включен VPN“. Проверете дали някоя VPN услуга има включена тази настройка и я изключете, преди да опитате отново.</string>
     <string name="welcome_vpn_alwayson_settings_action">Настройки на VPN</string>
 
     <string name="welcome_method_pro_logo">Предимства</string>
@@ -40,7 +40,7 @@
 
     <string name="welcome_sync_header">Синхронизиране</string>
     <string name="welcome_synced_header">Синхронизирано!</string>
-    <string name="welcome_sync_summary">AdAway изтегля от отдалечени източници рекламните мрежи, които да спира. По-късно ще можете да ги променяте в настройките.</string>
+    <string name="welcome_sync_summary">MinatoADB изтегля от отдалечени източници рекламните мрежи, които да спира. По-късно ще можете да ги променяте в настройките.</string>
     <string name="welcome_sync_retry_logo">Повторно синхронизиране</string>
     <string name="welcome_sync_error">Грешка при синхронизиране: %1$s Повторен опит?</string>
     <string name="welcome_sync_notifications">Може да показва известия за състоянието и да ви известява за налични обновявания (няколко пъти в годината). Включете ги, за да научаеате последните промени.</string>

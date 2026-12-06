@@ -9,6 +9,11 @@
     <string name="update_update_available_header">Update available</string>
     <string name="update_updating_header">Updating AdAway</string>
     <string name="update_update_button">Update now</string>
+    <string name="update_check_button">Check again</string>
+    <string name="update_checking_header">Checking for updates…</string>
+    <string name="update_checking_button">Checking…</string>
+    <string name="update_check_failed_header">Could not check for updates</string>
+    <string name="update_check_failed">Could not reach GitHub. Check your connection and try again.</string>
     <string name="update_progress_label">%1$s / %2$s</string>
     <string name="update_complete_label">Complete</string>
     <string name="update_last_changelog_title">Last changes</string>

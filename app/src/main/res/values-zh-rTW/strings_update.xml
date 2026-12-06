@@ -9,6 +9,11 @@
     <string name="update_update_available_header">有更新</string>
     <string name="update_updating_header">正在更新 AdAway</string>
     <string name="update_update_button">現在更新</string>
+    <string name="update_check_button">重新檢查</string>
+    <string name="update_checking_header">正在檢查更新…</string>
+    <string name="update_checking_button">檢查中…</string>
+    <string name="update_check_failed_header">無法檢查更新</string>
+    <string name="update_check_failed">無法連線到 GitHub，請確認網路後再試一次。</string>
     <string name="update_progress_label">%1$s / %2$s</string>
     <string name="update_complete_label">完成</string>
     <string name="update_last_changelog_title">最近更改</string>

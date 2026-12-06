@@ -35,11 +35,49 @@ public class UpdateViewModel extends AdwareViewModel {
     private static final Executor NETWORK_IO = AppExecutors.getInstance().networkIO();
     private final UpdateModel updateModel;
     private final MutableLiveData<DownloadStatus> downloadProgress;
+    private final MutableLiveData<Boolean> checking;
+    private final MutableLiveData<Boolean> checkFailed;
 
     public UpdateViewModel(@NonNull Application application) {
         super(application);
         this.updateModel = ((AdAwayApplication) application).getUpdateModel();
         this.downloadProgress = new MutableLiveData<>();
+        this.checking = new MutableLiveData<>(false);
+        this.checkFailed = new MutableLiveData<>(false);
+    }
+
+    /**
+     * Whether the releases are being checked.
+     *
+     * @return {@code true} while checking for an update.
+     */
+    public LiveData<Boolean> isChecking() {
+        return this.checking;
+    }
+
+    /**
+     * Whether the last check failed (no network, GitHub unreachable or rate limited).
+     *
+     * @return {@code true} if the last check failed.
+     */
+    public LiveData<Boolean> hasCheckFailed() {
+        return this.checkFailed;
+    }
+
+    /**
+     * Check the releases again for an application update.
+     */
+    public void checkForUpdate() {
+        if (Boolean.TRUE.equals(this.checking.getValue())) {
+            return;
+        }
+        this.checking.setValue(true);
+        this.checkFailed.setValue(false);
+        NETWORK_IO.execute(() -> {
+            boolean checked = this.updateModel.checkForUpdate();
+            this.checkFailed.postValue(!checked);
+            this.checking.postValue(false);
+        });
     }
 
     public LiveData<Manifest> getAppManifest() {
@@ -48,6 +86,11 @@ public class UpdateViewModel extends AdwareViewModel {
 
     public void update() {
         long downloadId = this.updateModel.update();
+        if (downloadId == -1) {
+            // No release to download: report a failed download instead of polling forever
+            this.downloadProgress.setValue(null);
+            return;
+        }
         NETWORK_IO.execute(() -> trackProgress(downloadId));
     }
 

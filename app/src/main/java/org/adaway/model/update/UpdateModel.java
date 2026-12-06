@@ -103,13 +103,16 @@ public class UpdateModel {
 
     /**
      * Check if there is an update available.
+     *
+     * @return {@code true} if the releases could be checked, {@code false} otherwise (network error).
      */
-    public void checkForUpdate() {
+    public boolean checkForUpdate() {
         Manifest manifest = downloadManifest();
         // Notify update
         if (manifest != null) {
             this.manifest.postValue(manifest);
         }
+        return manifest != null;
     }
 
     private OkHttpClient buildHttpClient() {

@@ -92,6 +92,18 @@
                         android:visibility="gone"
                         app:icon="@drawable/ic_get_app_24dp" />
 
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/checkButton"
+                        style="@style/Widget.Material3Expressive.Button.OutlinedButton"
+                        android:layout_width="match_parent"
+                        android:layout_height="56dp"
+                        android:layout_marginTop="12dp"
+                        android:text="@string/update_check_button"
+                        android:textColor="?attr/colorOnPrimaryContainer"
+                        app:icon="@drawable/ic_sync_24dp"
+                        app:iconTint="?attr/colorOnPrimaryContainer"
+                        app:strokeColor="?attr/colorOnPrimaryContainer" />
+
                     <com.google.android.material.progressindicator.LinearProgressIndicator
                         android:id="@+id/downloadProgressBar"
                         style="@style/Widget.Material3Expressive.LinearProgressIndicator.Wavy"

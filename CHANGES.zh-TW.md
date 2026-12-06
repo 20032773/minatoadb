@@ -274,6 +274,12 @@ MinatoADB 是以 [AdAway](https://github.com/AdAway/AdAway) 為基礎的個人�
   指原專案與 AdAway 官方清單的地方保留 AdAway（例如「AdAway 官方 hosts」、支持原作者的說明）。
 - 程式內部的 Java 套件名稱仍是 `org.adaway`，以便和原專案對照。
 
+### 開始改用 Kotlin
+- 建置加入 Kotlin 2.5.0（Android Gradle 外掛內建的 Kotlin 支援）與 kotlinx-coroutines 1.11.0。
+- 統計頁（含長條圖）與網域檢查頁改用 Kotlin 寫：背景工作改用協程（`lifecycleScope`），
+  統計頁只在畫面顯示時每 3 秒更新；網域名稱的整理移到獨立的 `DomainNames`，測試也改成 Kotlin。
+- 其他程式仍是 Java，之後改到哪個檔再逐步換成 Kotlin，兩者可以混用。
+
 ## 8. 授權
 
 - 本分支與官方相同，以 GPL-3.0 授權；修改內容依 GPL-3.0 第 5(a) 條標示於本文件與提交紀錄。

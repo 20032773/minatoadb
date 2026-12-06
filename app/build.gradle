@@ -143,6 +143,8 @@ dependencies {
     implementation 'androidx.work:work-runtime:2.12.0'
     implementation 'com.google.android.material:material:1.14.0'
 
+    // Kotlin coroutines (the screens written in Kotlin)
+    implementation libs.kotlinx.coroutines.android
     // Collections related
     implementation libs.guava
     // Network related

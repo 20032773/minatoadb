@@ -5,6 +5,8 @@ buildscript {
 
     dependencies {
         classpath libs.gradle
+        // Kotlin compiler used by the built-in Kotlin support of the Android Gradle plugin
+        classpath libs.kotlin.gradle.plugin
     }
 }
 

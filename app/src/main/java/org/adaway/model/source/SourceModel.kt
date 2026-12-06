@@ -26,6 +26,7 @@ import org.adaway.model.error.HostError.NO_CONNECTION
 import org.adaway.model.error.HostErrorException
 import org.adaway.model.git.GitHostsSource
 import timber.log.Timber
+import java.io.File
 import java.io.IOException
 import java.io.InputStream
 import java.net.HttpURLConnection.HTTP_NOT_MODIFIED
@@ -37,6 +38,7 @@ import java.time.format.DateTimeFormatter.RFC_1123_DATE_TIME
 import java.time.format.DateTimeParseException
 import java.time.format.FormatStyle.MEDIUM
 import java.time.temporal.ChronoUnit.WEEKS
+import java.util.concurrent.TimeUnit.SECONDS
 
 /**
  * This class is the model to represent hosts source management.
@@ -44,15 +46,17 @@ import java.time.temporal.ChronoUnit.WEEKS
  * @author Bruce BUJON (bruce.bujon(at)gmail(dot)com)
  */
 class SourceModel(private val context: Context) {
+    private val database: AppDatabase
     private val hostsSourceDao: HostsSourceDao
     private val hostListItemDao: HostListItemDao
     private val hostEntryDao: HostEntryDao
     private val _updateAvailable: MutableStateFlow<Boolean> = MutableStateFlow(false)
     private val _state: MutableStateFlow<String> = MutableStateFlow("")
+    @Volatile
     private var cachedHttpClient: OkHttpClient? = null
 
     init {
-        val database = AppDatabase.getInstance(context)
+        database = AppDatabase.getInstance(context)
         hostsSourceDao = database.hostsSourceDao()
         hostListItemDao = database.hostsListItemDao()
         hostEntryDao = database.hostEntryDao()
@@ -247,11 +251,15 @@ class SourceModel(private val context: Context) {
         hostEntryDao.sync()
     }
 
+    @Synchronized
     private fun getHttpClient(): OkHttpClient {
         var client = cachedHttpClient
         if (client == null) {
+            val cacheDir = File(context.cacheDir, HTTP_CACHE_DIR).apply { mkdirs() }
             client = OkHttpClient.Builder()
-                .cache(Cache(context.cacheDir, CACHE_SIZE))
+                .cache(Cache(cacheDir, CACHE_SIZE))
+                .connectTimeout(15, SECONDS)
+                .readTimeout(30, SECONDS)
                 .build()
             cachedHttpClient = client
         }
@@ -321,10 +329,26 @@ class SourceModel(private val context: Context) {
     private fun parseSourceInputStream(hostsSource: HostsSource, inputStream: InputStream) {
         setState(R.string.status_parse_source, hostsSource.label)
         val startTime = System.currentTimeMillis()
-        SourceLoader(hostsSource).parse(inputStream, hostListItemDao)
+        // Wrap clear + streaming insert in a single transaction so mid-download I/O errors
+        // automatically roll back and preserve the previous valid rules for this source.
+        var streamError: IOException? = null
+        try {
+            database.runInTransaction {
+                try {
+                    SourceLoader(hostsSource).parse(inputStream, hostListItemDao)
+                } catch (e: IOException) {
+                    streamError = e
+                    throw RollbackForIoException()
+                }
+            }
+        } catch (_: RollbackForIoException) {
+            throw streamError!!
+        }
         val endTime = System.currentTimeMillis()
         Timber.i("Parsed %s in %ds", hostsSource.url, (endTime - startTime) / 1000)
     }
+
+    private class RollbackForIoException : RuntimeException()
 
     /**
      * Enable all hosts sources, except the optional built-in ones the user has to pick.
@@ -353,6 +377,7 @@ class SourceModel(private val context: Context) {
          * The HTTP client cache size (100Mo).
          */
         private const val CACHE_SIZE = 100L * 1024L * 1024L
+        private const val HTTP_CACHE_DIR = "hosts_http_cache"
         private const val LAST_MODIFIED_HEADER = "Last-Modified"
         private const val IF_NONE_MATCH_HEADER = "If-None-Match"
         private const val IF_MODIFIED_SINCE_HEADER = "If-Modified-Since"

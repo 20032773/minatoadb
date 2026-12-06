@@ -11,6 +11,20 @@ MinatoADB 是以 [AdAway](https://github.com/AdAway/AdAway) 為基礎的個人�
 
 ---
 
+## 7.2.2：官方 Material 3 Expressive 全面升級 + 資料庫原子交易與底層加固
+- **全面對齊 Google 官方 Material 3 Expressive（`androidx.compose.material3:1.5.0`）**：
+  - `MinatoTheme` 升級為官方 `MaterialExpressiveTheme` + `MotionScheme.expressive()`（啟用 M3E 彈簧物理動態曲線），補齊 AdAway 紅備援色票的完整 Tonal Surface Container 階層。
+  - `ExpressiveShapes` 改用官方 `MaterialShapes`（`Circle`、`Cookie9Sided`、`Cookie12Sided`、`SoftBurst`、`Heart`、`Sunny`），`MorphingExpressiveBadge` 改由 `MaterialTheme.motionScheme.slowSpatialSpec()` 彈簧驅動變形。
+  - 全 App 10 個畫面全面替換為官方 `LinearWavyProgressIndicator`（波浪進度條）與 `LoadingIndicator` / `ContainedLoadingIndicator`（幾何變形載入器），取代舊版靜態進度條與轉圈圈。
+  - 首頁、更新頁、支持頁加入 M3E 按壓變形按鈕（`ButtonDefaults.shapes()`）、更新頁 32dp 狀態卡與 `Cookie12Sided` ↔ `SoftBurst` 變形徽章、支持頁 `Cookie9Sided` ↔ `Heart` 變形愛心徽章。
+- **資料庫原子性與底層穩定度加固**：
+  - `HostEntryDao.sync()` 與 `HostsSourceDao.toggleEnabled()` 補齊 `@Transaction`，消除同步重整期間短暫空表與開關不同步的風險。
+  - `SourceModel.parseSourceInputStream()` 將清除舊規則與串流寫入包進單一資料庫交易，若大清單下載途中斷線將自動回滾並保留原本可用規則。
+  - `SourceModel` 的 OkHttp 快取獨立移至 `cache/hosts_http_cache`（不再與 `cache/updates` 共用根目錄），並補齊執行緒同步與連線/讀取逾時。
+  - `DohClient` 的 Bootstrap DNS 快取改為依 `hostname` 索引（支援重導向），並為 UDP 接收迴圈加上總截止時間上限。
+
+---
+
 ## 7.2.1：轉場動畫、HomeViewModel、Type-Safe Navigation 與底層串流/協程優化
 - **消除二級頁面返回主頁動畫跳動**：
   - 新增 `HomeViewModel` 以 `SharingStarted.Eagerly` 快取阻擋/允許/導向統計數、來源狀態與私人 DNS 偵測，返回主頁第一幀即呈現正確數值與版面。

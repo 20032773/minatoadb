@@ -1,3 +1,5 @@
+@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
+
 package org.adaway.ui.compose.prefs
 
 import android.Manifest.permission.ACCESS_BACKGROUND_LOCATION
@@ -44,8 +46,10 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.SelectAll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ContainedLoadingIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -482,7 +486,7 @@ fun PrefsMainScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
-                    CircularProgressIndicator()
+                    ContainedLoadingIndicator()
                     Text(
                         text = stringResource(
                             R.string.pref_ad_block_method_switching,
@@ -1159,7 +1163,7 @@ fun PrefsExcludedAppsScreen(onBack: () -> Unit) {
                     modifier = Modifier.fillMaxSize(),
                     contentAlignment = Alignment.Center
                 ) {
-                    CircularProgressIndicator()
+                    ContainedLoadingIndicator()
                 }
             } else {
                 LazyColumn(modifier = Modifier.fillMaxSize()) {
@@ -1305,7 +1309,7 @@ fun PrefsRootScreen(onBack: () -> Unit) {
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    CircularProgressIndicator(modifier = Modifier.height(20.dp).width(20.dp), strokeWidth = 2.dp)
+                    LoadingIndicator(modifier = Modifier.height(24.dp).width(24.dp))
                     Text(
                         text = stringResource(R.string.hosts_content),
                         style = MaterialTheme.typography.bodyMedium

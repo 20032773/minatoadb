@@ -1,3 +1,5 @@
+@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
+
 package org.adaway.ui.compose.update
 
 import android.text.format.DateFormat
@@ -21,16 +23,19 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.SystemUpdate
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ContainedLoadingIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
@@ -64,6 +69,8 @@ import org.adaway.AdAwayApplication
 import org.adaway.R
 import org.adaway.model.update.ApkDownloads
 import org.adaway.model.update.Manifest
+import org.adaway.ui.compose.theme.ExpressiveShapes
+import org.adaway.ui.compose.theme.MorphingExpressiveBadge
 import timber.log.Timber
 import java.io.IOException
 import java.util.Date
@@ -189,9 +196,10 @@ fun UpdateScreen(onBack: () -> Unit) {
             val currentManifest = manifest
             val updateAvailable = currentManifest != null && currentManifest.updateAvailable
 
-            // Status & Check card
+            // Status & Check card (M3E hero card + morphing badge + wavy progress)
             Card(
                 modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(32.dp),
                 colors = CardDefaults.cardColors(
                     containerColor = if (updateAvailable) {
                         MaterialTheme.colorScheme.primaryContainer
@@ -208,28 +216,35 @@ fun UpdateScreen(onBack: () -> Unit) {
                 ) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        horizontalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
                         if (isChecking) {
-                            CircularProgressIndicator(
-                                modifier = Modifier.size(32.dp),
-                                strokeWidth = 3.dp
-                            )
+                            ContainedLoadingIndicator(modifier = Modifier.size(56.dp))
                         } else {
-                            Icon(
-                                imageVector = if (updateAvailable) {
-                                    Icons.Filled.SystemUpdate
-                                } else {
-                                    Icons.Filled.CheckCircle
-                                },
-                                contentDescription = null,
-                                modifier = Modifier.size(32.dp),
-                                tint = if (updateAvailable) {
-                                    MaterialTheme.colorScheme.onPrimaryContainer
-                                } else {
+                            MorphingExpressiveBadge(
+                                targetShape = if (updateAvailable) ExpressiveShapes.SOFT_BURST else ExpressiveShapes.COOKIE_12,
+                                containerColor = if (updateAvailable) {
                                     MaterialTheme.colorScheme.primary
-                                }
-                            )
+                                } else {
+                                    MaterialTheme.colorScheme.secondaryContainer
+                                },
+                                modifier = Modifier.size(56.dp)
+                            ) {
+                                Icon(
+                                    imageVector = if (updateAvailable) {
+                                        Icons.Filled.SystemUpdate
+                                    } else {
+                                        Icons.Filled.CheckCircle
+                                    },
+                                    contentDescription = null,
+                                    modifier = Modifier.size(28.dp),
+                                    tint = if (updateAvailable) {
+                                        MaterialTheme.colorScheme.onPrimary
+                                    } else {
+                                        MaterialTheme.colorScheme.onSecondaryContainer
+                                    }
+                                )
+                            }
                         }
                         Column {
                             val headerText = when {
@@ -265,7 +280,7 @@ fun UpdateScreen(onBack: () -> Unit) {
                     if (isDownloading) {
                         if (totalBytes > 0L) {
                             val progress = (downloadedBytes.toFloat() / totalBytes.toFloat()).coerceIn(0f, 1f)
-                            LinearProgressIndicator(
+                            LinearWavyProgressIndicator(
                                 progress = { progress },
                                 modifier = Modifier.fillMaxWidth()
                             )
@@ -278,7 +293,7 @@ fun UpdateScreen(onBack: () -> Unit) {
                                 style = MaterialTheme.typography.bodySmall
                             )
                         } else {
-                            LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                            LinearWavyProgressIndicator(modifier = Modifier.fillMaxWidth())
                         }
                     } else {
                         Row(
@@ -286,7 +301,8 @@ fun UpdateScreen(onBack: () -> Unit) {
                         ) {
                             if (updateAvailable) {
                                 Button(
-                                    onClick = { downloadAndInstall(currentManifest) }
+                                    onClick = { downloadAndInstall(currentManifest) },
+                                    shapes = ButtonDefaults.shapes()
                                 ) {
                                     Icon(
                                         imageVector = Icons.Filled.Download,
@@ -299,7 +315,8 @@ fun UpdateScreen(onBack: () -> Unit) {
                             }
                             OutlinedButton(
                                 enabled = !isChecking,
-                                onClick = { checkForUpdates() }
+                                onClick = { checkForUpdates() },
+                                shapes = ButtonDefaults.shapes()
                             ) {
                                 Icon(
                                     imageVector = Icons.Filled.Refresh,

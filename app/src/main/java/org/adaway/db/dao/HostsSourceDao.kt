@@ -5,6 +5,7 @@ import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Transaction
 import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
 import org.adaway.db.entity.HostsSource
@@ -28,6 +29,7 @@ interface HostsSourceDao {
     @Query("SELECT * FROM hosts_sources WHERE enabled = 1 AND id != 1 ORDER BY url ASC")
     fun getEnabled(): List<HostsSource>
 
+    @Transaction
     fun toggleEnabled(source: HostsSource) {
         val id = source.id
         val enabled = !source.isEnabled

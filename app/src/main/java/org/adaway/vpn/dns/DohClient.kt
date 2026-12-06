@@ -19,6 +19,9 @@ import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.net.SocketTimeoutException
 import java.net.UnknownHostException
+import java.util.Locale
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.TimeUnit.MILLISECONDS
 import java.util.concurrent.TimeUnit.SECONDS
 import java.util.concurrent.atomic.AtomicInteger
 
@@ -33,14 +36,14 @@ class DohClient(
     private val dnsServerMapper: DnsServerMapper,
     val url: HttpUrl
 ) {
+    private data class BootstrapCacheEntry(
+        val addresses: List<InetAddress>,
+        val timestampMs: Long
+    )
+
     private val client: OkHttpClient
     private val bootstrapQueryId = AtomicInteger(1)
-
-    @Volatile
-    private var bootstrapAddresses: List<InetAddress>? = null
-
-    @Volatile
-    private var bootstrapTime: Long = 0
+    private val bootstrapCache = ConcurrentHashMap<String, BootstrapCacheEntry>()
 
     init {
         val dispatcher = Dispatcher().apply {
@@ -97,7 +100,7 @@ class DohClient(
      * Forget the pooled connections and resolved server addresses after a network change.
      */
     fun resetConnections() {
-        bootstrapAddresses = null
+        bootstrapCache.clear()
         client.connectionPool.evictAll()
     }
 
@@ -113,9 +116,11 @@ class DohClient(
     @Throws(UnknownHostException::class)
     private fun lookup(hostname: String): List<InetAddress> {
         NativeDns.parseInetAddress(hostname)?.let { return listOf(it) }
-        val cached = bootstrapAddresses
-        if (cached != null && System.currentTimeMillis() - bootstrapTime < BOOTSTRAP_CACHE_DURATION_MS) {
-            return cached
+        val key = hostname.lowercase(Locale.ROOT)
+        val cached = bootstrapCache[key]
+        val now = System.currentTimeMillis()
+        if (cached != null && now - cached.timestampMs < BOOTSTRAP_CACHE_DURATION_MS) {
+            return cached.addresses
         }
         for (dnsServer in dnsServerMapper.upstreamDnsServers) {
             val addresses = ArrayList<InetAddress>()
@@ -123,14 +128,13 @@ class DohClient(
             addresses.addAll(resolve(dnsServer, hostname, NativeDns.TYPE_AAAA))
             if (addresses.isNotEmpty()) {
                 Timber.d("Resolved DNS over HTTPS server %s as %s.", hostname, addresses)
-                bootstrapAddresses = addresses
-                bootstrapTime = System.currentTimeMillis()
+                bootstrapCache[key] = BootstrapCacheEntry(addresses, System.currentTimeMillis())
                 return addresses
             }
         }
         if (cached != null) {
             Timber.w("Failed to resolve DNS over HTTPS server %s, use previous addresses.", hostname)
-            return cached
+            return cached.addresses
         }
         throw UnknownHostException("Failed to resolve DNS over HTTPS server $hostname")
     }
@@ -138,13 +142,21 @@ class DohClient(
     private fun resolve(dnsServer: InetAddress, hostname: String, type: Int): List<InetAddress> {
         val queryId = bootstrapQueryId.getAndIncrement() and 0xFFFF
         val queryData = NativeDns.buildDnsQuery(queryId, hostname, type) ?: return emptyList()
+        val deadlineNanos = System.nanoTime() + MILLISECONDS.toNanos(BOOTSTRAP_TIMEOUT_MS.toLong())
         try {
             DatagramSocket().use { socket ->
                 vpnService?.protect(socket)
-                socket.soTimeout = BOOTSTRAP_TIMEOUT_MS
                 socket.send(DatagramPacket(queryData, queryData.size, dnsServer, 53))
                 val buffer = ByteArray(4096)
                 while (true) {
+                    val remainingMs = MILLISECONDS.convert(
+                        deadlineNanos - System.nanoTime(),
+                        java.util.concurrent.TimeUnit.NANOSECONDS
+                    ).toInt()
+                    if (remainingMs <= 0) {
+                        break
+                    }
+                    socket.soTimeout = remainingMs
                     val packet = DatagramPacket(buffer, buffer.size)
                     socket.receive(packet)
                     val response = buffer.copyOf(packet.length)

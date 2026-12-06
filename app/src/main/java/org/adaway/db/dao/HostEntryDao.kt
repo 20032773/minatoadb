@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Transaction
 import org.adaway.db.entity.HostEntry
 import org.adaway.db.entity.HostListItem
 import org.adaway.db.entity.ListType
@@ -32,8 +33,9 @@ interface HostEntryDao {
     fun redirectHost(redirection: HostEntry)
 
     /**
-     * Synchronize the host entries based on the current hosts lists table records.
+     * Synchronize the host entries based on the current hosts lists table records atomically.
      */
+    @Transaction
     fun sync() {
         clear()
         importBlocked()

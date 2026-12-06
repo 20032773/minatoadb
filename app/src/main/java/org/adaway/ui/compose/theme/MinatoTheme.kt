@@ -2,7 +2,9 @@ package org.adaway.ui.compose.theme
 
 import android.content.Context
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.MaterialExpressiveTheme
+import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
@@ -68,6 +70,11 @@ private val AdAwayLightColorScheme = lightColorScheme(
     onSurface = Color(0xFF231918),
     surfaceVariant = Color(0xFFF5DDDA),
     onSurfaceVariant = Color(0xFF534341),
+    surfaceContainerLowest = Color(0xFFFFFFFF),
+    surfaceContainerLow = Color(0xFFFFF0EE),
+    surfaceContainer = Color(0xFFFCEAE7),
+    surfaceContainerHigh = Color(0xFFF7E4E1),
+    surfaceContainerHighest = Color(0xFFF1DFDC),
     outline = Color(0xFF857370),
     outlineVariant = Color(0xFFD8C2BF),
     inverseSurface = Color(0xFF392E2C),
@@ -98,6 +105,11 @@ private val AdAwayDarkColorScheme = darkColorScheme(
     onSurface = Color(0xFFF1DFDD),
     surfaceVariant = Color(0xFF534341),
     onSurfaceVariant = Color(0xFFD8C2BF),
+    surfaceContainerLowest = Color(0xFF140C0B),
+    surfaceContainerLow = Color(0xFF231918),
+    surfaceContainer = Color(0xFF271D1C),
+    surfaceContainerHigh = Color(0xFF322826),
+    surfaceContainerHighest = Color(0xFF3D3231),
     outline = Color(0xFFA08C8A),
     outlineVariant = Color(0xFF534341),
     inverseSurface = Color(0xFFF1DFDD),
@@ -105,6 +117,7 @@ private val AdAwayDarkColorScheme = darkColorScheme(
     inversePrimary = Color(0xFFB71C1C)
 )
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun MinatoTheme(
     content: @Composable () -> Unit
@@ -130,8 +143,9 @@ fun MinatoTheme(
         if (darkTheme) AdAwayDarkColorScheme else AdAwayLightColorScheme
     }
 
-    MaterialTheme(
+    MaterialExpressiveTheme(
         colorScheme = colorScheme,
+        motionScheme = MotionScheme.expressive(),
         content = content
     )
 }

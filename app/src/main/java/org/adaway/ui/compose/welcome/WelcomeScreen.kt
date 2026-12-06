@@ -1,3 +1,5 @@
+@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
+
 package org.adaway.ui.compose.welcome
 
 import android.app.Activity
@@ -32,10 +34,12 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ContainedLoadingIndicator
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.LinearWavyProgressIndicator
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
@@ -73,6 +77,8 @@ import org.adaway.helper.PreferenceHelper
 import org.adaway.model.adblocking.AdBlockMethod
 import org.adaway.model.error.HostError
 import org.adaway.model.error.HostErrorException
+import org.adaway.ui.compose.theme.ExpressiveShapes
+import org.adaway.ui.compose.theme.MorphingExpressiveBadge
 import timber.log.Timber
 
 @Composable
@@ -203,7 +209,7 @@ fun WelcomeScreen(
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.primary
                 )
-                LinearProgressIndicator(
+                LinearWavyProgressIndicator(
                     progress = { (currentStep + 1) / 3f },
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -430,10 +436,7 @@ private fun MethodOptionCard(
                     modifier = Modifier.weight(1f)
                 )
                 if (loading) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(20.dp),
-                        strokeWidth = 2.dp
-                    )
+                    LoadingIndicator(modifier = Modifier.size(28.dp))
                 }
             }
             highlights.forEach { bullet ->
@@ -471,15 +474,25 @@ private fun InitialSyncStep(
         else -> MaterialTheme.colorScheme.onSecondaryContainer
     }
 
-    Surface(shape = MaterialTheme.shapes.large, color = containerColor) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = contentColor,
-            modifier = Modifier
-                .padding(14.dp)
-                .size(36.dp)
-        )
+    if (isSyncing) {
+        ContainedLoadingIndicator(modifier = Modifier.size(64.dp))
+    } else {
+        MorphingExpressiveBadge(
+            targetShape = when {
+                syncSucceeded -> ExpressiveShapes.SOFT_BURST
+                syncError != null -> ExpressiveShapes.COOKIE_9
+                else -> ExpressiveShapes.COOKIE_12
+            },
+            containerColor = containerColor,
+            modifier = Modifier.size(64.dp)
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = contentColor,
+                modifier = Modifier.size(32.dp)
+            )
+        }
     }
 
     Text(
@@ -499,7 +512,7 @@ private fun InitialSyncStep(
     )
 
     if (isSyncing) {
-        LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+        LinearWavyProgressIndicator(modifier = Modifier.fillMaxWidth())
         if (statusText.isNotBlank()) {
             Text(
                 text = statusText,

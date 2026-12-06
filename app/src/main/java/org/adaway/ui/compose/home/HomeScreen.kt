@@ -32,10 +32,12 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
@@ -94,7 +96,7 @@ import java.text.NumberFormat
 private const val GITHUB_PROJECT_URL = "https://github.com/20032773/minatoadb"
 private const val PAUSE_DURATION_MS = 5L * 60L * 1000L
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun HomeScreen(
     onNavigateHosts: () -> Unit,
@@ -497,7 +499,7 @@ fun HomeScreen(
                 }
                 val heroContainerColor by animateColorAsState(
                     targetValue = targetHeroContainer,
-                    animationSpec = tween(400),
+                    animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
                     label = "heroContainer"
                 )
                 val heroContentColor = when {
@@ -622,7 +624,7 @@ fun HomeScreen(
                             Button(
                                 onClick = { toggleAdBlocking() },
                                 enabled = !isBusy,
-                                shape = CircleShape,
+                                shapes = ButtonDefaults.shapes(),
                                 contentPadding = PaddingValues(horizontal = 16.dp),
                                 modifier = Modifier
                                     .weight(1f)
@@ -647,7 +649,7 @@ fun HomeScreen(
                                 FilledTonalButton(
                                     onClick = { togglePause() },
                                     enabled = !isBusy,
-                                    shape = CircleShape,
+                                    shapes = ButtonDefaults.shapes(),
                                     contentPadding = PaddingValues(horizontal = 16.dp),
                                     modifier = Modifier
                                         .weight(1f)

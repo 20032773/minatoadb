@@ -123,6 +123,7 @@ public final class VpnServiceControls {
         VpnServiceHeartbeat.stop(context);
         // Forget the VPN was wanted, even if the service is not running any more
         PreferenceHelper.setVpnServiceStatus(context, STOPPED);
+        PreferenceHelper.setVpnStartedAt(context, 0);
         // Stop the service
         Intent intent = new Intent(context, VpnService.class);
         STOP.appendToIntent(intent);

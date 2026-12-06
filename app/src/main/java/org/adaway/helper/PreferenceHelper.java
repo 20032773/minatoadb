@@ -269,6 +269,33 @@ public final class PreferenceHelper {
         editor.apply();
     }
 
+    private static final String VPN_STARTED_AT_KEY = "vpnStartedAt";
+
+    /**
+     * Get when the user turned the VPN ad blocking on.
+     *
+     * @param context The application context.
+     * @return The wall clock time the VPN was started at (in milliseconds), {@code 0} if not started.
+     */
+    public static long getVpnStartedAt(Context context) {
+        SharedPreferences prefs = context.getSharedPreferences(Constants.PREFS_NAME, Context.MODE_PRIVATE);
+        return prefs.getLong(VPN_STARTED_AT_KEY, 0);
+    }
+
+    /**
+     * Set when the user turned the VPN ad blocking on.
+     *
+     * @param context   The application context.
+     * @param startedAt The wall clock time the VPN was started at (in milliseconds), {@code 0} to clear it.
+     */
+    public static void setVpnStartedAt(Context context, long startedAt) {
+        SharedPreferences prefs = context.getApplicationContext().getSharedPreferences(
+                Constants.PREFS_NAME,
+                Context.MODE_PRIVATE
+        );
+        prefs.edit().putLong(VPN_STARTED_AT_KEY, startedAt).apply();
+    }
+
     public static boolean getVpnServiceOnBoot(Context context) {
         SharedPreferences prefs = context.getSharedPreferences(
                 Constants.PREFS_NAME,

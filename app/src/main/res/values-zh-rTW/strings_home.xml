@@ -60,4 +60,5 @@
     <string name="drawer_check_app_update">檢查 App 更新</string>
     <string name="home_status_paused_title">已暫停</string>
     <string name="home_status_paused_remaining">剩餘 %1$s・%2$s 恢復</string>
+    <string name="home_status_running_for">%1$s・已開啟 %2$s</string>
 </resources>

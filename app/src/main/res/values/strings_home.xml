@@ -62,4 +62,5 @@
     <string name="drawer_check_app_update">Check for app update</string>
     <string name="home_status_paused_title">Paused</string>
     <string name="home_status_paused_remaining">%1$s left · resumes at %2$s</string>
+    <string name="home_status_running_for">%1$s · on for %2$s</string>
 </resources>

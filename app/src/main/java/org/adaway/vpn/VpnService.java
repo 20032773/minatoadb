@@ -232,6 +232,12 @@ public class VpnService extends android.net.VpnService implements Handler.Callba
 
     private void startVpn() {
         Timber.d("Starting VPN service…");
+        // Keep the start time when the system restarts the service, reset it when the user (or the boot) starts it
+        long startedAt = PreferenceHelper.getVpnStartedAt(this);
+        long bootTime = System.currentTimeMillis() - android.os.SystemClock.elapsedRealtime();
+        if (!PreferenceHelper.getVpnServiceStatus(this).isStarted() || startedAt < bootTime) {
+            PreferenceHelper.setVpnStartedAt(this, System.currentTimeMillis());
+        }
         PreferenceHelper.setVpnServiceStatus(this, RUNNING);
         updateVpnStatus(STARTING);
         this.vpnWorker.start();
@@ -242,6 +248,7 @@ public class VpnService extends android.net.VpnService implements Handler.Callba
         Timber.d("Stopping VPN service…");
         cancelReconnect();
         PreferenceHelper.setVpnServiceStatus(this, STOPPED);
+        PreferenceHelper.setVpnStartedAt(this, 0);
         this.vpnWorker.stop();
         ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE);
         stopSelf();
@@ -319,6 +326,14 @@ public class VpnService extends android.net.VpnService implements Handler.Callba
                     .setChronometerCountDown(true)
                     .setShowWhen(true)
                     .setWhen(pausedUntil);
+        } else if (status == RUNNING) {
+            // Running: show for how long, drawn by the system (no work for the app)
+            long startedAt = PreferenceHelper.getVpnStartedAt(this);
+            if (startedAt > 0) {
+                builder.setUsesChronometer(true)
+                        .setShowWhen(true)
+                        .setWhen(startedAt);
+            }
         }
         switch (status) {
             case RUNNING:

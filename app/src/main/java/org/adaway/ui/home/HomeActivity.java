@@ -77,6 +77,12 @@ public class HomeActivity extends AppCompatActivity {
     private OnBackPressedCallback onBackPressedCallback;
     private boolean privateDnsWarned;
     private final Handler statusHandler = new Handler(Looper.getMainLooper());
+    /**
+     * The task refreshing the status subtitle every second (pause countdown or VPN running time),
+     * {@code null} if none. It only runs while the screen is visible.
+     */
+    @Nullable
+    private Runnable statusTicker;
     private MorphShapeDrawable statusShape;
     private boolean dynamicColors;
     private AdBlockMethod adBlockMethod;
@@ -330,9 +336,19 @@ public class HomeActivity extends AppCompatActivity {
     }
 
     @Override
-    protected void onDestroy() {
+    protected void onStart() {
+        super.onStart();
+        if (this.statusTicker != null) {
+            this.statusHandler.removeCallbacks(this.statusTicker);
+            this.statusHandler.post(this.statusTicker);
+        }
+    }
+
+    @Override
+    protected void onStop() {
+        // Do not refresh the status while not visible
         this.statusHandler.removeCallbacksAndMessages(null);
-        super.onDestroy();
+        super.onStop();
     }
 
     private boolean showFragment(@IdRes int actionId) {
@@ -463,11 +479,14 @@ public class HomeActivity extends AppCompatActivity {
         content.statusTitleTextView.setTextColor(onContainerColor);
         content.statusSubtitleTextView.setTextColor(onContainerColor);
         content.statusSubtitleTextView.setText(getMethodLabel());
-        // Pause countdown, refreshed every second
+        // Pause countdown or VPN running time, refreshed every second while visible
         this.statusHandler.removeCallbacksAndMessages(null);
+        this.statusTicker = null;
+        long vpnStartedAt = PreferenceHelper.getAdBlockMethod(this) == VPN ?
+                PreferenceHelper.getVpnStartedAt(this) : 0;
         if (paused) {
             content.pauseProgressIndicator.setVisibility(View.VISIBLE);
-            this.statusHandler.post(new Runnable() {
+            this.statusTicker = new Runnable() {
                 @Override
                 public void run() {
                     long remaining = pausedUntil - System.currentTimeMillis();
@@ -483,9 +502,24 @@ public class HomeActivity extends AppCompatActivity {
                             (int) (1000 * remaining / org.adaway.model.adblocking.AdBlockModel.PAUSE_DURATION_MS), false);
                     HomeActivity.this.statusHandler.postDelayed(this, remaining % 1000 + 10);
                 }
-            });
+            };
         } else {
             content.pauseProgressIndicator.setVisibility(View.GONE);
+            if (adBlocked && vpnStartedAt > 0) {
+                String method = getMethodLabel();
+                this.statusTicker = new Runnable() {
+                    @Override
+                    public void run() {
+                        long elapsed = Math.max(0, System.currentTimeMillis() - vpnStartedAt);
+                        content.statusSubtitleTextView.setText(getString(R.string.home_status_running_for,
+                                method, android.text.format.DateUtils.formatElapsedTime(elapsed / 1000)));
+                        HomeActivity.this.statusHandler.postDelayed(this, 1000 - elapsed % 1000 + 10);
+                    }
+                };
+            }
+        }
+        if (this.statusTicker != null && getLifecycle().getCurrentState().isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED)) {
+            this.statusHandler.post(this.statusTicker);
         }
         // Morph the badge into the shape of the new state, with a small spring-like spin
         if (this.statusShape == null) {

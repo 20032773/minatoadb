@@ -82,13 +82,18 @@ public class DomainCheckActivity extends AppCompatActivity {
     }
 
     /**
-     * Normalize a typed domain: lower case, without scheme, path, port or wildcard.
+     * Normalize a typed domain: lower case, without scheme, path, port or wildcard, with the full
+     * width characters of CJK input methods turned to ASCII and internationalized names to punycode
+     * (as in the hosts sources).
      *
      * @param input The typed domain or URL.
-     * @return The domain.
+     * @return The domain, an empty string if it is not a valid domain.
      */
     static String normalize(String input) {
-        String host = input.trim().toLowerCase(Locale.ROOT);
+        String host = java.text.Normalizer.normalize(input, java.text.Normalizer.Form.NFKC)
+                .replace('。', '.')
+                .trim()
+                .toLowerCase(Locale.ROOT);
         int scheme = host.indexOf("://");
         if (scheme != -1) {
             host = host.substring(scheme + 3);
@@ -113,7 +118,13 @@ public class DomainCheckActivity extends AppCompatActivity {
         while (host.endsWith(".")) {
             host = host.substring(0, host.length() - 1);
         }
-        return host;
+        try {
+            host = java.net.IDN.toASCII(host, java.net.IDN.ALLOW_UNASSIGNED).toLowerCase(Locale.ROOT);
+        } catch (IllegalArgumentException e) {
+            return "";
+        }
+        // Only keep host names made of letters, digits, hyphens, underscores and dots
+        return host.matches("[a-z0-9_.-]+") ? host : "";
     }
 
     /**

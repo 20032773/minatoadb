@@ -11,7 +11,7 @@ MinatoADB 是以 [AdAway](https://github.com/AdAway/AdAway) 為基礎的個人�
 
 ---
 
-## Rust 分支（`rust`，尚未發布）
+## 7.1.0：DNS 封包處理改用 Rust
 - VPN 模式的 DNS 封包處理改用 **Rust**（`dnscore/`，函式庫 `minato_dns`，Rust 1.100）：讀取 App 送進通道的 DNS 查詢、
   產生阻擋 / 重新導向的回應、把上游回應包回 IP / UDP 封包，都由 Rust 處理，透過 JNI（`NativeDns`）呼叫；
   要不要阻擋仍由 Java 決定。
@@ -20,6 +20,7 @@ MinatoADB 是以 [AdAway](https://github.com/AdAway/AdAway) 為基礎的個人�
 - Gradle 用 NDK 的 clang 為 4 種 ABI 交叉編譯（Android 12、16 KB 對齊），另外編一份電腦版給 JVM 單元測試載入。
 - 測試：Rust 12 個（含 10 萬個隨機封包）、Java 53 個（含透過 Rust 處理的 4 萬個隨機封包）；APK 約 29.3 MB（少了 pcap4j）。
 - 阻擋回應的 SOA 名稱改為 `minatoadb.vpn.invalid`；回應只帶原本的問題，不再帶回查詢的 EDNS 記錄。
+- 實機（OnePlus / ColorOS，Android 17）：VPN 模式阻擋、統計與 App 辨識、Wi-Fi ↔ 行動網路切換都正常，沒有崩潰；Root 模式不受影響。
 
 ---
 

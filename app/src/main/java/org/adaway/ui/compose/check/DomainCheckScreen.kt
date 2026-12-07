@@ -77,6 +77,7 @@ import org.adaway.db.entity.ListType
 import org.adaway.model.error.HostErrorException
 import org.adaway.model.vpn.VpnModel
 import org.adaway.ui.check.DomainNames
+import org.adaway.ui.compose.theme.rememberMinatoHaptics
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -98,10 +99,12 @@ fun DomainCheckScreen(
     var hasChecked by remember { mutableStateOf(false) }
     var verdictEntry by remember { mutableStateOf<HostEntry?>(null) }
     var matchingRules by remember { mutableStateOf<List<HostRuleMatch>>(emptyList()) }
+    val haptics = rememberMinatoHaptics()
 
     suspend fun performCheck(rawInput: String) {
         val normalized = DomainNames.normalize(rawInput)
         if (normalized.isEmpty()) {
+            haptics.reject()
             isInvalid = true
             hasChecked = false
             return
@@ -121,6 +124,7 @@ fun DomainCheckScreen(
         matchingRules = rules
         hasChecked = true
         isChecking = false
+        haptics.tick()
     }
 
     LaunchedEffect(initialDomain) {
@@ -131,6 +135,7 @@ fun DomainCheckScreen(
 
     fun updateUserRule(type: ListType?) {
         if (checkedHost.isBlank()) return
+        haptics.confirm()
         scope.launch {
             withContext(Dispatchers.IO) {
                 val dao = db.hostsListItemDao()

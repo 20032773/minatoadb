@@ -100,6 +100,8 @@ import org.adaway.model.backup.BackupImporter
 import org.adaway.model.error.HostErrorException
 import org.adaway.model.source.SourceUpdateService
 import org.adaway.model.update.ApkUpdateService
+import org.adaway.ui.compose.theme.HapticsController
+import org.adaway.ui.compose.theme.rememberMinatoHaptics
 import org.adaway.util.Constants
 import org.adaway.util.log.DiagnosticLog
 import org.adaway.vpn.VpnServiceControls
@@ -129,6 +131,7 @@ fun PrefsMainScreen(
 
     var darkThemeModeKey by remember { mutableStateOf(PreferenceHelper.getDarkThemeModeKey(context)) }
     var dynamicColors by remember { mutableStateOf(PreferenceHelper.getDynamicColors(context)) }
+    var hapticFeedbackEnabled by remember { mutableStateOf(PreferenceHelper.getHapticFeedback(context)) }
     var adBlockMethod by remember { mutableStateOf(PreferenceHelper.getAdBlockMethod(context)) }
     var debugEnabled by remember { mutableStateOf(PreferenceHelper.getDebugEnabled(context)) }
     var diagnosticLogEnabled by remember { mutableStateOf(PreferenceHelper.getDiagnosticLogEnabled(context)) }
@@ -306,6 +309,16 @@ fun PrefsMainScreen(
                     }
                 )
             }
+
+            PreferenceSwitchRow(
+                title = stringResource(R.string.pref_haptic_feedback),
+                summary = stringResource(R.string.pref_haptic_feedback_summary),
+                checked = hapticFeedbackEnabled,
+                onCheckedChange = { enabled ->
+                    hapticFeedbackEnabled = enabled
+                    HapticsController.setEnabled(context, enabled)
+                }
+            )
 
             PreferenceRow(
                 title = stringResource(R.string.pref_language),
@@ -1166,6 +1179,7 @@ fun PrefsExcludedAppsScreen(onBack: () -> Unit) {
                     ContainedLoadingIndicator()
                 }
             } else {
+                val haptics = rememberMinatoHaptics()
                 LazyColumn(modifier = Modifier.fillMaxSize()) {
                     items(filteredApps, key = { it.packageName }) { app ->
                         val isExcluded = app.packageName in excludedPackages
@@ -1188,6 +1202,7 @@ fun PrefsExcludedAppsScreen(onBack: () -> Unit) {
                                 Checkbox(
                                     checked = isExcluded,
                                     onCheckedChange = { checked ->
+                                        haptics.toggle(checked)
                                         val updated = if (checked) {
                                             excludedPackages + app.packageName
                                         } else {
@@ -1198,6 +1213,7 @@ fun PrefsExcludedAppsScreen(onBack: () -> Unit) {
                                 )
                             },
                             modifier = Modifier.clickable {
+                                haptics.toggle(!isExcluded)
                                 val updated = if (isExcluded) {
                                     excludedPackages - app.packageName
                                 } else {
@@ -1658,19 +1674,24 @@ private fun PreferenceSwitchRow(
     enabled: Boolean = true,
     onCheckedChange: (Boolean) -> Unit
 ) {
+    val haptics = rememberMinatoHaptics()
+    fun handleToggle(newChecked: Boolean) {
+        haptics.toggle(newChecked)
+        onCheckedChange(newChecked)
+    }
     ListItem(
         headlineContent = { Text(title) },
         supportingContent = summary?.let { { Text(it) } },
         trailingContent = {
             Switch(
                 checked = checked,
-                onCheckedChange = onCheckedChange,
+                onCheckedChange = ::handleToggle,
                 enabled = enabled
             )
         },
         modifier = Modifier
             .alpha(if (enabled) 1f else 0.38f)
-            .clickable(enabled = enabled) { onCheckedChange(!checked) }
+            .clickable(enabled = enabled) { handleToggle(!checked) }
     )
 }
 
@@ -1682,6 +1703,7 @@ private fun <T> RadioSelectionDialog(
     onSelect: (T) -> Unit,
     onDismiss: () -> Unit
 ) {
+    val haptics = rememberMinatoHaptics()
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
@@ -1691,13 +1713,19 @@ private fun <T> RadioSelectionDialog(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clickable { onSelect(value) }
+                            .clickable {
+                                haptics.tick()
+                                onSelect(value)
+                            }
                             .padding(vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         RadioButton(
                             selected = value == selectedValue,
-                            onClick = { onSelect(value) }
+                            onClick = {
+                                haptics.tick()
+                                onSelect(value)
+                            }
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(text = label, style = MaterialTheme.typography.bodyLarge)
@@ -1724,6 +1752,7 @@ private fun TextInputDialog(
     onConfirm: (String) -> Unit,
     onDismiss: () -> Unit
 ) {
+    val haptics = rememberMinatoHaptics()
     var text by remember(initialValue) { mutableStateOf(initialValue) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
 
@@ -1759,8 +1788,10 @@ private fun TextInputDialog(
                 onClick = {
                     val error = validate(text)
                     if (error != null) {
+                        haptics.reject()
                         errorMessage = error
                     } else {
+                        haptics.confirm()
                         onConfirm(text)
                     }
                 }

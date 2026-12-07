@@ -71,6 +71,7 @@ import org.adaway.db.entity.HostListItem
 import org.adaway.db.entity.HostsSource
 import org.adaway.db.entity.ListType
 import org.adaway.model.error.HostErrorException
+import org.adaway.ui.compose.theme.rememberMinatoHaptics
 import org.adaway.util.Clipboard
 import org.adaway.util.RegexUtils
 
@@ -83,6 +84,7 @@ fun ListsScreen(initialTab: Int = 0, onBack: () -> Unit) {
     val app = context.applicationContext as AdAwayApplication
     val db = remember(context) { AppDatabase.getInstance(context) }
     val scope = rememberCoroutineScope()
+    val haptics = rememberMinatoHaptics()
 
     val tabs = remember { listOf(ListType.BLOCKED, ListType.ALLOWED, ListType.REDIRECTED) }
     var selectedTab by rememberSaveable { mutableIntStateOf(initialTab.coerceIn(0, 2)) }
@@ -150,7 +152,10 @@ fun ListsScreen(initialTab: Int = 0, onBack: () -> Unit) {
             )
         },
         floatingActionButton = {
-            FloatingActionButton(onClick = { showAddDialog = true }) {
+            FloatingActionButton(onClick = {
+                haptics.click()
+                showAddDialog = true
+            }) {
                 Icon(
                     imageVector = Icons.Default.Add,
                     contentDescription = stringResource(R.string.lists_add)
@@ -172,7 +177,10 @@ fun ListsScreen(initialTab: Int = 0, onBack: () -> Unit) {
                     }
                     Tab(
                         selected = selectedTab == index,
-                        onClick = { selectedTab = index },
+                        onClick = {
+                            if (selectedTab != index) haptics.tick()
+                            selectedTab = index
+                        },
                         text = { Text(stringResource(titleRes)) }
                     )
                 }
@@ -257,14 +265,19 @@ fun ListsScreen(initialTab: Int = 0, onBack: () -> Unit) {
                     items(displayedItems, key = { it.id }) { item ->
                         HostListItemCard(
                             item = item,
-                            onCopy = { Clipboard.copyHostToClipboard(context, item.host) },
+                            onCopy = {
+                                haptics.tick()
+                                Clipboard.copyHostToClipboard(context, item.host)
+                            },
                             onToggleEnabled = {
+                                val nextEnabled = !item.isEnabled
+                                haptics.toggle(nextEnabled)
                                 scope.launch(Dispatchers.IO) {
                                     val updated = HostListItem().apply {
                                         id = item.id
                                         host = item.host
                                         type = item.type
-                                        isEnabled = !item.isEnabled
+                                        isEnabled = nextEnabled
                                         redirection = item.redirection
                                         sourceId = item.sourceId
                                     }
@@ -275,6 +288,7 @@ fun ListsScreen(initialTab: Int = 0, onBack: () -> Unit) {
                             },
                             onEdit = { editingItem = item },
                             onDelete = {
+                                haptics.confirm()
                                 scope.launch(Dispatchers.IO) {
                                     db.hostsListItemDao().delete(item)
                                     syncAndApply()

@@ -71,6 +71,7 @@ import org.adaway.model.update.ApkDownloads
 import org.adaway.model.update.Manifest
 import org.adaway.ui.compose.theme.ExpressiveShapes
 import org.adaway.ui.compose.theme.MorphingExpressiveBadge
+import org.adaway.ui.compose.theme.rememberMinatoHaptics
 import timber.log.Timber
 import java.io.IOException
 import java.util.Date
@@ -96,6 +97,7 @@ fun UpdateScreen(onBack: () -> Unit) {
     var totalBytes by remember { mutableLongStateOf(-1L) }
 
     var downloads by remember { mutableStateOf<List<ApkDownloads.Download>>(emptyList()) }
+    val haptics = rememberMinatoHaptics()
 
     fun refreshDownloads() {
         scope.launch {
@@ -107,6 +109,7 @@ fun UpdateScreen(onBack: () -> Unit) {
 
     fun checkForUpdates() {
         if (isChecking || isDownloading) return
+        haptics.click()
         isChecking = true
         checkFailed = false
         scope.launch {
@@ -115,7 +118,10 @@ fun UpdateScreen(onBack: () -> Unit) {
             }
             isChecking = false
             checkFailed = !ok
-            if (!ok) {
+            if (ok) {
+                haptics.confirm()
+            } else {
+                haptics.reject()
                 snackbarHostState.showSnackbar(context.getString(R.string.update_check_failed))
             }
         }
@@ -123,6 +129,7 @@ fun UpdateScreen(onBack: () -> Unit) {
 
     fun downloadAndInstall(targetManifest: Manifest) {
         if (isDownloading) return
+        haptics.click()
         isDownloading = true
         downloadedBytes = 0L
         totalBytes = -1L

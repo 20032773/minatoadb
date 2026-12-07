@@ -57,4 +57,6 @@
     <string name="welcome_open_app_info">開啟應用程式資訊</string>
     <string name="welcome_done_title">設定完成！</string>
     <string name="welcome_done_root_summary">MinatoADB 已完成 Root 模式設定並可開始阻擋廣告。你可以隨時從首頁管理 Hosts 來源、自訂清單與各項偏好設定。</string>
+    <string name="pref_haptic_feedback">觸覺回饋</string>
+    <string name="pref_haptic_feedback_summary">切換開關、分頁與點按操作按鈕時提供 Material 3 Expressive 細膩震動回饋。</string>
 </resources>

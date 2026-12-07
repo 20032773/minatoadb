@@ -51,6 +51,7 @@ import androidx.compose.runtime.setValue
 import kotlinx.coroutines.delay
 import org.adaway.ui.compose.theme.ExpressiveShapes
 import org.adaway.ui.compose.theme.MorphingExpressiveBadge
+import org.adaway.ui.compose.theme.rememberMinatoHaptics
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -129,9 +130,13 @@ private fun HelpTopicCard(
     body: String,
     initiallyExpanded: Boolean = false
 ) {
+    val haptics = rememberMinatoHaptics()
     var expanded by remember { mutableStateOf(initiallyExpanded) }
     Card(
-        onClick = { expanded = !expanded },
+        onClick = {
+            haptics.tick()
+            expanded = !expanded
+        },
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
         colors = CardDefaults.elevatedCardColors()
@@ -251,8 +256,12 @@ fun SupportScreen(
                         text = stringResource(R.string.support_fork_summary),
                         style = MaterialTheme.typography.bodySmall
                     )
+                    val haptics = rememberMinatoHaptics()
                     Button(
-                        onClick = { openExternalUrl(context, MINATOADB_GITHUB_URL) },
+                        onClick = {
+                            haptics.click()
+                            openExternalUrl(context, MINATOADB_GITHUB_URL)
+                        },
                         shapes = ButtonDefaults.shapes()
                     ) {
                         Icon(

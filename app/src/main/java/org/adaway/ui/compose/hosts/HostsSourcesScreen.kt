@@ -73,6 +73,7 @@ import org.adaway.R
 import org.adaway.db.AppDatabase
 import org.adaway.db.entity.HostsSource
 import org.adaway.model.error.HostErrorException
+import org.adaway.ui.compose.theme.rememberMinatoHaptics
 import java.text.NumberFormat
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -84,6 +85,7 @@ fun HostsSourcesScreen(onBack: () -> Unit) {
     val sources by remember(db) { db.hostsSourceDao().observeAll() }.collectAsState(initial = emptyList())
     val scope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
+    val haptics = rememberMinatoHaptics()
 
     var isSyncing by remember { mutableStateOf(false) }
     var syncError by remember { mutableStateOf<String?>(null) }
@@ -93,6 +95,7 @@ fun HostsSourcesScreen(onBack: () -> Unit) {
 
     fun syncSources() {
         if (isSyncing) return
+        haptics.click()
         scope.launch {
             isSyncing = true
             try {
@@ -100,12 +103,15 @@ fun HostsSourcesScreen(onBack: () -> Unit) {
                     app.sourceModel.retrieveHostsSources()
                     app.adBlockModel.apply()
                 }
+                haptics.confirm()
                 snackbarHostState.showSnackbar(context.getString(R.string.apply_success_subtitle))
             } catch (e: HostErrorException) {
+                haptics.reject()
                 val message = context.getString(e.error.messageKey)
                 val details = context.getString(e.error.detailsKey)
                 syncError = "$message\n\n$details"
             } catch (e: Exception) {
+                haptics.reject()
                 syncError = e.message ?: context.getString(R.string.status_failure)
             } finally {
                 isSyncing = false
@@ -144,7 +150,10 @@ fun HostsSourcesScreen(onBack: () -> Unit) {
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
         floatingActionButton = {
-            FloatingActionButton(onClick = { showAddDialog = true }) {
+            FloatingActionButton(onClick = {
+                haptics.click()
+                showAddDialog = true
+            }) {
                 Icon(
                     imageVector = Icons.Default.Add,
                     contentDescription = stringResource(R.string.hosts_add_dialog_title)
@@ -189,6 +198,7 @@ fun HostsSourcesScreen(onBack: () -> Unit) {
                         HostSourceCard(
                             source = source,
                             onToggleEnabled = { checked ->
+                                haptics.toggle(checked)
                                 scope.launch(Dispatchers.IO) {
                                     db.hostsSourceDao().setEnabled(source.id, checked)
                                 }
@@ -255,6 +265,7 @@ fun HostsSourcesScreen(onBack: () -> Unit) {
             confirmButton = {
                 TextButton(
                     onClick = {
+                        haptics.confirm()
                         deletingSource = null
                         scope.launch(Dispatchers.IO) {
                             db.hostsSourceDao().delete(source)
@@ -488,6 +499,7 @@ private fun HostSourceEditorDialog(
                     Text(stringResource(R.string.source_edit_file))
                 }
 
+                val dialogHaptics = rememberMinatoHaptics()
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
@@ -500,7 +512,10 @@ private fun HostSourceEditorDialog(
                     )
                     Switch(
                         checked = allowEnabled,
-                        onCheckedChange = { allowEnabled = it }
+                        onCheckedChange = {
+                            dialogHaptics.toggle(it)
+                            allowEnabled = it
+                        }
                     )
                 }
 
@@ -516,7 +531,10 @@ private fun HostSourceEditorDialog(
                     )
                     Switch(
                         checked = redirectEnabled,
-                        onCheckedChange = { redirectEnabled = it }
+                        onCheckedChange = {
+                            dialogHaptics.toggle(it)
+                            redirectEnabled = it
+                        }
                     )
                 }
             }

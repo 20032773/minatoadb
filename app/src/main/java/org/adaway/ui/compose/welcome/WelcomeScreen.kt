@@ -79,6 +79,7 @@ import org.adaway.model.error.HostError
 import org.adaway.model.error.HostErrorException
 import org.adaway.ui.compose.theme.ExpressiveShapes
 import org.adaway.ui.compose.theme.MorphingExpressiveBadge
+import org.adaway.ui.compose.theme.rememberMinatoHaptics
 import timber.log.Timber
 
 @Composable
@@ -252,6 +253,7 @@ fun WelcomeScreen(
             }
 
             // Bottom navigation bar
+            val haptics = rememberMinatoHaptics()
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -259,7 +261,10 @@ fun WelcomeScreen(
             ) {
                 if (currentStep > 0) {
                     OutlinedButton(
-                        onClick = { currentStep -= 1 },
+                        onClick = {
+                            haptics.tick()
+                            currentStep -= 1
+                        },
                         enabled = !isSyncing
                     ) {
                         Text(text = stringResource(R.string.welcome_back_button))
@@ -277,14 +282,20 @@ fun WelcomeScreen(
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             if (!syncSucceeded) {
                                 TextButton(
-                                    onClick = { currentStep = 2 },
+                                    onClick = {
+                                        haptics.tick()
+                                        currentStep = 2
+                                    },
                                     enabled = !isSyncing
                                 ) {
                                     Text(text = stringResource(R.string.welcome_skip))
                                 }
                             }
                             Button(
-                                onClick = { currentStep = 2 },
+                                onClick = {
+                                    haptics.click()
+                                    currentStep = 2
+                                },
                                 enabled = syncSucceeded && !isSyncing
                             ) {
                                 Text(text = stringResource(R.string.welcome_next_button))

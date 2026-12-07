@@ -37,4 +37,6 @@
     <string name="pref_diagnostic_log_share_button">分享</string>
     <string name="pref_diagnostic_log_clear">清除</string>
     <string name="pref_diagnostic_log_empty">诊断记录是空的：请先打开它，再重现问题。</string>
+    <string name="pref_haptic_feedback">触觉反馈</string>
+    <string name="pref_haptic_feedback_summary">切换开关、分页与点按操作按钮时提供 Material 3 Expressive 细腻振动反馈。</string>
 </resources>

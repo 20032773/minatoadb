@@ -77,6 +77,7 @@ import org.adaway.db.entity.HostsSource
 import org.adaway.db.entity.ListType
 import org.adaway.model.error.HostErrorException
 import org.adaway.model.vpn.AppKeys
+import org.adaway.ui.compose.theme.rememberMinatoHaptics
 import org.adaway.util.Clipboard
 
 private data class LogRowItem(
@@ -96,6 +97,7 @@ fun LogScreen(
     val adBlockModel = remember(app) { app.adBlockModel }
     val db = remember(context) { AppDatabase.getInstance(context) }
     val scope = rememberCoroutineScope()
+    val haptics = rememberMinatoHaptics()
     val snackbarHostState = remember { SnackbarHostState() }
 
     var isRecording by remember { mutableStateOf(adBlockModel.isRecordingLogs) }
@@ -204,18 +206,25 @@ fun LogScreen(
                     Switch(
                         checked = isRecording,
                         onCheckedChange = { enabled ->
+                            haptics.toggle(enabled)
                             isRecording = enabled
                             adBlockModel.isRecordingLogs = enabled
                             if (enabled) refreshTrigger++
                         }
                     )
-                    IconButton(onClick = { sortAlphabetical = !sortAlphabetical }) {
+                    IconButton(onClick = {
+                        haptics.tick()
+                        sortAlphabetical = !sortAlphabetical
+                    }) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.Sort,
                             contentDescription = stringResource(R.string.log_sort_alphabetical)
                         )
                     }
-                    IconButton(onClick = { refreshTrigger++ }) {
+                    IconButton(onClick = {
+                        haptics.tick()
+                        refreshTrigger++
+                    }) {
                         Icon(
                             imageVector = Icons.Default.Refresh,
                             contentDescription = "Refresh"
@@ -223,6 +232,7 @@ fun LogScreen(
                     }
                     IconButton(
                         onClick = {
+                            haptics.confirm()
                             adBlockModel.clearLogs()
                             refreshTrigger++
                         }

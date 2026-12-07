@@ -15,6 +15,7 @@ import org.adaway.vpn.VpnStatus
 object PreferenceHelper {
     private const val VPN_STARTED_AT_KEY = "vpnStartedAt"
     private const val ROOT_STARTED_AT_KEY = "rootStartedAt"
+    private const val HAPTIC_FEEDBACK_KEY = "hapticFeedback"
 
     private fun prefs(context: Context): SharedPreferences =
         context.applicationContext.getSharedPreferences(Constants.PREFS_NAME, Context.MODE_PRIVATE)
@@ -45,6 +46,14 @@ object PreferenceHelper {
     @JvmStatic
     fun setDynamicColors(context: Context, enabled: Boolean) {
         prefs(context).edit().putBoolean(context.getString(R.string.pref_dynamic_colors_key), enabled).apply()
+    }
+
+    @JvmStatic
+    fun getHapticFeedback(context: Context): Boolean = prefs(context).getBoolean(HAPTIC_FEEDBACK_KEY, true)
+
+    @JvmStatic
+    fun setHapticFeedback(context: Context, enabled: Boolean) {
+        prefs(context).edit().putBoolean(HAPTIC_FEEDBACK_KEY, enabled).apply()
     }
 
     @JvmStatic

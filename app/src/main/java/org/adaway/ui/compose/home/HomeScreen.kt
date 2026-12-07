@@ -94,6 +94,7 @@ import org.adaway.model.error.HostErrorException
 import org.adaway.ui.compose.theme.ExpressiveShapes
 import org.adaway.ui.compose.theme.MorphingExpressiveBadge
 import org.adaway.ui.compose.theme.WavyLinearProgressIndicator
+import org.adaway.ui.compose.theme.rememberMinatoHaptics
 import org.adaway.util.PrivateDnsUtils
 import java.text.NumberFormat
 
@@ -118,6 +119,7 @@ fun HomeScreen(
     val app = remember(context) { context.applicationContext as AdAwayApplication }
     val scope = rememberCoroutineScope()
     val drawerState = rememberDrawerState(DrawerValue.Closed)
+    val haptics = rememberMinatoHaptics()
 
     val method by homeViewModel.adBlockMethod.collectAsState()
     val adBlockModel = remember(method) { app.adBlockModel }
@@ -165,7 +167,9 @@ fun HomeScreen(
             isBusy = true
             try {
                 withContext(Dispatchers.IO) { adBlockModel.apply() }
+                haptics.confirm()
             } catch (e: HostErrorException) {
+                haptics.reject()
                 errorDialog = e
             } finally {
                 isBusy = false
@@ -175,11 +179,14 @@ fun HomeScreen(
 
     fun performCheckUpdates() {
         if (isBusy || isSyncingSources) return
+        haptics.click()
         scope.launch {
             isSyncingSources = true
             try {
                 withContext(Dispatchers.IO) { sourceModel.checkForUpdate() }
+                haptics.confirm()
             } catch (e: HostErrorException) {
+                haptics.reject()
                 errorDialog = e
             } finally {
                 isSyncingSources = false
@@ -189,6 +196,7 @@ fun HomeScreen(
 
     fun performSyncAndApply() {
         if (isBusy || isSyncingSources) return
+        haptics.click()
         scope.launch {
             isSyncingSources = true
             try {
@@ -196,7 +204,9 @@ fun HomeScreen(
                     sourceModel.retrieveHostsSources()
                     adBlockModel.apply()
                 }
+                haptics.confirm()
             } catch (e: HostErrorException) {
+                haptics.reject()
                 errorDialog = e
             } finally {
                 isSyncingSources = false
@@ -214,6 +224,7 @@ fun HomeScreen(
 
     fun toggleAdBlocking() {
         if (isBusy) return
+        haptics.click()
         if (isApplied) {
             scope.launch {
                 isBusy = true
@@ -222,7 +233,9 @@ fun HomeScreen(
                         if (adBlockModel.isPaused) adBlockModel.resume()
                         adBlockModel.revert()
                     }
+                    haptics.toggle(false)
                 } catch (e: HostErrorException) {
+                    haptics.reject()
                     errorDialog = e
                 } finally {
                     isBusy = false
@@ -242,13 +255,17 @@ fun HomeScreen(
 
     fun togglePause() {
         if (isBusy) return
+        haptics.click()
         scope.launch {
             isBusy = true
             try {
+                val resuming = adBlockModel.isPaused
                 withContext(Dispatchers.IO) {
-                    if (adBlockModel.isPaused) adBlockModel.resume() else adBlockModel.pause()
+                    if (resuming) adBlockModel.resume() else adBlockModel.pause()
                 }
+                haptics.toggle(resuming)
             } catch (e: HostErrorException) {
+                haptics.reject()
                 errorDialog = e
             } finally {
                 isBusy = false
@@ -302,6 +319,7 @@ fun HomeScreen(
                 Spacer(Modifier.height(4.dp))
 
                 fun drawerClick(action: () -> Unit) {
+                    haptics.tick()
                     scope.launch {
                         drawerState.close()
                         action()

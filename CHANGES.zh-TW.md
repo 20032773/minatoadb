@@ -10,7 +10,7 @@ MinatoADB 是以 [AdAway](https://github.com/AdAway/AdAway) 為基礎重構與�
 
 ## 總覽對照表（官方 AdAway 6.1.4 vs MinatoADB 7.2.3）
 
-| 項目 | 官方原版 AdAway 6.1.4（`928cda71`） | MinatoADB 7.2.4 |
+| 項目 | 官方原版 AdAway 6.1.4（`928cda71`） | MinatoADB 7.2.5 |
 |---|---|---|
 | **最低 / 目標 Android** | Android 8（API 26）/ Android 13（targetSdk 33） | **Android 12（API 31）/ Android 17（compileSdk / targetSdk 37）** |
 | **16 KB 記憶體分頁** | 未全面對齊（Android 15+ 需相容模式） | **全原生元件（`libminato_dns.so`、`libtcpdump_exec.so`）原生 16 KB 對齊** |
@@ -202,6 +202,7 @@ MinatoADB 是以 [AdAway](https://github.com/AdAway/AdAway) 為基礎重構與�
 - **`7.2.2`**：升級官方 `material3 1.5.0` 完整 Material 3 Expressive（主題、彈簧物理、波浪進度條、變形載入器、按壓變形按鈕）+ 5 項資料庫原子交易、斷線回滾、快取隔離與 DoH 加固。
 - **`7.2.3`**：回歸主畫面「已開啟計時」（Root + VPN 雙模式，僅可見時計時）+ 首頁開啟狀態 7 種 M3E 多邊形旋轉變形徽章（中央鴿子靜止）。
 - **`7.2.4`**：修復主機來源頁開關點擊無反應問題（`HostsSourceDao.setEnabled` 消除原地修改物件導致 Compose 比對略過重繪），並補齊 `HostsSource.equals()` 全部顯示欄位比對。
+- **`7.2.5`**：新增全 App Material 3 Expressive 語意觸覺回饋系統（`MinatoHaptics`：`ToggleOn`/`ToggleOff`、`ContextClick`、`SegmentTick`、`Confirm`/`Reject`），並於「設定 → 外觀」新增「觸覺回饋」總開關（英/繁中/簡中）。
 
 ---
 

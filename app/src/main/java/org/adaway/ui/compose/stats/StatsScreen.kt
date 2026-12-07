@@ -66,6 +66,7 @@ import org.adaway.AdAwayApplication
 import org.adaway.R
 import org.adaway.model.vpn.AppKeys
 import org.adaway.model.vpn.DnsStats
+import org.adaway.ui.compose.theme.rememberMinatoHaptics
 import java.text.DateFormat
 import java.text.NumberFormat
 import java.time.format.TextStyle
@@ -365,6 +366,7 @@ fun StatsScreen(
     }
 
     if (showResetDialog && dnsStats != null) {
+        val haptics = rememberMinatoHaptics()
         AlertDialog(
             onDismissRequest = { showResetDialog = false },
             title = { Text(stringResource(R.string.stats_reset)) },
@@ -372,6 +374,7 @@ fun StatsScreen(
             confirmButton = {
                 TextButton(
                     onClick = {
+                        haptics.confirm()
                         showResetDialog = false
                         scope.launch {
                             withContext(Dispatchers.IO) {

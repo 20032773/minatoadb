@@ -45,16 +45,24 @@ class HostsSource {
         if (this === other) return true
         if (other !is HostsSource) return false
         return id == other.id &&
-            isEnabled == other.isEnabled &&
+            label == other.label &&
             url == other.url &&
+            isEnabled == other.isEnabled &&
+            isAllowEnabled == other.isAllowEnabled &&
+            isRedirectEnabled == other.isRedirectEnabled &&
+            size == other.size &&
             localModificationDate == other.localModificationDate &&
             onlineModificationDate == other.onlineModificationDate
     }
 
     override fun hashCode(): Int {
         var result = id
+        result = 31 * result + label.hashCode()
         result = 31 * result + url.hashCode()
         result = 31 * result + if (isEnabled) 1 else 0
+        result = 31 * result + if (isAllowEnabled) 1 else 0
+        result = 31 * result + if (isRedirectEnabled) 1 else 0
+        result = 31 * result + size
         result = 31 * result + (localModificationDate?.hashCode() ?: 0)
         result = 31 * result + (onlineModificationDate?.hashCode() ?: 0)
         return result

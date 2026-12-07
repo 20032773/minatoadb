@@ -38,6 +38,16 @@ interface HostsSourceDao {
         setSourceItemsEnabled(id, enabled)
     }
 
+    /**
+     * Atomically set the enabled state of a source and all its items without mutating
+     * an existing UI-observed [HostsSource] instance in place (preserves Compose state diffing).
+     */
+    @Transaction
+    fun setEnabled(id: Int, enabled: Boolean) {
+        setSourceEnabled(id, enabled)
+        setSourceItemsEnabled(id, enabled)
+    }
+
     @Query("UPDATE hosts_sources SET enabled = :enabled WHERE id =:id")
     fun setSourceEnabled(id: Int, enabled: Boolean)
 

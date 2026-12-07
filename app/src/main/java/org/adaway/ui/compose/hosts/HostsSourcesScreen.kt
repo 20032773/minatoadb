@@ -188,9 +188,9 @@ fun HostsSourcesScreen(onBack: () -> Unit) {
                     items(sources, key = { it.id }) { source ->
                         HostSourceCard(
                             source = source,
-                            onToggleEnabled = {
+                            onToggleEnabled = { checked ->
                                 scope.launch(Dispatchers.IO) {
-                                    db.hostsSourceDao().toggleEnabled(source)
+                                    db.hostsSourceDao().setEnabled(source.id, checked)
                                 }
                             },
                             onEdit = { editingSource = source },
@@ -289,7 +289,7 @@ fun HostsSourcesScreen(onBack: () -> Unit) {
 @Composable
 private fun HostSourceCard(
     source: HostsSource,
-    onToggleEnabled: () -> Unit,
+    onToggleEnabled: (Boolean) -> Unit,
     onEdit: () -> Unit,
     onDelete: () -> Unit
 ) {
@@ -335,7 +335,7 @@ private fun HostSourceCard(
                 Spacer(modifier = Modifier.width(12.dp))
                 Switch(
                     checked = source.isEnabled,
-                    onCheckedChange = { onToggleEnabled() }
+                    onCheckedChange = onToggleEnabled
                 )
             }
 
